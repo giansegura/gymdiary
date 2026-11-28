@@ -43,6 +43,12 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 
 ## Decisiones tomadas
 
+### Lo que no se toca: instalarla en el móvil en dos toques
+
+- Hoy reps se instala en el móvil desde el navegador (Safari: «Compartir», «Añadir a pantalla de inicio»; Chrome: «Instalar app»), sin tiendas, y funciona sin conexión.
+- Es de lo que más gusta y se mantiene en todas las fases. La fase 2 lo mejora y la fase 5 lo usa para posicionar (ver abajo).
+
+
 ### Sin servidor, también con cuentas
 
 - **Qué:**
@@ -88,7 +94,11 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 
 ## Decisiones pendientes
 
-1. **Analítica de visitas (antes de la fase 6).**
+1. **¿Organización de GitHub con el nuevo nombre? (en la fase 1).**
+   - No hace falta: la marca la da el dominio propio, y la web no depende de GitHub (va en Cloudflare Pages).
+   - A favor de crearla: es gratis y el repo quedaría con el nombre del producto (`<nombre>/<nombre>`), como `dojicharts/doji`.
+   - Recomendación: crearla cuando esté elegido el nombre, por coherencia. No corre prisa.
+2. **Analítica de visitas (antes de la fase 6).**
    - Search Console basta para el SEO.
    - Si además quieres saber cuánta gente usa la app, Cloudflare Web Analytics es gratis y no usa cookies.
    - Recomendación: solo Search Console al principio.
@@ -145,6 +155,11 @@ Objetivo: que apuntar una serie sea lo más rápido posible y que alguien que ll
 - [ ] **Medir los toques por serie** apuntada: el número clave. Que repetir la serie de la última vez cueste un toque.
 - [ ] **Primera vez:** hoy la app arranca con un único plan por defecto (`src/data/plan.js`). Que la persona elija entre varias rutinas listas (full body, torso-pierna, push-pull-legs…), según los días que entrena, y que la use con un toque. Esto se conecta con las páginas de rutinas de la fase 5.
 - [ ] **Decidir qué entra y qué no:** temporizador de descanso, calculadora de discos y 1RM dentro de la app, unidades kg/lb (imprescindible para el inglés), récords personales. Cada función tiene que ganarse su sitio: la sencillez es el valor de la app.
+- [ ] **Instalar en el móvil, aún más fácil:**
+  - en Android y en Chrome de escritorio, un botón propio «Instalar la app» que lanza la instalación del navegador directamente;
+  - en iPhone, donde no se puede lanzar, un aviso con los dos pasos dibujados («Compartir» y «Añadir a pantalla de inicio»);
+  - ofrecerlo en el momento justo (tras el primer entreno, no nada más llegar);
+  - icono, nombre y pantalla de arranque cuidados, para que parezca una app de tienda.
 - [ ] **Accesibilidad y móvil:** botones grandes para usar con una mano y sudando, buen contraste en un gimnasio con luz fuerte, y lector de pantalla.
 - [ ] **Resultado:** `docs/ux/revision.md`, con lo encontrado, lo que se cambia y bocetos de las pantallas nuevas, aprobados antes de construir.
 
@@ -188,6 +203,7 @@ Objetivo: que apuntar una serie sea lo más rápido posible y que alguien que ll
 Las páginas concretas salen de la tabla de la fase 0. Esta es la estructura esperada.
 
 - [ ] **Portada** por idioma, centrada en la búsqueda principal de la herramienta: qué es, captura, «Empezar sin cuenta».
+- [ ] **Página «Instalar en el móvil»** por idioma (iPhone y Android, con capturas). Responde a búsquedas como «app gimnasio sin descargar de la tienda» y sirve de enlace para compartir.
 - [ ] **Calculadoras**, una página cada una y en los dos idiomas: 1RM (varias fórmulas), discos de la barra, porcentajes del 1RM y RPE/RIR. Cada una explica cómo funciona y enlaza a la app («Apunta tus series y la app lo calcula sola»).
 - [ ] **Rutinas listas para usar:** una página por rutina, con qué es, para quién y la tabla de días y ejercicios. Un botón «Usar esta rutina» la carga en la app, conectado con la fase 2.
 - [ ] **Guías cortas** que respondan preguntas reales de la fase 0 (sobrecarga progresiva, cuánto subir, cómo apuntar el entreno). Pocas y muy buenas, mejor que muchas flojas.
