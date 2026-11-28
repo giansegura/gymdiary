@@ -53,10 +53,10 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 
 - **Qué:**
   - Se entra con Google desde el navegador (Google Identity Services).
-  - Cada usuario guarda sus datos en su propio Google Drive, en un archivo que solo ve esta app (permiso `drive.file`).
+  - Cada usuario guarda sus datos en su propio Google Drive, en un archivo al que, de entre todas las apps, solo puede acceder esta (permiso `drive.file`). El usuario sí lo ve en su Drive y puede borrarlo o compartirlo; con la carpeta oculta de la app (`appDataFolder`) quedaría fuera de su vista.
   - Los datos siguen guardándose primero en el dispositivo: la app funciona sin conexión y sin cuenta, y cuando hay cuenta se sincroniza.
 - **Por qué:** cero coste para siempre, nada que mantener ni que se caiga, y tus datos son tuyos. Es lo mismo que hace doji, así que se aprovecha lo aprendido.
-- **Por qué `drive.file`:** Google lo considera un permiso no sensible, así que no hay que pasar su verificación. El de «datos ocultos de la app» (`drive.appdata`) sería más limpio, pero hay que confirmar en la consola cómo lo clasifica Google. Si también es no sensible, se puede usar ese.
+- **Por qué `drive.file`:** Google lo considera un permiso no sensible, así que no hay que pasar la revisión de permisos sensibles, que es larga. Sí hace falta la verificación básica de la marca: nombre, dominio verificado en Search Console, portada y privacidad. Es gratis y se hace en la fase 4. El de «datos ocultos de la app» (`drive.appdata`) sería más limpio, pero hay que confirmar en la consola cómo lo clasifica Google. Si también es no sensible, se puede usar ese.
 
 ### Astro para la web, con la app dentro
 
@@ -97,7 +97,7 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 1. **¿Organización de GitHub con el nuevo nombre? (en la fase 1).**
    - No hace falta: la marca la da el dominio propio, y la web no depende de GitHub (va en Cloudflare Pages).
    - A favor de crearla: es gratis y el repo quedaría con el nombre del producto (`<nombre>/<nombre>`), como `dojicharts/doji`.
-   - Recomendación: crearla cuando esté elegido el nombre, por coherencia. No corre prisa.
+   - Recomendación: crearla cuando esté elegido el nombre, por coherencia, pero mover el repo en la fase 6 (ver fase 1).
 2. **Analítica de visitas (antes de la fase 6).**
    - Search Console basta para el SEO.
    - Si además quieres saber cuánta gente usa la app, Cloudflare Web Analytics es gratis y no usa cookies.
@@ -138,7 +138,8 @@ Objetivo: saber qué escribe en Google, en español y en inglés, la persona que
   - no choca con otra app de fitness;
   - si encaja de forma natural, recuerda a lo que hace (series, levantar, progresar).
 - [ ] **Proponer 10 nombres** con su dominio comprobado. Ya se miró uno de ejemplo: `liftnote.app` estaba libre el 28/11/2026, y casi todos los evidentes (`liftlog`, `repbook`, `gymnote`…) están cogidos.
-- [ ] **Elegir el nombre**, comprar el dominio y renombrar el repo en GitHub, que redirige las direcciones viejas. Comprar el dominio con renovación automática, para que no caduque y lo coja otro.
+- [ ] **Elegir el nombre y comprar el dominio**, con renovación automática para que no caduque y lo coja otro.
+- [ ] **No renombrar ni mover el repo todavía.** GitHub redirige el código, pero no las direcciones de GitHub Pages: `giansegura.github.io/reps/app/` dejaría de abrir y la gente no llegaría a sus datos. El repo se renombra en la fase 6, cuando la mudanza de la fase 3 esté funcionando.
 - [ ] **Identidad:** logo e icono, colores y tipografía. Ojo: hoy la app carga cuatro tipografías (Barlow, Barlow Condensed, Barlow Semi Condensed y Big Shoulders Display), y quizá sobran.
 
 **Hecha cuando:** hay nombre, dominio comprado y repo renombrado.
@@ -222,6 +223,7 @@ Las páginas concretas salen de la tabla de la fase 0. Esta es la estructura esp
 ## Fase 6: lanzamiento y que la gente llegue
 
 - [ ] **Search Console y Bing Webmaster Tools** con el dominio nuevo y el sitemap enviado.
+- [ ] **Renombrar el repo** (o moverlo a la organización con el nombre nuevo) y crear otro pequeño llamado `reps` que siga publicando en `giansegura.github.io/reps/` el aviso de mudanza y el botón que lleva los datos a la web nueva.
 - [ ] **Redirigir la web vieja:** `giansegura.github.io/reps` apunta a la nueva con `canonical` y redirección. GitHub Pages no permite 301, así que se hace con meta refresh y el aviso de la fase 3.
 - [ ] **Enlaces desde otros sitios**, que es lo que más pesa en Google después del contenido:
   - AlternativeTo, como alternativa gratuita a Strong y Hevy;
