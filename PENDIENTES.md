@@ -73,6 +73,14 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
   - GitHub Pages no hace nada de eso.
 - Hace falta crear una cuenta de Cloudflare gratuita; la creas tú.
 
+### Dominio propio
+
+- **Qué:** reps tendrá su propio dominio (`.com` o `.app`), de unos 10–15 € al año, que se compra en la fase 1 junto con el nombre.
+- **Por qué:**
+  - para posicionar en Google es casi imprescindible: da autoridad, confianza en los resultados y una marca que se recuerda;
+  - cambiar de dirección cuando ya hay posiciones hace perder buena parte de lo ganado, así que se decide desde el principio.
+- Es el único gasto del proyecto. Decidido el 28/11/2026.
+
 ### Medir sin rastrear
 
 - Google Search Console (gratis) dice con qué búsquedas apareces y cuántos clics recibes, sin poner nada en la web.
@@ -80,11 +88,7 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 
 ## Decisiones pendientes
 
-1. **Dominio propio (antes de la fase 1).**
-   - Para posicionar en Google, el dominio propio es casi imprescindible: da autoridad, confianza en los resultados y una marca que la gente recuerda.
-   - Cuesta unos 10–15 € al año (`.com` o `.app`).
-   - Recomendación: sí. Es el único gasto del proyecto. Cambiar de dirección cuando ya hay posiciones hace perder buena parte de lo ganado, así que conviene decidirlo al principio.
-2. **Analítica de visitas (antes de la fase 6).**
+1. **Analítica de visitas (antes de la fase 6).**
    - Search Console basta para el SEO.
    - Si además quieres saber cuánta gente usa la app, Cloudflare Web Analytics es gratis y no usa cookies.
    - Recomendación: solo Search Console al principio.
@@ -124,7 +128,7 @@ Objetivo: saber qué escribe en Google, en español y en inglés, la persona que
   - no choca con otra app de fitness;
   - si encaja de forma natural, recuerda a lo que hace (series, levantar, progresar).
 - [ ] **Proponer 10 nombres** con su dominio comprobado. Ya se miró uno de ejemplo: `liftnote.app` estaba libre el 28/11/2026, y casi todos los evidentes (`liftlog`, `repbook`, `gymnote`…) están cogidos.
-- [ ] **Elegir el nombre**, comprar el dominio (decisión pendiente 1) y renombrar el repo en GitHub, que redirige las direcciones viejas.
+- [ ] **Elegir el nombre**, comprar el dominio y renombrar el repo en GitHub, que redirige las direcciones viejas. Comprar el dominio con renovación automática, para que no caduque y lo coja otro.
 - [ ] **Identidad:** logo e icono, colores y tipografía. Ojo: hoy la app carga cuatro tipografías (Barlow, Barlow Condensed, Barlow Semi Condensed y Big Shoulders Display), y quizá sobran.
 
 **Hecha cuando:** hay nombre, dominio comprado y repo renombrado.
@@ -227,4 +231,4 @@ Las páginas concretas salen de la tabla de la fase 0. Esta es la estructura esp
 
 ## Historial
 
-- **28/11/2026:** decidido el objetivo (web pública en español e inglés, entrar con Google opcional, SEO a largo plazo) y la base: sin servidor, Drive del usuario, Astro y Cloudflare Pages.
+- **28/11/2026:** decidido el objetivo (web pública en español e inglés, entrar con Google opcional, SEO a largo plazo) y la base: sin servidor, Drive del usuario, Astro y Cloudflare Pages. Se compra un dominio propio.
