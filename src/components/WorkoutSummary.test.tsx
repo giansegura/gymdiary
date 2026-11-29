@@ -1,5 +1,5 @@
-import { render } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleContext } from '../i18n/context.ts';
 import { messages } from '../i18n/messages.ts';
 import type { Day, Session } from '../lib/types.ts';
@@ -21,7 +21,7 @@ const before = (weight: string): Session[] => [{
   notes: {},
 }];
 
-const renderSummary = (last: string, now: string, unit: Unit = 'kg', lang: 'es' | 'en' = 'en') => {
+const renderSummary = (last: string, now: string, unit: Unit = 'kg', lang: 'es' | 'en' = 'en', startedAt = Date.now()) => {
   window.scrollTo = vi.fn();
   return render(
     <LocaleContext.Provider value={{ lang, unit, t: messages[lang] }}>
@@ -30,7 +30,7 @@ const renderSummary = (last: string, now: string, unit: Unit = 'kg', lang: 'es' 
         workout={{ squat: { 1: { weight: now, reps: '8', done: true } } }}
         sessions={before(last)}
         planId="p1"
-        startedAt={Date.now()}
+        startedAt={startedAt}
         completed={1}
         total={1}
         onBack={vi.fn()}
@@ -76,5 +76,39 @@ describe('WorkoutSummary · subidas', () => {
 
   it('en lb enseña la subida en lb', () => {
     expect(badge(renderSummary('62.5', '65', 'lb').container)).toBe('+5 lb');
+  });
+});
+
+describe('WorkoutSummary · fecha y tiempo', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const summaryAt = (now: Date, startedAt: Date, lang: 'es' | 'en' = 'es') => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(now);
+    return renderSummary('60', '60', 'kg', lang, startedAt.getTime());
+  };
+
+  it.each([
+    ['es', 'Day 1 · sábado 28 nov'],
+    ['en', 'Day 1 · Saturday, Nov 28'],
+  ] as const)('en %s lleva la fecha del día en que empezó', (lang, text) => {
+    const { container } = summaryAt(new Date(2026, 10, 29, 0, 30), new Date(2026, 10, 28, 23, 30), lang);
+    expect(container.querySelector('.kicker')!.textContent).toBe(text);
+    expect(screen.getByRole('timer').textContent).toBe('1:00:00');
+  });
+
+  it('con 6 horas justas enseña el tiempo', () => {
+    summaryAt(new Date(2026, 10, 29, 16), new Date(2026, 10, 29, 10));
+    expect(screen.getByRole('timer', { name: 'Tiempo total' }).textContent).toBe('6:00:00');
+  });
+
+  it('pasadas 6 horas no enseña el tiempo total', () => {
+    const { container } = summaryAt(new Date(2026, 10, 29, 16, 0, 1), new Date(2026, 10, 29, 10));
+    expect(screen.queryByRole('timer')).toBeNull();
+    expect(screen.queryByText('tiempo total')).toBeNull();
+    expect(container.querySelectorAll('.tile')).toHaveLength(1);
+    expect(screen.getByText('series hechas')).toBeTruthy();
   });
 });

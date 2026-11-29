@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { defaultPlans } from './data/plan.ts';
 import { LocaleContext } from './i18n/context.ts';
 import type { Lang } from './i18n/langs.ts';
-import { messages } from './i18n/messages.ts';
+import { messages, type Messages } from './i18n/messages.ts';
 import {
   ReadOnlyError,
   loadData,
   saveAllData,
-  saveSessions,
+  addSession,
   saveWIP,
   clearWIP,
   loadWIP,
@@ -16,9 +16,12 @@ import {
   saveLang,
   savePlans,
   requestPersistence,
+  changeSession,
 } from './lib/storage.ts';
 import type { Unit } from './lib/units.ts';
-import { appendSession, exerciseNames, latestExerciseEntry, workoutInUnit } from './lib/session.ts';
+import { exerciseNames, latestExerciseEntry, workoutInUnit, workoutTotals } from './lib/session.ts';
+import { backStack } from './lib/back.ts';
+import { startTime } from './lib/workout.ts';
 import { backupFileName, createBackup, readBackupFile } from './lib/backup.ts';
 import { historyFileName, renderHistory } from './lib/history.ts';
 import { createPlanFile, planFileName, readPlanFile } from './lib/planFile.ts';
@@ -64,6 +67,7 @@ import { TabBar, type View } from './components/TabBar.tsx';
 import { Toast } from './components/Toast.tsx';
 import { UnitSheet } from './components/UnitSheet.tsx';
 import { UpdateRequired } from './components/UpdateRequired.tsx';
+import { useBack } from './components/useBack.ts';
 
 type ViewName = View | 'workout' | 'planList' | 'planDay' | 'planExercise' | 'planImport';
 
@@ -74,6 +78,28 @@ const isTab = (view: ViewName): view is View => TABS.includes(view);
 type Rest = { startedAt: number | null; alertSeconds: number | null };
 
 const NO_REST: Rest = { startedAt: null, alertSeconds: null };
+
+type Ask = (options: ConfirmOptions) => Promise<boolean>;
+
+const askToResume = async (ask: Ask, t: Messages, text: string, markedSets: number) => {
+  for (;;) {
+    const resume = await ask({
+      title: t.app.unfinishedTitle,
+      text,
+      confirmLabel: t.app.resume,
+      cancelLabel: t.app.discard,
+      dismissible: false,
+    });
+    if (resume) return true;
+    const discard = await ask({
+      title: t.app.discardTitle,
+      text: t.workout.exitText(markedSets, t.common.markedSets(markedSets)),
+      confirmLabel: t.app.discard,
+      danger: true,
+    });
+    if (discard) return false;
+  }
+};
 
 type Props = { lang?: Lang };
 
@@ -372,6 +398,36 @@ export default function App({ lang = 'es' }: Props) {
     showToast(t.app.imported);
   };
 
+  const changeWorkout = async (target: Session, next: Session | null) => {
+    try {
+      const changed = await changeSession(sessions, target, next);
+      if (!changed) {
+        showToast(t.app.workoutChanged);
+        return false;
+      }
+      setSessions(changed);
+      showToast(next ? t.app.workoutUpdated : t.app.workoutDeleted);
+      return true;
+    } catch (e) {
+      console.error(e);
+      showToast(saveErrorToast(e, t.app.changeWorkoutError));
+      return false;
+    }
+  };
+
+  const up: Partial<Record<ViewName, () => void>> = {
+    progress: () => setView('home'),
+    plans: () => setView('home'),
+    planList: closePlan,
+    planDay: closePlanDay,
+    planExercise: closePlanExercise,
+    planImport: closePlanImport,
+  };
+
+  useBack(ready ? up[view] : null);
+
+  useEffect(() => backStack.start(), []);
+
   useEffect(() => {
     if (mountedRef.current) return;
     mountedRef.current = true;
@@ -391,13 +447,8 @@ export default function App({ lang = 'es' }: Props) {
       const wip = loadWIP();
       const wipPlan = wip && findPlanByDay(activeState, wip.dayId);
       const wipDay = wipPlan?.days.find(d => d.id === wip!.dayId && d.exercises.length > 0);
-      const resume = !!wipDay && await ask({
-        title: t.app.unfinishedTitle,
-        text: `${wipPlan!.name} · ${wipDay.label}`,
-        confirmLabel: t.app.resume,
-        cancelLabel: t.app.discard,
-        dismissible: false,
-      });
+      const resume = !!wipDay
+        && await askToResume(ask, t, `${wipPlan!.name} · ${wipDay.label}`, workoutTotals(wip!.workout).sets);
       if (resume) {
         if (wipPlan!.id !== activeState.activePlanId) {
           activeState = setActivePlan(activeState, wipPlan!.id);
@@ -406,7 +457,7 @@ export default function App({ lang = 'es' }: Props) {
         setActiveDay(wipDay);
         setCurrentWorkout(wip!.workout);
         setCurrentNotes(wip!.notes || {});
-        setWorkoutStartedAt(wip!.startedAt ?? Date.now());
+        setWorkoutStartedAt(startTime(wip!.startedAt, Date.now()));
         setView('workout');
       } else if (wip) {
         clearWIP();
@@ -479,15 +530,15 @@ export default function App({ lang = 'es' }: Props) {
     const session: Session = {
       planId: activePlan.id,
       dayId: activeDay!.id,
-      date: new Date().toISOString(),
+      date: new Date(startTime(workoutStartedAt, new Date().getTime())).toISOString(),
       exercises: workoutInUnit(structuredClone(currentWorkout), locale.unit),
       notes: { ...currentNotes },
       unit: locale.unit,
       names: exerciseNames(activeDay!.exercises, currentWorkout),
     };
-    const next = appendSession(sessions, session);
+    let next: Session[];
     try {
-      await saveSessions(next);
+      next = await addSession(sessions, session);
     } catch (e) {
       console.error(e);
       showToast(saveErrorToast(e, t.app.saveWorkoutError));
@@ -519,7 +570,7 @@ export default function App({ lang = 'es' }: Props) {
   }
 
   const confirmSheet = question && (
-    <ConfirmSheet {...question.options} onConfirm={() => answer(true)} onCancel={() => answer(false)} />
+    <ConfirmSheet key={question.options.title} {...question.options} onConfirm={() => answer(true)} onCancel={() => answer(false)} />
   );
 
   const unitSheet = unitQuestion && <UnitSheet onPick={chooseUnit} />;
@@ -558,6 +609,8 @@ export default function App({ lang = 'es' }: Props) {
             metric={progressMetric}
             onPeriodChange={setProgressPeriod}
             onMetricChange={setProgressMetric}
+            onCorrect={changeWorkout}
+            onDelete={(session) => changeWorkout(session, null)}
           />
         )}
         {view === 'workout' && activeDay && (

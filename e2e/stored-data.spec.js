@@ -97,10 +97,11 @@ test('migra a quien usaba lb, ve sus pesos en lb y su entreno a medias se guarda
   expect(await snapshot(page)).toEqual(migrated);
   await page.getByRole('button', { name: 'Finish', exact: true }).click();
   await page.getByRole('button', { name: /^Save workout/ }).click();
-  await expect(page.getByText(/^Done today/)).toBeVisible();
+  await expect(page.locator('.day-row').filter({ hasText: 'Day 2' })).toContainText('done yesterday');
   const sessions = await storedSessions(page);
   expect(sessions.slice(0, 3)).toEqual(JSON.parse(migrated['reps-sessions']));
   expect(sessions[3]).toMatchObject({
+    date: '2026-11-24T17:00:00.000Z',
     unit: 'lb',
     names: { rdl: 'Romanian deadlift', dips: 'Dips / Incline press' },
     exercises: { rdl: { 1: { weight: '155', reps: '8', done: true } }, dips: { 1: { weight: 'PC', reps: '10' } } },

@@ -11,6 +11,7 @@ import { ExerciseNoteEditor } from './ExerciseNoteEditor.tsx';
 import { Icon } from './Icon.tsx';
 import { ProgressSheet } from './ProgressSheet.tsx';
 import { SetTable } from './SetTable.tsx';
+import { useBack } from './useBack.ts';
 import { WorkoutIndex } from './WorkoutIndex.tsx';
 import { WorkoutSummary } from './WorkoutSummary.tsx';
 
@@ -165,7 +166,10 @@ export function Workout({
   const [sheet, setSheet] = useState<SheetState | null>(null);
   const closeSheet = useCallback(() => setSheet(null), []);
   const activeRow = useRef<HTMLDivElement>(null);
+  const exitRef = useRef<HTMLButtonElement>(null);
   const shownGroup = useRef(groupIndex);
+
+  useBack(finishing ? () => setFinishing(false) : () => setSheet({ type: 'exit', opener: exitRef.current! }));
 
   useEffect(() => {
     window.addEventListener('pointerdown', primeAudio);
@@ -233,6 +237,7 @@ export function Workout({
     <div className="workout" style={{ '--accent': activeDay.color }}>
       <header className="workout-top">
         <button
+          ref={exitRef}
           className="round-btn"
           aria-label={t.workout.exit}
           onClick={(e) => setSheet({ type: 'exit', opener: e.currentTarget })}

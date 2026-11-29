@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { lbToKg } from './units.ts';
 import {
   appendSession,
+  correctSession,
   countSessions,
+  editableSets,
   exerciseNames,
   latestExerciseEntry,
   latestSession,
   setsInKg,
   workoutInKg,
   workoutInUnit,
+  workoutTotals,
 } from './session.ts';
 import type { Notes, Session, SetEntry, Workout } from './types.ts';
 
@@ -163,5 +167,201 @@ describe('exerciseNames', () => {
 
   it('salta los nombres en blanco y los ejercicios que no encuentra', () => {
     expect(exerciseNames(exercises, { e2: {}, zz: {} })).toEqual({});
+  });
+});
+
+const freeze = <T>(value: T): T => {
+  if (value && typeof value === 'object') {
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  }
+  return value;
+};
+
+const saved = (sets: Record<number, SetEntry>, unit?: 'kg' | 'lb'): Session => freeze({
+  planId: 'p1',
+  dayId: 'd1',
+  date: '2026-11-23T10:00:00.000Z',
+  exercises: { squat: sets, bench: { 1: { weight: '40', reps: '10', done: true } } },
+  notes: { squat: 'Bien' },
+  ...(unit ? { unit } : {}),
+  names: { squat: 'Sentadilla', bench: 'Press' },
+});
+
+const done = (weight: string, reps = '8'): SetEntry => ({ weight, reps, done: true });
+
+const draftOf = (session: Session, changes: Record<number, SetEntry> = {}) => {
+  const sets = editableSets(session, 'squat');
+  return Object.fromEntries(Object.entries(sets).map(([n, set]) => [n, { ...set, ...changes[Number(n)] }]));
+};
+
+const corrected = (session: Session, changes: Record<number, SetEntry>) =>
+  correctSession(session, 'squat', draftOf(session, changes));
+
+describe('workoutTotals', () => {
+  it('cuenta las series hechas y los ejercicios que tienen alguna', () => {
+    const workout = {
+      a: { 1: done('10'), 2: done('10'), 3: { weight: '10', reps: '8', done: false } },
+      b: { 1: { weight: '', reps: '', done: false } },
+      c: { 1: done('10') },
+    };
+    expect(workoutTotals(workout)).toEqual({ exercises: 2, sets: 3 });
+  });
+
+  it.each([
+    undefined,
+    null,
+    'roto',
+    [],
+    {},
+    { a: null },
+    { a: 'x' },
+    { a: [{ done: true }] },
+    { a: { 1: null, 2: 'x', 3: [] } },
+  ])('con datos dañados (%j) cuenta cero', (workout) => {
+    expect(workoutTotals(workout)).toEqual({ exercises: 0, sets: 0 });
+  });
+});
+
+describe('editableSets', () => {
+  it('devuelve todas las series en kg y con punto decimal', () => {
+    const session = saved({ 1: done('62,5'), 2: { weight: '60', reps: '8', done: false }, 3: done('PC') });
+    expect(editableSets(session, 'squat')).toEqual({
+      1: done('62.5'),
+      2: { weight: '60', reps: '8', done: false },
+      3: done('PC'),
+    });
+    expect(editableSets(saved({ 1: done('140') }, 'lb'), 'squat')[1].weight).toBe(String(lbToKg(140)));
+  });
+
+  it('devuelve como texto un peso guardado como número o nulo', () => {
+    const sets = { 1: { weight: 62.5, reps: '8', done: true }, 2: { weight: null, reps: '8', done: true }, 3: { reps: '8', done: true } };
+    const session = saved(sets as unknown as Record<number, SetEntry>);
+    expect(editableSets(session, 'squat')).toEqual({ 1: done('62.5'), 2: done(''), 3: { reps: '8', done: true } });
+    expect(editableSets({ ...session, unit: 'lb' }, 'squat')[1].weight).toBe(String(lbToKg(62.5)));
+  });
+
+  it('se salta las claves que no son un número de serie', () => {
+    const session = saved({ 1: done('60'), ...({ a: done('10'), '01': done('20'), ' 2': done('30') }) });
+    expect(Object.keys(editableSets(session, 'squat'))).toEqual(['1']);
+  });
+
+  it('se salta lo que no son series', () => {
+    const session = saved({ 1: done('60'), 2: null as unknown as SetEntry });
+    expect(editableSets(session, 'squat')).toEqual({ 1: done('60') });
+    expect(editableSets(session, 'otro')).toEqual({});
+    expect(editableSets({ exercises: { squat: null as unknown as Record<number, SetEntry> } }, 'squat')).toEqual({});
+  });
+});
+
+describe('correctSession', () => {
+  const kg = () => saved({ 1: done('62,5'), 2: done('62.50'), 3: { weight: '70', reps: '5', done: false } }, 'kg');
+  const lb = () => saved({ 1: done('137.7889138655485'), 2: done('140'), 3: done('PC') }, 'lb');
+
+  it('sin cambios devuelve el mismo entreno', () => {
+    for (const session of [kg(), lb(), saved({ 1: done('60') })]) {
+      expect(correctSession(session, 'squat', draftOf(session))).toBe(session);
+    }
+  });
+
+  it('cambia solo lo que se ha tocado y deja el resto del entreno igual', () => {
+    const session = kg();
+    const before = JSON.stringify(session);
+    const next = corrected(session, { 2: { weight: '65', reps: '6' } });
+    expect(next.exercises.squat).toEqual({ 1: done('62,5'), 2: done('65', '6'), 3: { weight: '70', reps: '5', done: false } });
+    expect(next).toEqual({ ...session, exercises: { ...session.exercises, squat: next.exercises.squat } });
+    expect(next.exercises.bench).toBe(session.exercises.bench);
+    expect(next.exercises.squat[1]).toBe(session.exercises.squat[1]);
+    expect(Object.keys(next)).toEqual(Object.keys(session));
+    expect(Object.keys(next.exercises)).toEqual(['squat', 'bench']);
+    expect(JSON.stringify(session)).toBe(before);
+  });
+
+  it('cambiar solo las reps no pasa el peso de una unidad a otra', () => {
+    const next = corrected(lb(), { 1: { reps: '7' } });
+    expect(next.exercises.squat[1]).toEqual(done('137.7889138655485', '7'));
+    expect(next.exercises.squat[2]).toEqual(done('140'));
+    expect(next.exercises.squat[3]).toEqual(done('PC'));
+    expect(next.unit).toBe('lb');
+  });
+
+  it('guarda en lb el peso nuevo de un entreno en lb, escrito en lb', () => {
+    expect(corrected(lb(), { 2: { weight: String(lbToKg(145)) } }).exercises.squat[2].weight).toBe('145');
+  });
+
+  it('guarda en lb el peso nuevo de un entreno en lb, escrito en kg, y se lee igual en kg', () => {
+    const next = corrected(lb(), { 2: { weight: '65' } });
+    expect(Number(next.exercises.squat[2].weight)).toBeCloseTo(143.3, 1);
+    expect(editableSets(next, 'squat')[2].weight).toBe('65');
+  });
+
+  it('guarda en kg el peso nuevo de un entreno en kg, escrito en lb', () => {
+    expect(corrected(kg(), { 1: { weight: String(lbToKg(140)) } }).exercises.squat[1].weight).toBe(String(lbToKg(140)));
+  });
+
+  it('sin unidad guardada el entreno es de kg y sigue sin unidad', () => {
+    const next = corrected(saved({ 1: done('60') }), { 1: { weight: '65' } });
+    expect(next.exercises.squat[1].weight).toBe('65');
+    expect('unit' in next).toBe(false);
+  });
+
+  it('una serie desmarcada se queda vacía y las demás conservan su número', () => {
+    const next = corrected(kg(), { 1: { done: false } });
+    expect(next.exercises.squat).toEqual({
+      1: { weight: '', reps: '', done: false },
+      2: done('62.50'),
+      3: { weight: '70', reps: '5', done: false },
+    });
+  });
+
+  it('una serie desmarcada se vacía aunque se haya cambiado antes', () => {
+    expect(corrected(lb(), { 2: { weight: '10', reps: '2', done: false } }).exercises.squat[2])
+      .toEqual({ weight: '', reps: '', done: false });
+  });
+
+  it('una serie sin hacer se puede marcar con lo que tenía', () => {
+    expect(corrected(kg(), { 3: { done: true } }).exercises.squat[3]).toEqual(done('70', '5'));
+  });
+
+  it('una serie sin hacer y sin tocar conserva sus valores', () => {
+    const session = kg();
+    expect(corrected(session, { 1: { reps: '9' } }).exercises.squat[3]).toBe(session.exercises.squat[3]);
+  });
+
+  it('pone y quita el peso corporal', () => {
+    expect(corrected(lb(), { 2: { weight: 'PC' } }).exercises.squat[2].weight).toBe('PC');
+    expect(corrected(lb(), { 3: { weight: '' } }).exercises.squat[3].weight).toBe('');
+  });
+
+  it('deja como están las series nulas', () => {
+    const session = saved({ 1: done('60'), 2: null as unknown as SetEntry }, 'kg');
+    const next = corrected(session, { 1: { reps: '5' } });
+    expect(next.exercises.squat).toEqual({ 1: done('60', '5'), 2: null });
+  });
+
+  it.each([
+    ['se cambia', { weight: '65', reps: '5' }],
+    ['se desmarca', { done: false }],
+  ])('las claves dañadas quedan igual cuando la serie 1 %s', (_, change) => {
+    const damaged = { a: done('10'), '01': { weight: '20,5', reps: '3', done: false } };
+    const session = saved({ 1: done('60'), ...damaged }, 'lb');
+    const next = corrected(session, { 1: change });
+    expect(next.exercises.squat[1]).not.toEqual(session.exercises.squat[1]);
+    const sets = next.exercises.squat as unknown as Record<string, SetEntry>;
+    expect(JSON.stringify([sets.a, sets['01']])).toBe(JSON.stringify([damaged.a, damaged['01']]));
+    expect(Object.keys(sets)).toEqual(Object.keys(session.exercises.squat));
+  });
+
+  it.each([['kg'], ['lb']] as const)('un peso guardado como número en %s sigue siendo número si no se toca', (unit) => {
+    const sets = { 1: { weight: 62.5, reps: '8', done: true }, 2: { weight: null, reps: '8', done: true } };
+    const session = saved(sets as unknown as Record<number, SetEntry>, unit);
+    expect(correctSession(session, 'squat', draftOf(session))).toBe(session);
+    const next = corrected(session, { 1: { reps: '5' }, 2: { reps: '6' } });
+    expect(next.exercises.squat).toEqual({ 1: { weight: 62.5, reps: '5', done: true }, 2: { weight: null, reps: '6', done: true } });
+  });
+
+  it('de un ejercicio que no está no cambia nada', () => {
+    const session = kg();
+    expect(correctSession(session, 'otro', {})).toBe(session);
   });
 });

@@ -189,3 +189,67 @@ test('en un móvil estrecho la cabecera cabe sin desbordar la página', async ({
   await expect(page.getByRole('button', { name: 'Terminar', exact: true })).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
+
+test('descartar el entreno sin terminar pregunta y dice cuántas series se pierden', async ({ page }) => {
+  await startFirstDay(page);
+  await check(page, 1).click();
+  await check(page, 2).click();
+  await page.reload();
+  const unfinished = page.getByRole('alertdialog', { name: 'Tienes un entreno sin terminar' });
+  await unfinished.getByRole('button', { name: 'Descartar' }).click();
+  const confirm = page.getByRole('alertdialog', { name: '¿Descartar el entreno?' });
+  await expect(confirm).toContainText('Se perderá este entreno, con 2 series marcadas.');
+  await expect(confirm.getByRole('button', { name: 'Cancelar' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(unfinished.getByRole('button', { name: 'Retomar' })).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem('reps-wip'))).not.toBeNull();
+  await unfinished.getByRole('button', { name: 'Descartar' }).click();
+  await confirm.getByRole('button', { name: 'Descartar' }).click();
+  await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('reps-wip'))).toBeNull();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+});
+
+test.describe('fecha del entreno', () => {
+  test.use({ timezoneId: 'Europe/Madrid' });
+
+  const savedDate = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('reps-sessions')).at(-1).date);
+
+  const startAt = async (page, time) => {
+    await page.clock.setFixedTime(new Date(time));
+    await startFirstDay(page);
+    await check(page, 1).click();
+  };
+
+  const save = async (page) => {
+    await page.getByRole('button', { name: /^Guardar entreno/ }).click();
+    await expect(page.getByText('Entreno guardado')).toBeVisible();
+  };
+
+  test('retomado al día siguiente se guarda con la fecha de inicio y sin tiempo total', async ({ page }) => {
+    await startAt(page, '2026-11-28T19:00:00+01:00');
+    await page.clock.setFixedTime(new Date('2026-11-29T09:00:00+01:00'));
+    await page.reload();
+    await page.getByRole('button', { name: 'Retomar' }).click();
+    await page.getByRole('button', { name: 'Terminar', exact: true }).click();
+    await expect(page.locator('.summary .kicker').first()).toHaveText('Día 1 · sábado 28 nov');
+    await expect(page.getByText('series hechas', { exact: true })).toBeVisible();
+    await expect(page.getByText('tiempo total')).toHaveCount(0);
+    await expect(page.getByRole('timer')).toHaveCount(0);
+    await save(page);
+    expect(await savedDate(page)).toBe('2026-11-28T18:00:00.000Z');
+    await expect(page.locator('.day-row').filter({ hasText: 'Día 1' })).toContainText('hecho ayer');
+  });
+
+  test('pasada la medianoche conserva el día en que empezó y enseña el tiempo', async ({ page }) => {
+    await startAt(page, '2026-11-28T23:30:00+01:00');
+    await page.clock.setFixedTime(new Date('2026-11-29T00:30:00+01:00'));
+    await page.getByRole('button', { name: 'Terminar', exact: true }).click();
+    await expect(page.locator('.summary .kicker').first()).toHaveText('Día 1 · sábado 28 nov');
+    await expect(page.getByRole('timer', { name: 'Tiempo total' })).toHaveText('1:00:00');
+    await save(page);
+    expect(await savedDate(page)).toBe('2026-11-28T22:30:00.000Z');
+  });
+});

@@ -133,8 +133,8 @@ export const periodAriaLabel = (start: Date, period: Period, locale: Locale = DE
 
 const newestFirst = (a: Pick<Session, 'date'>, b: Pick<Session, 'date'>) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
 
-export const recentSessions = (sessions: Session[], planId: string | undefined, exerciseId: string, limit = 3) => sessions
+export const recentSessions = (sessions: Session[], planId: string | undefined, exerciseId: string, limit = 10) => sessions
   .filter(s => s.planId === planId && doneSets(s.exercises?.[exerciseId]).length > 0)
   .sort(newestFirst)
   .slice(0, limit)
-  .map(s => ({ date: s.date, sets: doneSets(setsInKg(s, exerciseId)) }));
+  .map(s => ({ session: s, date: s.date, sets: doneSets(setsInKg(s, exerciseId)) }));

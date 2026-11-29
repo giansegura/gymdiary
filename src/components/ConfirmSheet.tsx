@@ -1,7 +1,6 @@
 import { useLocale } from '../i18n/context.ts';
 import { Sheet } from './Sheet.tsx';
-
-const stay = () => {};
+import { useTapGuard } from './useTapGuard.ts';
 
 export type ConfirmOptions = {
   title: string;
@@ -31,6 +30,7 @@ export function ConfirmSheet({
 }: Props) {
   const { t } = useLocale();
   const cancel = cancelLabel ?? t.common.cancel;
+  const [guarded] = useTapGuard(true);
 
   return (
     <Sheet
@@ -38,7 +38,8 @@ export function ConfirmSheet({
       labelledBy="confirm-title"
       describedBy={text ? 'confirm-text' : undefined}
       opener={opener}
-      onClose={dismissible ? onCancel : stay}
+      guarded={guarded}
+      onClose={dismissible ? onCancel : undefined}
     >
       <h2 id="confirm-title" className="sheet-title">{title}</h2>
       {text && <p id="confirm-text" className="sheet-text">{text}</p>}

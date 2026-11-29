@@ -364,3 +364,93 @@ describe('App · copia con unidad', () => {
     expect(localStorage.getItem('reps-unit')).toBe('lb');
   });
 });
+
+describe('App en inglés · corregir un entreno en kg viéndolo en lb', () => {
+  const older = { ...session('62.5'), date: '2026-11-16T10:00:00.000Z', unit: 'kg' as const };
+  const newer: Session = {
+    ...session('62.5'),
+    date: '2026-11-23T10:00:00.000Z',
+    unit: 'kg',
+    exercises: { squat: { 1: { weight: '62.5', reps: '8', done: true }, 2: { weight: '62.5', reps: '8', done: true } } },
+  };
+
+  const openNewest = async (user: UserEvent) => {
+    seed([older, newer]);
+    localStorage.setItem('reps-unit', 'lb');
+    render(<App lang="en" />);
+    await user.click(await screen.findByRole('button', { name: 'Progress' }));
+    await user.click(screen.getByRole('button', { name: /^Mon, Nov 23/ }));
+  };
+
+  it('guarda en kg lo cambiado y deja lo demás con su texto', async () => {
+    const user = userEvent.setup();
+    await openNewest(user);
+    const field = screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Squat, set 2, weight in pounds' });
+    expect(field.value).toBe('137.5');
+    await user.clear(field);
+    await user.type(field, '140');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText('✓ Workout updated')).toBeTruthy();
+    expect(storedSessions()).toEqual([
+      older,
+      { ...newer, exercises: { squat: { 1: newer.exercises.squat[1], 2: { weight: '63.5029318', reps: '8', done: true } } } },
+    ]);
+  });
+
+  it('corrige un entreno recién guardado en lb', async () => {
+    const user = userEvent.setup();
+    seed([older]);
+    localStorage.setItem('reps-unit', 'lb');
+    render(<App lang="en" />);
+    await user.click(await screen.findByRole('button', { name: /^Day 1/ }));
+    await user.click(screen.getByRole('button', { name: 'Start workout' }));
+    await user.click(screen.getByRole('button', { name: 'Mark set 1 of Squat' }));
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
+    await user.click(screen.getByRole('button', { name: /^Save workout/ }));
+    await user.click(await screen.findByRole('button', { name: 'Progress' }));
+    await user.click(document.querySelector<HTMLElement>('button.recent-row')!);
+    const reps = screen.getByRole('spinbutton', { name: /^Squat, set 1, reps/ });
+    await user.clear(reps);
+    await user.type(reps, '6');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText('✓ Workout updated')).toBeTruthy();
+    expect(storedSessions()).toHaveLength(2);
+    expect(storedSessions()[0]).toEqual(older);
+    expect(storedSessions()[1]).toMatchObject({ unit: 'lb', exercises: { squat: { 1: { weight: '137.7889138655485', reps: '6' } } } });
+  });
+
+  it('cerrar sin guardar no escribe', async () => {
+    const user = userEvent.setup();
+    await openNewest(user);
+    const before = localStorage.getItem('reps-sessions');
+    await user.click(screen.getByRole('button', { name: 'Mark set 1 of Squat' }));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(localStorage.getItem('reps-sessions')).toBe(before);
+  });
+
+  it('borra el entreno', async () => {
+    const user = userEvent.setup();
+    await openNewest(user);
+    await user.click(screen.getByRole('button', { name: 'Delete the whole workout (1 exercise, 2 sets)' }));
+    await user.click(screen.getByRole('button', { name: 'Delete workout' }));
+    expect(await screen.findByText('Workout deleted')).toBeTruthy();
+    expect(storedSessions()).toEqual([older]);
+  });
+
+  it('descartar el entreno sin terminar pregunta en inglés', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-unit', 'lb');
+    localStorage.setItem('reps-wip', JSON.stringify({
+      planId: 'plan1', dayId: 'day1', workout: { squat: { 1: { weight: '140', reps: '8', done: true } } }, notes: {}, startedAt: 1, unit: 'lb',
+    }));
+    render(<App lang="en" />);
+    await user.click(await screen.findByRole('button', { name: 'Discard' }));
+    const confirm = await screen.findByRole('alertdialog', { name: 'Discard the workout?' });
+    expect(confirm.textContent).toContain('This workout will be lost, with 1 set marked.');
+    await user.click(within(confirm).getByRole('button', { name: 'Discard' }));
+    expect(await screen.findByRole('button', { name: 'Start workout' })).toBeTruthy();
+    expect(localStorage.getItem('reps-wip')).toBeNull();
+  });
+});

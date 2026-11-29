@@ -1,9 +1,10 @@
 import type { Day, Exercise, Plan, Session } from '../lib/types.ts';
 import type { Metric, Period } from '../lib/progress.ts';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale } from '../i18n/context.ts';
 import { Icon } from './Icon.tsx';
 import { ProgressChart } from './ProgressChart.tsx';
+import { SessionEditor } from './SessionEditor.tsx';
 
 const optionValue = (day: Day, exercise: Exercise) => `${day.id}:${exercise.id}`;
 
@@ -14,12 +15,43 @@ type Props = {
   metric: Metric;
   onPeriodChange: (period: Period) => void;
   onMetricChange: (metric: Metric) => void;
+  onCorrect: (session: Session, next: Session) => Promise<boolean>;
+  onDelete: (session: Session) => Promise<boolean>;
 };
 
-export const Progress = ({ plan, sessions, period, metric, onPeriodChange, onMetricChange }: Props) => {
+export const Progress = ({
+  plan,
+  sessions,
+  period,
+  metric,
+  onPeriodChange,
+  onMetricChange,
+  onCorrect,
+  onDelete,
+}: Props) => {
   const { t } = useLocale();
   const days = plan.days.filter(d => d.exercises.length > 0);
   const [selected, setSelected] = useState<string | null>(() => (days[0] ? optionValue(days[0], days[0].exercises[0]) : null));
+  const [editing, setEditing] = useState<{ session: Session; opener: HTMLElement } | null>(null);
+  const selectRef = useRef<HTMLSelectElement>(null);
+  const chartRef = useRef<HTMLDivElement>(null);
+  const openedRow = useRef<number | null>(null);
+  const recentRows = () => [...chartRef.current!.querySelectorAll<HTMLElement>('button.recent-row')];
+
+  const openSession = (session: Session, opener: HTMLElement) => {
+    openedRow.current = recentRows().indexOf(opener);
+    setEditing({ session, opener });
+  };
+
+  useEffect(() => {
+    const index = openedRow.current;
+    if (editing || index === null) return;
+    openedRow.current = null;
+    if (document.activeElement !== document.body) return;
+    const rows = recentRows();
+    (rows[Math.min(index, rows.length - 1)] ?? selectRef.current)?.focus();
+  }, [editing]);
+
   const header = (
     <header className="page-top">
       <h1 className="page-title">{t.progress.title}</h1>
@@ -43,6 +75,7 @@ export const Progress = ({ plan, sessions, period, metric, onPeriodChange, onMet
       {header}
       <div className="select-wrap">
         <select
+          ref={selectRef}
           className="select"
           aria-label={t.progress.exercise}
           value={optionValue(day, exercise)}
@@ -62,16 +95,31 @@ export const Progress = ({ plan, sessions, period, metric, onPeriodChange, onMet
         <span className="dot" style={{ background: day.color }} />
         {day.label}
       </p>
-      <ProgressChart
-        sessions={sessions}
-        planId={plan.id}
-        exercise={exercise}
-        color={day.color}
-        period={period}
-        metric={metric}
-        onPeriodChange={onPeriodChange}
-        onMetricChange={onMetricChange}
-      />
+      <div ref={chartRef}>
+        <ProgressChart
+          sessions={sessions}
+          planId={plan.id}
+          exercise={exercise}
+          color={day.color}
+          period={period}
+          metric={metric}
+          onPeriodChange={onPeriodChange}
+          onMetricChange={onMetricChange}
+          onOpenSession={openSession}
+        />
+      </div>
+      {editing && (
+        <SessionEditor
+          plan={plan}
+          session={editing.session}
+          exercise={exercise}
+          color={day.color}
+          opener={editing.opener}
+          onSave={(next) => onCorrect(editing.session, next)}
+          onDelete={() => onDelete(editing.session)}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </>
   );
 };

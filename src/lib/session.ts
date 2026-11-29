@@ -44,6 +44,49 @@ export const setsInKg = (session: Pick<Session, 'exercises' | 'unit'>, exerciseI
   return session.unit === 'lb' ? convertSets(sets, toKgWeight, session.unit) : sets;
 };
 
+export const workoutTotals = (workout: unknown) => {
+  const done = (isObject(workout) ? Object.values(workout) : [])
+    .map(sets => (isObject(sets) ? Object.values(sets).filter(set => isObject(set) && set.done).length : 0))
+    .filter(count => count > 0);
+  return { exercises: done.length, sets: done.reduce((sum, count) => sum + count, 0) };
+};
+
+const withDotWeight = (set: SetEntry) =>
+  (set.weight === undefined ? set : { ...set, weight: String(set.weight ?? '').replace(',', '.') });
+
+const isSetKey = (key: string) => String(Number(key)) === key;
+
+export const editableSets = (session: Pick<Session, 'exercises' | 'unit'>, exerciseId: string): Record<number, SetEntry> => {
+  const sets: unknown = setsInKg(session, exerciseId);
+  if (!isObject(sets)) return {};
+  return Object.fromEntries(
+    Object.entries(sets).flatMap(([n, set]) => (isSetKey(n) && isObject(set) ? [[n, withDotWeight(set)]] : [])),
+  );
+};
+
+const correctSet = (stored: SetEntry, shown: SetEntry, draft: SetEntry, unit: Unit): SetEntry => {
+  if (stored.done && !draft.done) return { ...stored, weight: '', reps: '', done: false };
+  const changes: SetEntry = {
+    ...(draft.weight !== shown.weight ? { weight: toUnitWeight(draft.weight, unit) } : {}),
+    ...(draft.reps !== shown.reps ? { reps: draft.reps } : {}),
+    ...(!!draft.done !== !!stored.done ? { done: draft.done } : {}),
+  };
+  return Object.keys(changes).length > 0 ? { ...stored, ...changes } : stored;
+};
+
+export const correctSession = (session: Session, exerciseId: string, draft: Record<number, SetEntry>): Session => {
+  const shown = editableSets(session, exerciseId);
+  const entries = Object.entries(session.exercises[exerciseId] ?? {}).map(([n, stored]) => {
+    const key = Number(n);
+    const editable = isSetKey(n) && shown[key] && draft[key];
+    const next = editable ? correctSet(stored, shown[key], draft[key], session.unit ?? 'kg') : stored;
+    return { n, stored, next };
+  });
+  if (entries.every(entry => entry.next === entry.stored)) return session;
+  const sets = Object.fromEntries(entries.map(entry => [entry.n, entry.next]));
+  return { ...session, exercises: { ...session.exercises, [exerciseId]: sets } };
+};
+
 export const exerciseNames = (exercises: Pick<Exercise, 'id' | 'name'>[], workout: Workout): Record<string, string> =>
   Object.fromEntries(Object.keys(workout).flatMap((id) => {
     const name = exercises.find(ex => ex.id === id)?.name;
