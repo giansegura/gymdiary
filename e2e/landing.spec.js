@@ -27,3 +27,13 @@ test('el manifest abre la app y conserva su identidad', async ({ page }) => {
   const manifest = await (await page.request.get('manifest.webmanifest')).json();
   expect(manifest).toMatchObject({ id: '/reps/', start_url: '/reps/app/', scope: '/reps/app/' });
 });
+
+test('la portada no carga JavaScript de la app', async ({ page }) => {
+  const scripts = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname);
+  });
+  await page.goto('./');
+  await page.waitForLoadState('load');
+  expect(scripts).toEqual(['/reps/registerSW.js']);
+});

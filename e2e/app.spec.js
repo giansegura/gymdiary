@@ -24,6 +24,28 @@ test('publica un manifest instalable', async ({ page }) => {
   expect(manifest).toMatchObject({ name: 'Reps', display: 'standalone', lang: 'es' });
 });
 
+test('registra el mismo service worker', async ({ page }) => {
+  await page.goto('./app/');
+  const registration = await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    const found = await navigator.serviceWorker.getRegistration('/reps/app/');
+    return { scriptURL: found.active?.scriptURL, scope: found.scope };
+  });
+  expect(registration.scriptURL).toMatch(/\/reps\/sw\.js$/);
+  expect(registration.scope).toMatch(/\/reps\/app\/$/);
+});
+
+test('precarga los módulos de la app', async ({ page }) => {
+  await page.goto('./app/');
+  await expect(page.locator('astro-island')).toHaveCount(1);
+  const { preloaded, entries } = await page.evaluate(() => ({
+    preloaded: [...document.querySelectorAll('link[rel="modulepreload"]')].map(link => new URL(link.href).pathname),
+    entries: ['component-url', 'renderer-url'].map(name => new URL(document.querySelector('astro-island').getAttribute(name), location.href).pathname),
+  }));
+  expect(preloaded.length).toBeGreaterThan(entries.length);
+  entries.forEach(entry => expect(preloaded).toContain(entry));
+});
+
 test('abre sin conexión', async ({ page, context }) => {
   await page.goto('./app/');
   await page.evaluate(() => navigator.serviceWorker.ready);
