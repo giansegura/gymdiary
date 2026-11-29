@@ -704,6 +704,8 @@ Son páginas fijas en `bocetos/`, a 390 px, con los estilos y las tipografías d
 
 ## Decisiones que tiene que aprobar el dueño
 
+**Decidido el 29/11/2026:** se aprueban todas con su recomendación, menos la 6 y la 19, que no se aprueban y no se construyen. Los bocetos y los pasos de este documento que dependen de ellas (cambiar ejercicios o añadir series durante el entreno, y el aviso de iPhone en la pantalla de primera vez con sus pasos con copia) tampoco. En iPhone sigue valiendo lo que dice la fase 2 de `PENDIENTES.md`: ofrecer la instalación tras el primer entreno, no nada más llegar.
+
 | N.º | Decisión | Recomendación | Por qué | Si no |
 | --- | --- | --- | --- | --- |
 | 1 | Series que se copian, peso que se arrastra, campo seleccionado al tocar y sin botones de más y menos | Sí | Menos teclas (F07, F10 y F11) | Subir 2,5 kg sigue costando 18 teclas |
