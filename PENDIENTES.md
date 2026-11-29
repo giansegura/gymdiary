@@ -60,7 +60,7 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
   - Cada usuario guarda sus datos en su propio Google Drive, en un archivo al que, de entre todas las apps, solo puede acceder esta (permiso `drive.file`). El usuario sí lo ve en su Drive y puede borrarlo o compartirlo; con la carpeta oculta de la app (`appDataFolder`) quedaría fuera de su vista.
   - Los datos siguen guardándose primero en el dispositivo: la app funciona sin conexión y sin cuenta, y cuando hay cuenta se sincroniza.
 - **Por qué:** cero coste para siempre, nada que mantener ni que se caiga, y tus datos son tuyos. Es lo mismo que hace doji, así que se aprovecha lo aprendido.
-- **Por qué `drive.file`:** Google lo considera un permiso no sensible, así que no hay que pasar la revisión de permisos sensibles, que es larga. Sí hace falta la verificación básica de la marca: nombre, dominio verificado en Search Console, portada y privacidad. Es gratis y se hace en la fase 4. El de «datos ocultos de la app» (`drive.appdata`) sería más limpio, pero hay que confirmar en la consola cómo lo clasifica Google. Si también es no sensible, se puede usar ese.
+- **Por qué `drive.file`:** Google lo considera un permiso no sensible, así que no hay que pasar la revisión de permisos sensibles, que es larga. Sí hace falta la verificación básica de la marca: nombre, dirección verificada en Search Console (`<nombre>.vercel.app`, ver «Sin dominio propio»), portada y privacidad. Es gratis y se hace en la fase 4. El de «datos ocultos de la app» (`drive.appdata`) sería más limpio, pero hay que confirmar en la consola cómo lo clasifica Google. Si también es no sensible, se puede usar ese.
 
 ### Astro para la web, con la app dentro
 
@@ -73,23 +73,44 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
   - Astro trae de serie las rutas por idioma, el sitemap y páginas muy rápidas, y la velocidad también cuenta para posicionar.
   - Seguir solo con Vite obligaría a montar todo eso a mano.
 
-### Alojamiento en Cloudflare Pages
+### Alojamiento en Vercel
 
-- **Qué:** la web pasa de GitHub Pages a Cloudflare Pages, que también es gratis.
+- **Qué:** la web pasa de GitHub Pages al [plan Hobby de Vercel](https://vercel.com/docs/plans/hobby), que es gratis, en `<nombre>.vercel.app`. Decidido el 29/11/2026; cambia lo decidido el 28/11/2026 (Cloudflare Pages). Vercel publica una web estática de Astro [sin configurar nada](https://vercel.com/docs/frameworks/frontend/astro) y compila con [Node 26](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), el de este repo.
 - **Por qué:**
-  - Permite redirecciones de verdad (301) y cabeceras propias, necesarias para migrar sin perder lo ganado y para la seguridad.
-  - Da una vista previa de cada PR.
-  - Sirve desde servidores repartidos por todo el mundo.
-  - GitHub Pages no hace nada de eso.
-- Hace falta crear una cuenta de Cloudflare gratuita; la creas tú.
+  - Publicar los proyectos en todas las plataformas gratuitas posibles, para ganar experiencia con cada una (doji sigue en GitHub Pages).
+  - Permite redirecciones de verdad (301) y cabeceras propias, en [`vercel.json`](https://vercel.com/docs/project-configuration/vercel-json), necesarias para migrar sin perder lo ganado y para la seguridad.
+  - Da una [vista previa](https://vercel.com/docs/deployments/environments) de cada PR, que Google no guarda (`noindex`) y que, por defecto, solo abre quien tiene acceso al proyecto.
+  - Puede publicar `main` solo si el CI pasa, con [Deployment Checks](https://vercel.com/docs/deployment-checks) o [desde el propio CI](https://vercel.com/docs/git/vercel-for-github#using-github-actions). Se comprueba en [#52](https://github.com/giansegura/reps/issues/52), porque la documentación no dice si los primeros retienen también una dirección `.vercel.app`.
+  - Sirve desde servidores repartidos por todo el mundo ([126 puntos en 51 países](https://vercel.com/docs/regions)).
+  - GitHub Pages no da redirecciones ni cabeceras propias ni vistas previas.
+- **Límites del plan gratis** (leídos en la documentación de Vercel el 29/11/2026):
+  - Es solo para uso personal o no comercial ([condiciones, punto 4](https://vercel.com/legal/terms)). reps lo es: gratis y sin anuncios. Si dejara de serlo, habría que pagar o mudarse.
+  - Vercel puede cambiar o quitar el plan, y cerrar un proyecto, con o sin aviso (mismo punto).
+  - Vercel puede usar lo que se le envía (el código, entre otras cosas) para entrenar sus modelos de IA, y compartirlo con terceros para que mejoren sus productos, también con IA ([condiciones, punto 3](https://vercel.com/legal/terms)). En Hobby viene aceptado y se puede desactivar en los ajustes del equipo.
+  - Al mes entran 100 GB de transferencia y 1.000.000 de peticiones; si se pasan, la web puede quedar [parada, con un error 402](https://vercel.com/docs/errors/DEPLOYMENT_DISABLED), y en general hay que [esperar 30 días](https://vercel.com/docs/plans/hobby).
+  - [100 despliegues al día, de uno en uno, y 45 minutos por despliegue](https://vercel.com/docs/limits). Entre redirecciones, reescrituras y cabeceras, 2.048 por despliegue.
+  - Para deshacer, solo se puede volver [al despliegue anterior](https://vercel.com/docs/instant-rollback).
+  - Las PRs desde un fork necesitan [autorización](https://vercel.com/docs/git#deploying-forks-of-public-git-repositories) para tener vista previa.
+  - Puede que no admita repos de una organización de GitHub (ver «Decisiones pendientes»).
+- La cuenta gratuita de Vercel está creada (29/11/2026), entrando con GitHub como `giansegura`. Falta conectar el repo ([#106](https://github.com/giansegura/reps/issues/106)).
 
-### Dominio propio
+### Sin dominio propio
 
-- **Qué:** reps tendrá su propio dominio (`.com` o `.app`), de unos 10–15 € al año, que se compra en la fase 1 junto con el nombre.
-- **Por qué:**
-  - para posicionar en Google es casi imprescindible: da autoridad, confianza en los resultados y una marca que se recuerda;
-  - cambiar de dirección cuando ya hay posiciones hace perder buena parte de lo ganado, así que se decide desde el principio.
-- Es el único gasto del proyecto. Decidido el 28/11/2026.
+- **Qué:** no se compra ningún dominio. La dirección es `<nombre>.vercel.app`, con el nombre de la fase 1, y el proyecto se queda sin gastos. Decidido el 29/11/2026; cambia lo decidido el 28/11/2026 (un `.com` o `.app`, de unos 10–15 € al año).
+- **Por qué:** lo mismo que el alojamiento: probar las plataformas gratuitas tal cual son.
+- **Qué pierde el SEO y qué se hace:**
+  - **La dirección es prestada.** Vercel da los `.vercel.app` por orden de llegada y [no se pueden reservar](https://vercel.com/docs/domains/working-with-domains), y puede cerrar el proyecto. Si se pierde la dirección, se pierden sus posiciones y sus enlaces, sin poder redirigir.
+    - Qué se hace: la dirección se comprueba el día que se elige el nombre y el repo se conecta en cuanto se elige, poniendo antes «All Deployments» como protección por defecto de los proyectos nuevos, para que la web esté cerrada al público desde el primer despliegue hasta [#52](https://github.com/giansegura/reps/issues/52); la web sigue siendo HTML estático, sin nada de Vercel salvo `vercel.json`, para poder mudarla; y los datos tienen la copia en archivo y, en la fase 4, Drive.
+  - **El alojamiento gratuito se comparte con desconocidos.** Google avisa de que, si buena parte de las páginas de un alojamiento son spam, [puede actuar contra todo el servicio](https://support.google.com/webmasters/answer/9044175).
+    - Qué se hace: mirar «Acciones manuales» en Search Console ([#96](https://github.com/giansegura/reps/issues/96)) y tener la web lista para mudarse.
+  - **Menos marca y confianza en los resultados.** Se ve `<nombre>.vercel.app`, no un dominio de reps. Cuánto cuesta no está medido. Google dice que [las palabras del dominio apenas influyen y que la terminación casi no importa](https://developers.google.com/search/docs/fundamentals/seo-starter-guide): por ese lado se pierde marca, no relevancia.
+    - Qué se hace: un nombre propio que se recuerde, en los títulos y como [nombre del sitio](https://developers.google.com/search/docs/appearance/site-names) con datos estructurados ([#71](https://github.com/giansegura/reps/issues/71)); Google lo admite en un subdominio, pero no en una carpeta como la de ahora (`/reps/`). Y enlaces de sitios reales ([#94](https://github.com/giansegura/reps/issues/94)).
+  - **Si algún día se compra un dominio, hay que mudarse otra vez.** Según Google, [con redirecciones permanentes no se pierde PageRank, pero las posiciones pueden oscilar un tiempo](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes), y enseñar las direcciones nuevas puede llevar unas semanas. Y los datos guardados en el navegador se quedan en la dirección vieja.
+    - Qué se hace: si la dirección sigue siendo nuestra, Vercel puede [redirigirla al dominio](https://vercel.com/docs/domains/working-with-domains/deploying-and-redirecting) con una redirección permanente (un 301 se puede poner en [`vercel.json`](https://vercel.com/docs/project-configuration/vercel-json)), y Search Console tiene el [cambio de dirección](https://support.google.com/webmasters/answer/9370220) (para dominios y subdominios, no para carpetas). Los datos necesitarían otra mudanza como la de [#64](https://github.com/giansegura/reps/issues/64).
+  - **Search Console solo por prefijo de URL.** La propiedad de dominio [pide un registro DNS](https://support.google.com/webmasters/answer/34592), que en `.vercel.app` es de Vercel.
+    - Qué se hace: verificar con un [archivo HTML o una etiqueta meta](https://support.google.com/webmasters/answer/9008080) ([#91](https://github.com/giansegura/reps/issues/91)).
+  - **La marca en «Entrar con Google» está por confirmar.** Google pide verificar el dominio que queda [justo debajo de un sufijo público](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification); `vercel.app` está en la [lista de sufijos públicos](https://publicsuffix.org/list/public_suffix_list.dat), así que sería `<nombre>.vercel.app`.
+    - Qué se hace: confirmarlo en la consola ([#66](https://github.com/giansegura/reps/issues/66)). Si Google admite la dirección pero no verifica la marca, con permisos no sensibles la verificación [no es obligatoria](https://support.google.com/cloud/answer/13463073): solo faltarían el nombre y el logo en su pantalla. Si no la admite como [dominio autorizado](https://support.google.com/cloud/answer/15549049), no se podría entrar con Google desde esa dirección y habría que decidir otra cosa.
 
 ### Medir sin rastrear
 
@@ -100,9 +121,10 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 ## Decisiones pendientes
 
 1. **¿Organización de GitHub con el nuevo nombre? (en la fase 1).**
-   - No hace falta: la marca la da el dominio propio, y la web no depende de GitHub (va en Cloudflare Pages).
+   - No hace falta: la marca la da el nombre, y la web no depende de GitHub (va en Vercel).
    - A favor de crearla: es gratis y el repo quedaría con el nombre del producto (`<nombre>/<nombre>`), como `dojicharts/doji`.
-   - Recomendación: crearla cuando esté elegido el nombre, por coherencia, pero mover el repo en la fase 6 (ver fase 1).
+   - En contra: puede que Vercel Hobby no se conecte a un repo de una organización. Su página de [límites](https://vercel.com/docs/limits#connecting-a-project-to-a-git-repository) dice que no; la de [Git](https://vercel.com/docs/git#using-hobby-teams) solo lo prohíbe con repos privados, y este es público. Hay que comprobarlo antes de mover el repo.
+   - Recomendación: crearla cuando esté elegido el nombre, por coherencia, pero mover el repo en la fase 6 (ver fase 1) y solo si Vercel lo admite.
    - Incidencia: [#44](https://github.com/giansegura/reps/issues/44).
 
 ---
@@ -118,17 +140,17 @@ Objetivo: saber qué escribe en Google, en español y en inglés, la persona que
 
 **Hecha cuando:** está la tabla, y de ella sale la lista de páginas de la fase 5 y los criterios para el nombre.
 
-## Fase 1: nombre, dominio y marca
+## Fase 1: nombre y marca
 
 1. [#41](https://github.com/giansegura/reps/issues/41) Fijar los criterios del nombre
-2. [#42](https://github.com/giansegura/reps/issues/42) Proponer 10 nombres con su dominio comprobado
-3. [#43](https://github.com/giansegura/reps/issues/43) Elegir el nombre y comprar el dominio
+2. [#42](https://github.com/giansegura/reps/issues/42) Proponer 10 nombres con su dirección de Vercel comprobada
+3. [#43](https://github.com/giansegura/reps/issues/43) Elegir el nombre
 4. [#44](https://github.com/giansegura/reps/issues/44) Decidir si se crea una organización de GitHub con el nombre nuevo
 5. [#45](https://github.com/giansegura/reps/issues/45) Identidad: logo, icono, colores y tipografía
 
 **No se renombra ni se mueve el repo todavía.** GitHub redirige el código, pero no las direcciones de GitHub Pages: `giansegura.github.io/reps/app/` dejaría de abrir y la gente no llegaría a sus datos. El repo se renombra en la fase 6 ([#92](https://github.com/giansegura/reps/issues/92)), cuando la mudanza de la fase 3 esté funcionando.
 
-**Hecha cuando:** hay nombre y dominio comprado.
+**Hecha cuando:** hay nombre y, el día de elegirlo, su dirección `<nombre>.vercel.app` estaba libre.
 
 ## Fase 2: revisar a fondo la experiencia de uso
 
@@ -145,9 +167,10 @@ Objetivo: que apuntar una serie sea lo más rápido posible y que alguien que ll
 2. [#49](https://github.com/giansegura/reps/issues/49) Probar en un móvil real la app instalada tras pasar a Astro
 3. [#50](https://github.com/giansegura/reps/issues/50) Pasar a TypeScript 7 cuando lo admitan typescript-eslint y @astrojs/check
 4. [#51](https://github.com/giansegura/reps/issues/51) Crear la cuenta gratuita de Cloudflare
-5. [#52](https://github.com/giansegura/reps/issues/52) Publicar en Cloudflare Pages con el dominio nuevo
-6. [#53](https://github.com/giansegura/reps/issues/53) Comprobar en Cloudflare Pages que la PWA se instala y funciona sin conexión
-7. Construir los cambios de la fase 2. Las decisiones aprobadas están al final de `docs/ux/revision.md`: todas menos la 6 y la 19.
+5. [#106](https://github.com/giansegura/reps/issues/106) Conectar el repo a Vercel
+6. [#52](https://github.com/giansegura/reps/issues/52) Publicar en Vercel con la dirección nueva
+7. [#53](https://github.com/giansegura/reps/issues/53) Comprobar en Vercel que la PWA se instala y funciona sin conexión
+8. Construir los cambios de la fase 2. Las decisiones aprobadas están al final de `docs/ux/revision.md`: todas menos la 6 y la 19.
    - [#54](https://github.com/giansegura/reps/issues/54) Apuntar una serie con menos teclas y sin datos falsos
    - [#55](https://github.com/giansegura/reps/issues/55) Pantalla de primera vez con tres rutinas listas
    - [#56](https://github.com/giansegura/reps/issues/56) No perder datos ni arrastrar errores
@@ -158,9 +181,9 @@ Objetivo: que apuntar una serie sea lo más rápido posible y que alguien que ll
    - [#61](https://github.com/giansegura/reps/issues/61) Ofrecer la instalación tras guardar un entreno en Android y Chrome de escritorio
    - [#62](https://github.com/giansegura/reps/issues/62) Accesibilidad: 48 px, contraste, 14 px, rem y lector de pantalla
    - [#63](https://github.com/giansegura/reps/issues/63) Construir el aviso de instalar en iPhone
-8. [#64](https://github.com/giansegura/reps/issues/64) Llevarse los datos desde la web vieja
+9. [#64](https://github.com/giansegura/reps/issues/64) Llevarse los datos desde la web vieja
 
-**Hecha cuando:** la app nueva está en el dominio nuevo, en dos idiomas, y un usuario de la vieja se pasa con un toque sin perder nada.
+**Hecha cuando:** la app nueva está en la dirección nueva, en dos idiomas, y un usuario de la vieja se pasa con un toque sin perder nada.
 
 ## Fase 4: entrar con Google y sincronizar
 
@@ -202,7 +225,7 @@ Las páginas salen de la tabla de la fase 0, en el orden de «Páginas de la fas
 
 ## Fase 6: lanzamiento y que la gente llegue
 
-1. [#91](https://github.com/giansegura/reps/issues/91) Search Console y Bing Webmaster Tools con el dominio nuevo
+1. [#91](https://github.com/giansegura/reps/issues/91) Search Console y Bing Webmaster Tools con la dirección nueva
 2. [#92](https://github.com/giansegura/reps/issues/92) Renombrar el repo y dejar `reps` con el aviso de mudanza
 3. [#93](https://github.com/giansegura/reps/issues/93) Redirigir la web vieja a la nueva
 4. [#94](https://github.com/giansegura/reps/issues/94) Conseguir enlaces desde otros sitios
@@ -226,3 +249,4 @@ Las páginas salen de la tabla de la fase 0, en el orden de «Páginas de la fas
 - **29/11/2026, fase 0 en parte (PR #34):** la lista semilla, comprobada (sus búsquedas llevan «Semilla» en las tablas de `docs/seo/palabras-clave.md`); ampliada con el autocompletado de Google; la competencia, estudiada sin datos de visitas (lo confirmado, en «Hipótesis»; el hueco queda en duda en inglés por RackMath); las dos tablas por idioma, con el volumen en niveles estimados, y de ellas el orden de las páginas de la fase 5 y los criterios para el nombre.
 - **29/11/2026, fase 3, la base nueva (PR #36):** la portada es HTML estático hecho con Astro y la app una isla de React en TypeScript estricto, con las mismas direcciones (`/reps/` y `/reps/app/`); se comprobó en Chromium que se conservan los datos guardados y la app instalada, con y sin conexión, también publicada en GitHub Pages; Node 26 y dependencias al día salvo TypeScript 7, que sigue en 6.0.3 hasta que lo admitan typescript-eslint y @astrojs/check; Dependabot ya revisaba npm cada semana (GitHub Actions, cada mes).
 - **29/11/2026:** decidido el método: este archivo es el plan y cada tarea pendiente es una incidencia de GitHub, con una etiqueta y un hito por fase.
+- **29/11/2026:** cambiadas dos decisiones del 28/11/2026. La web va en el plan gratis de Vercel (Hobby), en `<nombre>.vercel.app`, y no en Cloudflare Pages; y no se compra dominio. El motivo: ganar experiencia con las plataformas gratuitas (doji sigue en GitHub Pages). El mismo día quedó creada la cuenta gratuita de Vercel, entrando con GitHub como `giansegura`; conectar el repo sigue pendiente.
