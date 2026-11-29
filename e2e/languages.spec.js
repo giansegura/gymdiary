@@ -34,14 +34,14 @@ const store = async (page, entries) => {
 };
 
 test('con datos guardados y sin idioma elegido, la app abre en español aunque el navegador esté en inglés', async ({ page }) => {
-  await store(page, { 'reps-sessions': '[]', 'reps-version': '2' });
+  await store(page, { 'reps-sessions': '[]', 'reps-version': '3' });
   await page.goto('./app/');
   await expect(page).toHaveURL(onlyUrl('/reps/app/es/'));
   await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
 });
 
 test('el idioma elegido gana a los datos y al navegador', async ({ page }) => {
-  await store(page, { 'reps-sessions': '[]', 'reps-version': '2', 'reps-lang': 'en' });
+  await store(page, { 'reps-sessions': '[]', 'reps-version': '3', 'reps-lang': 'en' });
   await page.goto('./app/');
   await expect(page).toHaveURL(onlyUrl('/reps/app/en/'));
   await page.goto('./');

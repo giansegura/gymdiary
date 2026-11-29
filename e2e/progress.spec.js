@@ -17,7 +17,7 @@ const seed = async (page) => {
   await page.evaluate((data) => {
     localStorage.clear();
     Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value));
-  }, { 'reps-version': '2', 'reps-sessions': JSON.stringify(sessions) });
+  }, { 'reps-version': '3', 'reps-sessions': JSON.stringify(sessions) });
   await page.reload();
 };
 

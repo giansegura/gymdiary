@@ -18,7 +18,7 @@ import {
   requestPersistence,
 } from './lib/storage.ts';
 import type { Unit } from './lib/units.ts';
-import { appendSession, latestExerciseEntry } from './lib/session.ts';
+import { appendSession, exerciseNames, latestExerciseEntry, workoutInUnit } from './lib/session.ts';
 import { backupFileName, createBackup, readBackupFile } from './lib/backup.ts';
 import { historyFileName, renderHistory } from './lib/history.ts';
 import { createPlanFile, planFileName, readPlanFile } from './lib/planFile.ts';
@@ -380,7 +380,7 @@ export default function App({ lang = 'es' }: Props) {
     (async () => {
       let corrupt = false;
       const onCorrupt = () => { corrupt = true; };
-      const data = await loadData({ onCorrupt });
+      const data = await loadData({ onCorrupt, fallback: defaultPlans(lang) });
       if (data.status === 'newer') {
         setNewerData(true);
         return;
@@ -439,7 +439,7 @@ export default function App({ lang = 'es' }: Props) {
     setWorkoutStartedAt(startedAt);
     setRest(NO_REST);
     setView('workout');
-    saveWIP(activePlan.id, day.id, next, notes, startedAt);
+    saveWIP(activePlan.id, day.id, next, notes, startedAt, locale.unit);
   };
 
   const restartRest = (alertSeconds: number | null) => setRest({ startedAt: Date.now(), alertSeconds });
@@ -450,7 +450,7 @@ export default function App({ lang = 'es' }: Props) {
         ...prev,
         [exId]: { ...prev[exId], [setNum]: { ...prev[exId]?.[setNum], ...patch } },
       };
-      saveWIP(activePlan.id, activeDay!.id, next, currentNotes, workoutStartedAt!);
+      saveWIP(activePlan.id, activeDay!.id, next, currentNotes, workoutStartedAt!, locale.unit);
       return next;
     });
   };
@@ -461,7 +461,7 @@ export default function App({ lang = 'es' }: Props) {
     if (trimmed) next[exId] = trimmed;
     else delete next[exId];
     setCurrentNotes(next);
-    saveWIP(activePlan.id, activeDay!.id, currentWorkout, next, workoutStartedAt!);
+    saveWIP(activePlan.id, activeDay!.id, currentWorkout, next, workoutStartedAt!, locale.unit);
   };
 
   const saveField = (exId: string, setNum: number, field: 'weight' | 'reps', value: string) => updateSet(exId, setNum, { [field]: value });
@@ -480,8 +480,10 @@ export default function App({ lang = 'es' }: Props) {
       planId: activePlan.id,
       dayId: activeDay!.id,
       date: new Date().toISOString(),
-      exercises: structuredClone(currentWorkout),
+      exercises: workoutInUnit(structuredClone(currentWorkout), locale.unit),
       notes: { ...currentNotes },
+      unit: locale.unit,
+      names: exerciseNames(activeDay!.exercises, currentWorkout),
     };
     const next = appendSession(sessions, session);
     try {

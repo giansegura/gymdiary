@@ -238,3 +238,67 @@ describe('progreso en inglés y en libras', () => {
     expect(periodAriaLabel(monday, 'week')).toBe('Semana del 5 oct');
   });
 });
+
+describe('progreso con entrenos en kg y en lb', () => {
+  const inLb = (date: Date, sets: SetEntry[]): Session => ({ ...session(date, sets), unit: 'lb' });
+  const log = [
+    session(new Date(2026, 9, 13, 10), [set('62.5', '8')]),
+    inLb(new Date(2026, 9, 19, 10), [set('140', '8')]),
+  ];
+  const enLb = { lang: 'en', unit: 'lb' } as const;
+  const enKg = { lang: 'en', unit: 'kg' } as const;
+
+  it('peso máximo y volumen salen en la unidad elegida', () => {
+    const max = series(log, { metric: 'max' });
+    expect(formatProgressValue(max.current, max.unit, enLb, 'max')).toBe('140 lb');
+    expect(formatProgressValue(max.current, max.unit, enKg, 'max')).toBe('63.5 kg');
+    expect(formatProgressValue(max.previous, max.unit, enLb, 'max')).toBe('137.5 lb');
+    expect(formatProgressValue(max.previous, max.unit, enKg, 'max')).toBe('62.5 kg');
+    const volume = series(log);
+    expect(formatProgressValue(volume.current, volume.unit, enLb)).toBe('1,120 lb');
+    expect(formatProgressValue(volume.current, volume.unit, enKg)).toBe('508 kg');
+    expect(formatProgressValue(volume.previous, volume.unit, enKg)).toBe('500 kg');
+    expect(volume.change).toBe(2);
+  });
+
+  it('las sesiones recientes salen en kg desde cualquier unidad', () => {
+    expect(recentSessions(log, 'p1', 'e1').map(r => r.sets[0].weight)).toEqual(['63.5029318', '62.5']);
+  });
+
+  const topChange = (previous: Session, current: Session, displayUnit: 'kg' | 'lb') =>
+    series([previous, current], { metric: 'max', displayUnit }).change;
+
+  const lastWeek = (weight: string, unit: 'kg' | 'lb' = 'kg'): Session =>
+    ({ ...session(new Date(2026, 9, 13, 10), [set(weight, '8')]), unit });
+  const thisWeek = (weight: string, unit: 'kg' | 'lb' = 'kg'): Session =>
+    ({ ...session(new Date(2026, 9, 19, 10), [set(weight, '8')]), unit });
+
+  it('el peso máximo no cambia con menos de 0,1 kg de diferencia', () => {
+    expect(topChange(lastWeek('5'), thisWeek('5.099'), 'kg')).toBe(0);
+    expect(topChange(lastWeek('5.099'), thisWeek('5'), 'kg')).toBe(0);
+  });
+
+  it('el peso máximo no cambia si se ve el mismo número', () => {
+    expect(topChange(lastWeek('35', 'lb'), thisWeek('16'), 'kg')).toBe(0);
+    expect(topChange(lastWeek('60'), thisWeek('60.4'), 'lb')).toBe(0);
+    expect(topChange(lastWeek('60'), thisWeek('60.4'), 'kg')).toBe(1);
+  });
+
+  it('sin unidad indicada compara como en kg', () => {
+    expect(series([lastWeek('35', 'lb'), thisWeek('16')], { metric: 'max' }).change).toBe(0);
+  });
+
+  it('por encima del margen el cambio del peso máximo es el de siempre', () => {
+    expect(topChange(lastWeek('5'), thisWeek('5.1'), 'kg')).toBe(2);
+    expect(topChange(lastWeek('62.5'), thisWeek('140', 'lb'), 'kg')).toBe(2);
+    expect(topChange(lastWeek('140', 'lb'), thisWeek('62.5'), 'lb')).toBe(-2);
+  });
+
+  it('el margen no se aplica al volumen ni a las repeticiones', () => {
+    expect(series([lastWeek('5'), thisWeek('5.099')], { metric: 'volume' }).change).toBe(2);
+    expect(series([
+      session(new Date(2026, 9, 13, 10), [set('', '200')]),
+      session(new Date(2026, 9, 19, 10), [set('', '201')]),
+    ], { metric: 'max' }).change).toBe(1);
+  });
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PLANS } from '../data/plan.ts';
-import { isValidPlans } from './schema.ts';
+import { isValidPlans, isValidSession } from './schema.ts';
 
 describe('isValidPlans', () => {
   it('acepta el plan de ejemplo', () => {
@@ -29,5 +29,30 @@ describe('isValidPlans · descanso y superserie', () => {
     ['superserie que no es texto', { superset: 1 }],
   ])('rechaza %s', (_label, patch) => {
     expect(isValidPlans(withExercise(patch))).toBe(false);
+  });
+});
+
+describe('isValidSession · unidad y nombres', () => {
+  const session = { dayId: 'd1', date: 'x', exercises: {} };
+
+  it.each([
+    ['sin unidad ni nombres', {}],
+    ['en kg', { unit: 'kg' }],
+    ['en lb', { unit: 'lb' }],
+    ['con nombres', { names: { e1: 'Curl' } }],
+    ['con nombres vacíos', { names: {} }],
+  ])('acepta un entreno %s', (_label, patch) => {
+    expect(isValidSession({ ...session, ...patch })).toBe(true);
+  });
+
+  it.each([
+    ['unidad desconocida', { unit: 'st' }],
+    ['unidad en mayúsculas', { unit: 'LB' }],
+    ['unidad nula', { unit: null }],
+    ['nombres que no son un objeto', { names: ['Curl'] }],
+    ['nombres nulos', { names: null }],
+    ['un nombre que no es texto', { names: { e1: 5 } }],
+  ])('rechaza %s', (_label, patch) => {
+    expect(isValidSession({ ...session, ...patch })).toBe(false);
   });
 });

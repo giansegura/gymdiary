@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { appendSession, countSessions, latestExerciseEntry, latestSession } from './session.ts';
+import {
+  appendSession,
+  countSessions,
+  exerciseNames,
+  latestExerciseEntry,
+  latestSession,
+  setsInKg,
+  workoutInKg,
+  workoutInUnit,
+} from './session.ts';
 import type { Notes, Session, SetEntry, Workout } from './types.ts';
 
 const s = (planId: string, dayId: string, date: string): Session => ({ planId, dayId, date, exercises: {}, notes: {} });
@@ -83,5 +92,76 @@ describe('latestExerciseEntry', () => {
   it('devuelve null si nunca se ha hecho', () => {
     expect(latestExerciseEntry(log, 'p1', 'zz')).toBeNull();
     expect(latestExerciseEntry([], 'p1', 'e1')).toBeNull();
+  });
+});
+
+describe('pesos según la unidad del entreno', () => {
+  const workout: Workout = {
+    e1: { 1: { weight: '140', reps: '8', done: true }, 2: { weight: 'PC', reps: '6', done: false }, 3: { reps: '5' } },
+    e2: { 1: { weight: '', reps: '', done: false } },
+  };
+  const inKg: Workout = {
+    e1: { 1: { weight: '63.5029318', reps: '8', done: true }, 2: { weight: 'PC', reps: '6', done: false }, 3: { reps: '5' } },
+    e2: { 1: { weight: '', reps: '', done: false } },
+  };
+  const lbSession: Session = { planId: 'p1', dayId: 'd1', date: '2026-10-01T10:00:00.000Z', exercises: workout, unit: 'lb' };
+
+  it('en kg devuelve el mismo objeto', () => {
+    expect(setsInKg({ ...lbSession, unit: 'kg' }, 'e1')).toBe(workout.e1);
+    expect(setsInKg({ ...lbSession, unit: undefined }, 'e1')).toBe(workout.e1);
+    expect(workoutInKg(workout, 'kg')).toBe(workout);
+    expect(workoutInUnit(workout, 'kg')).toBe(workout);
+  });
+
+  it('en lb convierte los pesos y conserva peso corporal, hechas y repeticiones', () => {
+    expect(setsInKg(lbSession, 'e1')).toStrictEqual(inKg.e1);
+    expect(workoutInKg(workout, 'lb')).toStrictEqual(inKg);
+    expect(workoutInUnit(inKg, 'lb')).toStrictEqual(workout);
+  });
+
+  it('no modifica la entrada', () => {
+    const copy = structuredClone(workout);
+    workoutInKg(workout, 'lb');
+    setsInKg(lbSession, 'e1');
+    expect(workout).toEqual(copy);
+  });
+
+  it('conserva los campos adicionales de las series', () => {
+    const extra = { e1: { 1: { weight: '140', rpe: 8 } } } as unknown as Workout;
+    expect(workoutInKg(extra, 'lb')).toEqual({ e1: { 1: { weight: '63.5029318', rpe: 8 } } });
+  });
+
+  it.each([null, undefined, 'roto', 5])('aguanta un entreno, un ejercicio o una serie que es %j', (broken) => {
+    const bad = broken as unknown as never;
+    expect(workoutInKg(bad, 'lb')).toBe(bad);
+    expect(workoutInUnit(bad, 'lb')).toBe(bad);
+    expect(workoutInKg({ e1: bad }, 'lb')).toEqual({ e1: broken });
+    expect(workoutInKg({ e1: { 1: bad } }, 'lb')).toEqual({ e1: { 1: broken } });
+    expect(setsInKg({ ...lbSession, exercises: { e1: bad } }, 'e1')).toBe(bad);
+  });
+
+  it('un ejercicio que no está en el entreno no existe', () => {
+    expect(setsInKg(lbSession, 'zz')).toBeUndefined();
+  });
+
+  it('latestExerciseEntry da en kg lo guardado en lb', () => {
+    expect(latestExerciseEntry([lbSession], 'p1', 'e1')!.sets).toEqual(inKg.e1);
+  });
+});
+
+describe('exerciseNames', () => {
+  const exercises = [
+    { id: 'e1', name: 'Curl' },
+    { id: 'e2', name: ' ' },
+    { id: 'e1', name: 'Otro curl' },
+    { id: 'e3', name: 'Remo' },
+  ];
+
+  it('apunta el primer nombre de cada ejercicio del entreno', () => {
+    expect(exerciseNames(exercises, { e1: {}, e3: {} })).toEqual({ e1: 'Curl', e3: 'Remo' });
+  });
+
+  it('salta los nombres en blanco y los ejercicios que no encuentra', () => {
+    expect(exerciseNames(exercises, { e2: {}, zz: {} })).toEqual({});
   });
 });

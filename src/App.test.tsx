@@ -127,12 +127,12 @@ describe('App · versiones', () => {
   });
 
   it('con datos de una versión más nueva bloquea la app sin escribir nada', async () => {
-    const { data, storage } = fakeStorage({ 'reps-version': '3', 'reps-plans': '{"formato":"nuevo"}' });
+    const { data, storage } = fakeStorage({ 'reps-version': '4', 'reps-plans': '{"formato":"nuevo"}' });
     vi.stubGlobal('localStorage', storage);
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Actualiza Reps' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Descargar datos' })).toBeTruthy();
-    expect(Object.fromEntries(data)).toEqual({ 'reps-version': '3', 'reps-plans': '{"formato":"nuevo"}' });
+    expect(Object.fromEntries(data)).toEqual({ 'reps-version': '4', 'reps-plans': '{"formato":"nuevo"}' });
   });
 
   it('migra la versión 1 conservando todos los entrenos del mismo día', async () => {
@@ -144,7 +144,7 @@ describe('App · versiones', () => {
     render(<App />);
     await userEvent.setup().click(await screen.findByRole('button', { name: /^Día 1/ }));
     expect(screen.getByText('62,5 kg')).toBeTruthy();
-    expect(localStorage.getItem('reps-version')).toBe('2');
+    expect(localStorage.getItem('reps-version')).toBe('3');
     const stored = JSON.parse(localStorage.getItem('reps-sessions')!) as Session[];
     expect(stored.map(s => s.date)).toEqual(['2026-10-01T10:00:00.000Z', '2026-10-05T10:00:00.000Z']);
     expect(stored.every(s => s.planId === 'plan1')).toBe(true);
@@ -152,7 +152,7 @@ describe('App · versiones', () => {
 
   it('no pierde el entreno si no se puede guardar', async () => {
     const { data, storage } = fakeStorage(
-      { 'reps-version': '2', 'reps-sessions': JSON.stringify([daySession('2026-10-01T10:00:00.000Z', '60')]) },
+      { 'reps-version': '3', 'reps-sessions': JSON.stringify([daySession('2026-10-01T10:00:00.000Z', '60')]) },
       'reps-sessions',
     );
     vi.stubGlobal('localStorage', storage);
@@ -189,7 +189,7 @@ describe('App · tiempo total del entreno', () => {
   });
 
   it('al retomar un entreno el total sigue contando desde la hora guardada', async () => {
-    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-version', '3');
     localStorage.setItem('reps-sessions', '[]');
     localStorage.setItem('reps-wip', JSON.stringify({
       planId: 'plan1', dayId: 'day1', workout: {}, notes: {}, startedAt: Date.now() - 3_660_000,
@@ -218,7 +218,7 @@ describe('App · tiempo total del entreno', () => {
   it('no ofrece retomar un entreno de un día que se ha quedado sin ejercicios', async () => {
     const plans = structuredClone(DEFAULT_PLANS);
     plans.plans[0].days[0].exercises = [];
-    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-version', '3');
     localStorage.setItem('reps-plans', JSON.stringify(plans));
     localStorage.setItem('reps-wip', JSON.stringify({
       planId: 'plan1', dayId: 'day1', workout: {}, notes: {}, startedAt: Date.now(),
@@ -280,7 +280,7 @@ describe('App · descanso automático', () => {
   });
 
   it('no se reinicia al corregir una serie ya hecha ni al desmarcarla', async () => {
-    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-version', '3');
     localStorage.setItem('reps-sessions', JSON.stringify([daySession('2026-10-01T10:00:00.000Z', '60')]));
     const user = userEvent.setup();
     render(<App />);
@@ -297,7 +297,7 @@ describe('App · descanso automático', () => {
   it('avisa con el descanso que tiene puesto cada ejercicio', async () => {
     const plans = structuredClone(DEFAULT_PLANS);
     plans.plans[0].days[0].exercises[0].rest = 60;
-    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-version', '3');
     localStorage.setItem('reps-plans', JSON.stringify(plans));
     const user = userEvent.setup();
     await startDay1(user);
@@ -323,7 +323,7 @@ describe('App · series precargadas del último entreno', () => {
   const doneCount = () => screen.getByText(/series hechas$/).textContent;
 
   const startDay1WithHistory = async (user: UserEvent, session: Session = daySession('2026-10-01T10:00:00.000Z', '60')) => {
-    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-version', '3');
     localStorage.setItem('reps-sessions', JSON.stringify([session]));
     render(<App />);
     await startDay(user, 'Día 1');
@@ -357,7 +357,7 @@ describe('App · series precargadas del último entreno', () => {
 
 describe('App · progreso', () => {
   it('abre Progreso desde el inicio y conserva el periodo elegido', async () => {
-    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-version', '3');
     localStorage.setItem('reps-sessions', JSON.stringify([daySession(new Date().toISOString(), '60')]));
     const user = userEvent.setup();
     render(<App />);
@@ -419,7 +419,7 @@ describe('App · exportar historial para IA', () => {
   });
 
   it('genera un archivo markdown con el historial', async () => {
-    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-version', '3');
     localStorage.setItem('reps-sessions', JSON.stringify([session]));
     const user = userEvent.setup();
     await user.click(await exportButton(user));
@@ -449,7 +449,7 @@ describe('App · otra versión más nueva actualiza los datos durante la sesión
     const user = userEvent.setup();
     render(<App />);
     await openPlanEditor(user);
-    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-version', '4');
     await user.type(screen.getByRole('textbox', { name: 'Nombre del plan' }), 'x');
     expect(await screen.findByText(new RegExp(NEWER))).toBeTruthy();
   });
@@ -459,7 +459,7 @@ describe('App · otra versión más nueva actualiza los datos durante la sesión
     render(<App />);
     await startFirstDay(user);
     await markSet(user, 1);
-    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-version', '4');
     await openSummary(user);
     await user.click(screen.getByRole('button', { name: /^Guardar entreno/ }));
     expect(await screen.findByText(new RegExp(NEWER))).toBeTruthy();
@@ -470,7 +470,7 @@ describe('App · otra versión más nueva actualiza los datos durante la sesión
     const user = userEvent.setup();
     const { container } = render(<App />);
     await openPlans(user);
-    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-version', '4');
     const backup = createBackup({ activePlanId: 'p9', plans: [{ id: 'p9', name: 'Otro', days: [] }] }, [], new Date());
     const file = new File([JSON.stringify(backup)], 'reps.json', { type: 'application/json' });
     fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [file] } });
@@ -518,7 +518,7 @@ describe('App · editar plan con IA', () => {
   const otherPlan = { id: 'zz', name: 'Brazos', days: [{ id: 'dz', label: 'Día A', color: '#ef4444', exercises: [{ id: 'ez', name: 'Curl', sets: 3, reps: '12', allowBW: false, notes: '' }] }] };
 
   beforeEach(() => {
-    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-version', '3');
     localStorage.setItem('reps-sessions', JSON.stringify([session]));
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
@@ -536,7 +536,7 @@ describe('App · editar plan con IA', () => {
     expect(file.name).toMatch(/^reps-plan-full-body-\d{4}-\d{2}-\d{2}\.json$/);
     expect(file.type).toBe('application/json');
     const data = JSON.parse(await file.text()) as PlanFile;
-    expect(data).toMatchObject({ app: 'reps', kind: 'plan', version: 2 });
+    expect(data).toMatchObject({ app: 'reps', kind: 'plan', version: 3 });
     expect(data.plan.id).toBe('plan1');
     expect(data.history).toHaveLength(1);
   });
@@ -576,7 +576,7 @@ describe('App · editar plan con IA', () => {
     const plansBefore = localStorage.getItem('reps-plans');
     upload(container, data);
     await screen.findByRole('heading', { name: 'Revisar cambios' });
-    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-version', '4');
     await user.click(screen.getByRole('button', { name: 'Aplicar cambios' }));
     expect(await screen.findByText(/Tus datos son de una versión más nueva de Reps/)).toBeTruthy();
     expect(localStorage.getItem('reps-plans')).toBe(plansBefore);
@@ -725,7 +725,7 @@ describe('App · editar ejercicio', () => {
     const plans = structuredClone(DEFAULT_PLANS);
     plans.plans[0].days[0].exercises[0].superset = 'A';
     plans.plans[0].days[0].exercises[1].superset = 'A';
-    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-version', '3');
     localStorage.setItem('reps-plans', JSON.stringify(plans));
     const user = userEvent.setup();
     render(<App />);

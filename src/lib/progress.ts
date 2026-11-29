@@ -2,7 +2,8 @@ import type { Exercise, Session } from './types.ts';
 import { LOCALE_TAG } from '../i18n/langs.ts';
 import { DEFAULT_LOCALE, textsOf, type Locale } from '../i18n/locale.ts';
 import { doneSets } from './history.ts';
-import { displayWeight, fromKg } from './units.ts';
+import { displayWeight, fromKg, isSameWeight, type Unit } from './units.ts';
+import { setsInKg } from './session.ts';
 
 export type ProgressExercise = Pick<Exercise, 'id' | 'reps'>;
 
@@ -22,7 +23,7 @@ const parseReps = (reps: string | undefined) => parseInt(reps ?? '', 10);
 
 const countedSets = (sessions: Session[], planId: string | undefined, exerciseId: string): CountedSet[] => sessions
   .filter(s => s.planId === planId && s.exercises?.[exerciseId])
-  .flatMap(s => Object.values(s.exercises[exerciseId])
+  .flatMap(s => Object.values(setsInKg(s, exerciseId))
     .filter(set => set?.done && parseReps(set.reps) > 0)
     .map(set => ({ date: new Date(s.date), weight: parseWeight(set.weight), reps: parseReps(set.reps) })));
 
@@ -73,13 +74,13 @@ const measure = (sets: CountedSet[], unit: string, metric: Metric) => {
   return metric === 'max' ? Math.max(...values) : values.reduce((sum, v) => sum + v, 0);
 };
 
-type SeriesOptions = { period: Period; metric: Metric; now: Date };
+type SeriesOptions = { period: Period; metric: Metric; now: Date; displayUnit?: Unit };
 
 export const progressSeries = (
   sessions: Session[],
   planId: string | undefined,
   exercise: ProgressExercise,
-  { period, metric, now }: SeriesOptions,
+  { period, metric, now, displayUnit = 'kg' }: SeriesOptions,
 ) => {
   const sets = countedSets(sessions, planId, exercise.id);
   const unit = unitFor(sets, exercise);
@@ -94,7 +95,9 @@ export const progressSeries = (
   const stretchEnd = sameStretchEnd(now, period);
   const current = periods.at(-1)!.value;
   const previous = measure(sets.filter(s => s.date >= previousStart && s.date <= stretchEnd), unit, metric);
-  const change = current === 0 || previous === 0 ? null : Math.round(((current - previous) / previous) * 100);
+  const percent = current === 0 || previous === 0 ? null : Math.round(((current - previous) / previous) * 100);
+  const sameTop = unit === 'kg' && metric === 'max' && isSameWeight(current, previous, displayUnit);
+  const change = percent !== null && sameTop ? 0 : percent;
   return { unit, empty: sets.length === 0, periods, current, previous, change };
 };
 
@@ -134,4 +137,4 @@ export const recentSessions = (sessions: Session[], planId: string | undefined, 
   .filter(s => s.planId === planId && doneSets(s.exercises?.[exerciseId]).length > 0)
   .sort(newestFirst)
   .slice(0, limit)
-  .map(s => ({ date: s.date, sets: doneSets(s.exercises[exerciseId]) }));
+  .map(s => ({ date: s.date, sets: doneSets(setsInKg(s, exerciseId)) }));

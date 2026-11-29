@@ -1,0 +1,442 @@
+{
+  "app": "reps",
+  "version": 2,
+  "exportedAt": "2026-11-23T17:00:00.000Z",
+  "plans": {
+    "activePlanId": "plan1",
+    "plans": [
+      {
+        "id": "plan1",
+        "name": "Full Body",
+        "days": [
+          {
+            "id": "day1",
+            "label": "Day 1",
+            "color": "#22c55e",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Squat",
+                "sets": 3,
+                "reps": "8",
+                "allowBW": false
+              },
+              {
+                "id": "bench",
+                "name": "Bench press",
+                "sets": 3,
+                "reps": "8",
+                "allowBW": false
+              },
+              {
+                "id": "pullup",
+                "name": "Pull-ups / Lat pulldown",
+                "sets": 3,
+                "reps": "8",
+                "allowBW": true
+              },
+              {
+                "id": "row",
+                "name": "Barbell row",
+                "sets": 3,
+                "reps": "10",
+                "allowBW": false
+              },
+              {
+                "id": "ohp",
+                "name": "Overhead press",
+                "sets": 3,
+                "reps": "10",
+                "allowBW": false
+              }
+            ]
+          },
+          {
+            "id": "day2",
+            "label": "Day 2",
+            "color": "#eab308",
+            "exercises": [
+              {
+                "id": "rdl",
+                "name": "Romanian deadlift",
+                "sets": 3,
+                "reps": "8",
+                "allowBW": false
+              },
+              {
+                "id": "lunge",
+                "name": "Lunges",
+                "sets": 3,
+                "reps": "10/leg",
+                "allowBW": false
+              },
+              {
+                "id": "dips",
+                "name": "Dips / Incline press",
+                "sets": 3,
+                "reps": "10",
+                "allowBW": true
+              },
+              {
+                "id": "hipthrust",
+                "name": "Hip thrust",
+                "sets": 3,
+                "reps": "12",
+                "allowBW": false
+              },
+              {
+                "id": "curl",
+                "name": "Biceps curl",
+                "sets": 3,
+                "reps": "12",
+                "allowBW": false
+              },
+              {
+                "id": "plank",
+                "name": "Plank / Dead bug",
+                "sets": 3,
+                "reps": "30-45s",
+                "allowBW": true
+              }
+            ]
+          },
+          {
+            "id": "day3",
+            "label": "Day 3",
+            "color": "#f97316",
+            "exercises": [
+              {
+                "id": "bulgarian",
+                "name": "Bulgarian split squat / Leg press",
+                "sets": 3,
+                "reps": "10",
+                "allowBW": false
+              },
+              {
+                "id": "lateral",
+                "name": "Lateral raises",
+                "sets": 3,
+                "reps": "15",
+                "allowBW": false
+              },
+              {
+                "id": "facepull",
+                "name": "Face pulls",
+                "sets": 3,
+                "reps": "15",
+                "allowBW": false
+              },
+              {
+                "id": "hammer",
+                "name": "Hammer curl",
+                "sets": 3,
+                "reps": "12",
+                "allowBW": false
+              },
+              {
+                "id": "tricep",
+                "name": "Triceps extension",
+                "sets": 3,
+                "reps": "12",
+                "allowBW": false
+              },
+              {
+                "id": "hyper",
+                "name": "Back extensions / Ab wheel",
+                "sets": 3,
+                "reps": "12",
+                "allowBW": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sessions": [
+    {
+      "planId": "plan1",
+      "dayId": "day1",
+      "date": "2026-11-18T17:00:00.000Z",
+      "exercises": {
+        "squat": {
+          "1": {
+            "weight": "62.5",
+            "reps": "8",
+            "done": true
+          },
+          "2": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        },
+        "bench": {
+          "1": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "2": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        },
+        "pullup": {
+          "1": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "2": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        },
+        "row": {
+          "1": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "2": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        },
+        "ohp": {
+          "1": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "2": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        }
+      },
+      "notes": {}
+    },
+    {
+      "planId": "plan1",
+      "dayId": "day1",
+      "date": "2026-11-20T17:00:00.000Z",
+      "exercises": {
+        "squat": {
+          "1": {
+            "weight": "63.5029318",
+            "reps": "8",
+            "done": true
+          },
+          "2": {
+            "weight": "65.77089365",
+            "reps": "6",
+            "done": true
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        },
+        "bench": {
+          "1": {
+            "weight": "43.09127515",
+            "reps": "8",
+            "done": true
+          },
+          "2": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        },
+        "pullup": {
+          "1": {
+            "weight": "PC",
+            "reps": "8",
+            "done": true
+          },
+          "2": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        },
+        "row": {
+          "1": {
+            "weight": "23.70020133",
+            "reps": "10",
+            "done": true
+          },
+          "2": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        },
+        "ohp": {
+          "1": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "2": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        }
+      },
+      "notes": {
+        "squat": "Belt on the last set"
+      }
+    },
+    {
+      "planId": "plan1",
+      "dayId": "day1",
+      "date": "2026-11-23T17:00:00.000Z",
+      "exercises": {
+        "squat": {
+          "1": {
+            "weight": "63.5029318",
+            "reps": "8",
+            "done": true
+          },
+          "2": {
+            "weight": "65.77089365",
+            "reps": "6",
+            "done": true
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        },
+        "bench": {
+          "1": {
+            "weight": "45.359237",
+            "reps": "8",
+            "done": true
+          },
+          "2": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        },
+        "pullup": {
+          "1": {
+            "weight": "PC",
+            "reps": "8",
+            "done": false
+          },
+          "2": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        },
+        "row": {
+          "1": {
+            "weight": "23.70020133",
+            "reps": "10",
+            "done": false
+          },
+          "2": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        },
+        "ohp": {
+          "1": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "2": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          },
+          "3": {
+            "weight": "",
+            "reps": "",
+            "done": false
+          }
+        }
+      },
+      "notes": {
+        "squat": "Belt on the last set"
+      }
+    }
+  ],
+  "unit": "lb"
+}

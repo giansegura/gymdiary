@@ -37,7 +37,7 @@ describe('createBackup', () => {
   it('envuelve planes y sesiones con app, version y fecha', () => {
     expect(createBackup(plans, sessions, now)).toEqual({
       app: 'reps',
-      version: 2,
+      version: 3,
       exportedAt: now.toISOString(),
       plans,
       sessions,
@@ -97,8 +97,8 @@ describe('parseBackup', () => {
   });
 
   it('rechaza copias de una versión más nueva aunque su formato sea otro', () => {
-    expect(parseBackup(toText({ version: 3 }))).toEqual({ ok: false, reason: 'newer' });
-    expect(parseBackup(toText({ version: 3, plans: 'otro formato' }))).toEqual({ ok: false, reason: 'newer' });
+    expect(parseBackup(toText({ version: 4 }))).toEqual({ ok: false, reason: 'newer' });
+    expect(parseBackup(toText({ version: 4, plans: 'otro formato' }))).toEqual({ ok: false, reason: 'newer' });
   });
 
   it('reconoce un archivo de plan', () => {
@@ -137,6 +137,10 @@ describe('parseBackup', () => {
     ['color de día no texto', withDay({ color: 5 })],
     ['notas de sesión no objeto', toText({ sessions: [{ ...sessions[0], notes: 'x' }] })],
     ['nota de sesión no texto', toText({ sessions: [{ ...sessions[0], notes: { e1: {} } }] })],
+    ['unidad de sesión desconocida', toText({ sessions: [{ ...sessions[0], unit: 'st' }] })],
+    ['unidad de sesión desconocida en una copia antigua', toText({ version: 2, sessions: [{ ...sessions[0], unit: 'st' }] })],
+    ['nombres de sesión no objeto', toText({ sessions: [{ ...sessions[0], names: 'x' }] })],
+    ['nombre de sesión no texto', toText({ sessions: [{ ...sessions[0], names: { e1: 5 } }] })],
   ])('rechaza %s', (_label, text) => {
     expect(parseBackup(text)).toEqual({ ok: false, reason: 'invalid' });
   });
@@ -158,7 +162,7 @@ describe('unidad en la copia', () => {
   it('sale solo si hay una preferencia guardada', () => {
     expect(createBackup(plans, sessions, now)).not.toHaveProperty('unit');
     expect(createBackup(plans, sessions, now, null)).not.toHaveProperty('unit');
-    expect(createBackup(plans, sessions, now, 'lb')).toMatchObject({ version: 2, unit: 'lb' });
+    expect(createBackup(plans, sessions, now, 'lb')).toMatchObject({ version: 3, unit: 'lb' });
   });
 
   it('vuelve al leerla', () => {
@@ -170,5 +174,40 @@ describe('unidad en la copia', () => {
     expect(parseBackup(toText({ unit: 'st' }))).toEqual({ ok: true, plans, sessions });
     expect(parseBackup(toText({ unit: 3 }))).toEqual({ ok: true, plans, sessions });
     expect(parseBackup(toText())).toEqual({ ok: true, plans, sessions });
+  });
+});
+
+describe('copias de cada versión', () => {
+  const heavy = [{ ...sessions[0], exercises: { e1: { 1: { weight: '63.5029318', reps: '8', done: true } } } }];
+  const marked = { unit: 'kg', names: { e1: 'Sentadilla' } };
+
+  it('la versión 1 llega marcada en kg y con los nombres', () => {
+    const { notes, planId, ...legacy } = sessions[0];
+    const result = parseBackup(toText({ version: 1, sessions: [legacy] }));
+    expect(result).toEqual({ ok: true, plans, sessions: [{ ...legacy, planId, notes, ...marked }] });
+  });
+
+  it('en la versión 2 los pesos siguen en kg aunque la preferencia sea lb', () => {
+    const result = parseBackup(toText({ version: 2, sessions: heavy, unit: 'lb' }));
+    expect(result).toEqual({ ok: true, plans, sessions: [{ ...heavy[0], ...marked }], unit: 'lb' });
+  });
+
+  it('la versión 3 conserva la unidad y los nombres de cada entreno', () => {
+    const v3 = [
+      { ...sessions[0], unit: 'kg' as const, names: { e1: 'Sentadilla' } },
+      {
+        ...sessions[0],
+        date: '2026-10-08T10:00:00.000Z',
+        exercises: { e1: { 1: { weight: '140', reps: '8', done: true } } },
+        unit: 'lb' as const,
+        names: { e1: 'Nombre de entonces' },
+      },
+    ];
+    const text = JSON.stringify(createBackup(plans, v3, now, 'kg'));
+    expect(parseBackup(text)).toEqual({ ok: true, plans, sessions: v3, unit: 'kg' });
+  });
+
+  it('la versión 4 pide actualizar', () => {
+    expect(parseBackup(toText({ version: 4, unit: 'lb' }))).toEqual({ ok: false, reason: 'newer' });
   });
 });

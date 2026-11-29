@@ -1,10 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App.tsx';
 import { createBackup } from './lib/backup.ts';
 import { DEFAULT_PLANS } from './data/plan.ts';
-import type { Session } from './lib/types.ts';
+import type { Session, Wip } from './lib/types.ts';
 
 const session = (weight: string): Session => ({
   planId: 'plan1',
@@ -15,7 +15,7 @@ const session = (weight: string): Session => ({
 });
 
 const seed = (sessions: Session[]) => {
-  localStorage.setItem('reps-version', '2');
+  localStorage.setItem('reps-version', '3');
   localStorage.setItem('reps-sessions', JSON.stringify(sessions));
 };
 
@@ -95,6 +95,18 @@ describe('App en inglés · entreno en lb', () => {
     await user.click(screen.getByRole('button', { name: 'Start workout' }));
   };
 
+  const markAndSave = async (user: UserEvent) => {
+    await user.click(screen.getByRole('button', { name: 'Mark set 1 of Squat' }));
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
+    await user.click(screen.getByRole('button', { name: /^Save workout/ }));
+  };
+
+  const chooseInPlans = async (user: UserEvent, unit: 'kg' | 'lb') => {
+    await user.click(screen.getByRole('button', { name: 'Plans' }));
+    await user.click(within(screen.getByRole('group', { name: 'Weight units' })).getByRole('button', { name: unit }));
+    await user.click(screen.getByRole('button', { name: 'Today' }));
+  };
+
   it('enseña en lb lo guardado en kg y la cabecera dice lb', async () => {
     const user = userEvent.setup();
     await startDay1(user);
@@ -102,26 +114,66 @@ describe('App en inglés · entreno en lb', () => {
     expect(document.querySelector('.sets-head')!.textContent).toContain('lb');
   });
 
-  it('marcar sin tocar el campo guarda los kg originales', async () => {
+  it('marcar sin tocar el campo guarda en lb sin redondear, con la unidad y los nombres', async () => {
     const user = userEvent.setup();
     await startDay1(user);
-    await user.click(screen.getByRole('button', { name: 'Mark set 1 of Squat' }));
-    await user.click(screen.getByRole('button', { name: 'Finish' }));
-    await user.click(screen.getByRole('button', { name: /^Save workout/ }));
+    await markAndSave(user);
     const saved = storedSessions().at(-1)!;
-    expect(saved.exercises.squat[1].weight).toBe('62.5');
+    expect(saved.exercises.squat[1].weight).toBe('137.7889138655485');
+    expect(saved.unit).toBe('lb');
+    expect(saved.names!.squat).toBe('Squat');
+    expect(storedSessions()[0]).toEqual(session('62.5'));
   });
 
-  it('escribir 140 guarda 63.5029318 kg', async () => {
+  it('escribir 140 guarda 140 lb', async () => {
     const user = userEvent.setup();
     await startDay1(user);
     await user.clear(weightField());
     await user.type(weightField(), '140');
     expect(weightField().value).toBe('140');
+    await markAndSave(user);
+    const saved = storedSessions().at(-1)!;
+    expect(saved.exercises.squat[1].weight).toBe('140');
+    expect(saved.unit).toBe('lb');
+    expect(saved.names!.squat).toBe('Squat');
+  });
+
+  it('repetir dos veces y volver a kg enseña el peso de siempre, sin subidas', async () => {
+    const user = userEvent.setup();
+    await startDay1(user);
+    await markAndSave(user);
+    await user.click(await screen.findByRole('button', { name: 'Repeat this day' }));
+    expect(weightField().value).toBe('137.5');
     await user.click(screen.getByRole('button', { name: 'Mark set 1 of Squat' }));
     await user.click(screen.getByRole('button', { name: 'Finish' }));
+    expect(document.querySelector('.summary-head .badge')).toBeNull();
     await user.click(screen.getByRole('button', { name: /^Save workout/ }));
-    expect(storedSessions().at(-1)!.exercises.squat[1].weight).toBe('63.5029318');
+    await chooseInPlans(user, 'kg');
+    await user.click(await screen.findByRole('button', { name: 'Repeat this day' }));
+    const field = screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Squat, set 1, weight in kilograms' });
+    expect(field.value).toBe('62.5');
+    await user.click(screen.getByRole('button', { name: 'Mark set 1 of Squat' }));
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
+    expect(screen.getByText('62.5 kg × 8')).toBeTruthy();
+    expect(document.querySelector('.summary-head .badge')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /^Save workout/ }));
+    expect(storedSessions().map(s => s.exercises.squat[1].weight)).toEqual(['62.5', '137.7889138655485', '137.7889138655485', '62.5']);
+    expect(storedSessions().map(s => s.unit)).toEqual([undefined, 'lb', 'lb', 'kg']);
+  });
+
+  it('un entreno apuntado en lb llega a kg ya convertido', async () => {
+    const user = userEvent.setup();
+    seed([{ ...session('140'), unit: 'lb' }]);
+    localStorage.setItem('reps-unit', 'kg');
+    render(<App lang="en" />);
+    await user.click(await screen.findByRole('button', { name: /^Day 1/ }));
+    expect(screen.getByText('63.5 kg')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Start workout' }));
+    expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Squat, set 1, weight in kilograms' }).value).toBe('63.5');
+    await markAndSave(user);
+    const saved = storedSessions().at(-1)!;
+    expect(saved.exercises.squat[1].weight).toBe('63.5029318');
+    expect(saved.unit).toBe('kg');
   });
 
   it('al volver a kg el campo enseña el peso redondeado y marcar sin tocar guarda el original', async () => {
@@ -159,6 +211,74 @@ describe('App en inglés · entreno en lb', () => {
   });
 });
 
+describe('App · entreno sin terminar y unidad', () => {
+  const storedWip = () => JSON.parse(localStorage.getItem('reps-wip')!) as Wip;
+
+  const seedWip = (weight: string, extra: Partial<Wip> = {}) => localStorage.setItem('reps-wip', JSON.stringify({
+    planId: 'plan1',
+    dayId: 'day1',
+    workout: { squat: { 1: { weight, reps: '8', done: false } } },
+    notes: {},
+    startedAt: Date.now(),
+    ...extra,
+  }));
+
+  const resume = async (user: UserEvent) => {
+    await user.click(await screen.findByRole('button', { name: 'Resume' }));
+  };
+
+  const finishAndSave = async (user: UserEvent) => {
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
+    await user.click(screen.getByRole('button', { name: /^Save workout/ }));
+  };
+
+  it('el que dejó la versión anterior en kg se retoma en lb y se guarda en lb', async () => {
+    const user = userEvent.setup();
+    seed([]);
+    seedWip('62.5');
+    render(<App lang="en" />);
+    await pickUnit(user, 'Pounds (lb)');
+    await resume(user);
+    expect(weightField().value).toBe('137.5');
+    expect(storedWip().unit).toBeUndefined();
+    await user.click(screen.getByRole('button', { name: 'Mark set 1 of Squat' }));
+    expect(storedWip().unit).toBe('lb');
+    expect(storedWip().workout.squat[1].weight).toBe('137.7889138655485');
+    await finishAndSave(user);
+    expect(storedSessions().at(-1)!).toMatchObject({ unit: 'lb', exercises: { squat: { 1: { weight: '137.7889138655485' } } } });
+  });
+
+  it('uno en lb se retoma en kg convertido', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-unit', 'kg');
+    seedWip('140', { unit: 'lb' });
+    render(<App lang="en" />);
+    await resume(user);
+    expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Squat, set 1, weight in kilograms' }).value).toBe('63.5');
+    expect(storedWip().workout.squat[1].weight).toBe('140');
+    await user.click(screen.getByRole('button', { name: 'Mark set 1 of Squat' }));
+    expect(storedWip()).toMatchObject({ unit: 'kg', workout: { squat: { 1: { weight: '63.5029318' } } } });
+    await finishAndSave(user);
+    expect(storedSessions().at(-1)!).toMatchObject({ unit: 'kg', exercises: { squat: { 1: { weight: '63.5029318' } } } });
+  });
+
+  it('empezar un entreno en lb ya lo guarda a medias en lb', async () => {
+    const user = userEvent.setup();
+    seed([session('62.5')]);
+    localStorage.setItem('reps-unit', 'lb');
+    render(<App lang="en" />);
+    await user.click(await screen.findByRole('button', { name: /^Day 1/ }));
+    await user.click(screen.getByRole('button', { name: 'Start workout' }));
+    expect(storedWip()).toMatchObject({ unit: 'lb', workout: { squat: { 1: { weight: '137.7889138655485' } } } });
+    await user.click(screen.getByRole('button', { name: /^Notes and progress for Squat/ }));
+    await user.click(screen.getByRole('button', { name: 'Add note' }));
+    await user.type(screen.getByRole('textbox', { name: 'Note for Squat' }), 'heavy');
+    await user.click(screen.getByRole('button', { name: 'Save note' }));
+    expect(storedWip()).toMatchObject({ unit: 'lb', notes: { squat: 'heavy' }, workout: { squat: { 1: { weight: '137.7889138655485' } } } });
+  });
+});
+
 describe('App · cambiar de unidad en Planes', () => {
   it('cambia lo que se ve en Hoy sin reescribir lo guardado', async () => {
     const user = userEvent.setup();
@@ -175,6 +295,22 @@ describe('App · cambiar de unidad en Planes', () => {
     await user.click(await screen.findByRole('button', { name: /^Día 1/ }));
     expect(await screen.findByText('137,5 lb')).toBeTruthy();
     expect(storedSessions()).toEqual([session('62.5')]);
+  });
+
+  it('no reescribe los entrenos guardados en ninguna de las dos unidades', async () => {
+    const user = userEvent.setup();
+    const stored = JSON.stringify([{ ...session('140'), unit: 'lb', names: { squat: 'Sentadilla' } }], null, 1);
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', stored);
+    localStorage.setItem('reps-unit', 'kg');
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Planes' }));
+    await user.click(screen.getByRole('button', { name: 'lb' }));
+    await user.click(screen.getByRole('button', { name: 'kg' }));
+    await user.click(screen.getByRole('button', { name: 'Hoy' }));
+    await user.click(await screen.findByRole('button', { name: /^Día 1/ }));
+    expect(screen.getByText('63,5 kg')).toBeTruthy();
+    expect(localStorage.getItem('reps-sessions')).toBe(stored);
   });
 
   it('el selector marca la unidad activa y el idioma actual', async () => {

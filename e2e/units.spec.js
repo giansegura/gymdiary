@@ -4,7 +4,7 @@ const weight = (page) => page.getByRole('spinbutton', { name: 'Squat, set 1, wei
 
 const storedSessions = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('reps-sessions')));
 
-test('en inglés pregunta la unidad, entrena en lb y guarda en kg', async ({ page }) => {
+test('en inglés pregunta la unidad, entrena en lb y guarda en lb', async ({ page }) => {
   await page.goto('./app/en/');
   const question = page.getByRole('dialog', { name: 'Do you lift in kilograms or pounds?' });
   await expect(question).toContainText('You can change it anytime in Plans.');
@@ -21,7 +21,8 @@ test('en inglés pregunta la unidad, entrena en lb y guarda en kg', async ({ pag
   await page.getByRole('button', { name: 'Finish', exact: true }).click();
   await page.getByRole('button', { name: /^Save workout/ }).click();
   const [session] = await storedSessions(page);
-  expect(session.exercises.squat['1']).toMatchObject({ weight: '63.5029318', reps: '8', done: true });
+  expect(session.exercises.squat['1']).toMatchObject({ weight: '140', reps: '8', done: true });
+  expect(session).toMatchObject({ unit: 'lb', names: { squat: 'Squat' } });
   await page.getByRole('button', { name: 'Progress', exact: true }).click();
   await expect(page.locator('.recent-row').first()).toContainText('140 lb × 8');
   await page.getByRole('button', { name: 'Plans', exact: true }).click();

@@ -36,7 +36,7 @@ test('retoma el entreno en curso tras recargar y lo guarda', async ({ page }) =>
 test('las series del último entreno llegan rellenas pero sin marcar', async ({ page }) => {
   await page.goto('./app/es/');
   await page.evaluate(() => {
-    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-version', '3');
     localStorage.setItem('reps-sessions', JSON.stringify([{
       planId: 'plan1',
       dayId: 'day1',
