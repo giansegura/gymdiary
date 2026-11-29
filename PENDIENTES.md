@@ -90,6 +90,7 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 ### Medir sin rastrear
 
 - Google Search Console (gratis) dice con qué búsquedas apareces y cuántos clics recibes, sin poner nada en la web.
+- Al principio, solo Search Console, sin analítica de visitas. Decidido el 29/11/2026. Si más adelante interesa saber cuánta gente usa la app, Cloudflare Web Analytics es gratis y no usa cookies.
 - La promesa de «sin rastreo» se mantiene.
 
 ## Decisiones pendientes
@@ -98,10 +99,6 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
    - No hace falta: la marca la da el dominio propio, y la web no depende de GitHub (va en Cloudflare Pages).
    - A favor de crearla: es gratis y el repo quedaría con el nombre del producto (`<nombre>/<nombre>`), como `dojicharts/doji`.
    - Recomendación: crearla cuando esté elegido el nombre, por coherencia, pero mover el repo en la fase 6 (ver fase 1).
-2. **Analítica de visitas (antes de la fase 6).**
-   - Search Console basta para el SEO.
-   - Si además quieres saber cuánta gente usa la app, Cloudflare Web Analytics es gratis y no usa cookies.
-   - Recomendación: solo Search Console al principio.
 
 ---
 
