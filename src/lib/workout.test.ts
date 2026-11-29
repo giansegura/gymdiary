@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { messages } from '../i18n/messages.ts';
 import { countDone, formatElapsed, nextGroupIndex, pendingStep, positionText } from './workout.ts';
 
 const ex = (id: string, sets = 2) => ({ id, name: id, sets, reps: '8' });
@@ -73,5 +74,19 @@ describe('positionText', () => {
 
   it('un grupo de tres o más dice del primero al último', () => {
     expect(positionText(groups, 2)).toBe('4 a 6 de 6');
+  });
+});
+
+describe('positionText en inglés', () => {
+  const groups = [
+    { superset: false, exercises: [ex('a')] },
+    { superset: true, exercises: [ex('b'), ex('c')] },
+    { superset: true, exercises: [ex('d'), ex('e'), ex('f')] },
+  ];
+
+  it('dice «of», «and» y el rango con guion', () => {
+    expect(positionText(groups, 0, messages.en)).toBe('1 of 6');
+    expect(positionText(groups, 1, messages.en)).toBe('2 and 3 of 6');
+    expect(positionText(groups, 2, messages.en)).toBe('4–6 of 6');
   });
 });

@@ -12,7 +12,7 @@ const plans = [
 
 const renderPlans = (props: Partial<ComponentProps<typeof Plans>> = {}) => render(
   <Plans plans={plans} activePlanId="p1" sessions={[]} onActivate={vi.fn()} onEdit={vi.fn()} onDuplicate={vi.fn()}
-    onRemove={vi.fn()} onCreate={vi.fn()} onExport={vi.fn()} onExportHistory={vi.fn()} onImport={vi.fn()} {...props} />,
+    onRemove={vi.fn()} onCreate={vi.fn()} onExport={vi.fn()} onExportHistory={vi.fn()} onImport={vi.fn()} onUnitChange={vi.fn()} {...props} />,
 );
 
 describe('Plans · lista', () => {

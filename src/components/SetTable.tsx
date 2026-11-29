@@ -1,6 +1,8 @@
 import type { Exercise, SetEntry } from '../lib/types.ts';
 import type { MouseEvent, Ref } from 'react';
+import { useLocale } from '../i18n/context.ts';
 import { Icon } from './Icon.tsx';
+import { WeightInput } from './WeightInput.tsx';
 
 const setNumbers = (exercise: Exercise) => Array.from({ length: exercise.sets }, (_, i) => i + 1);
 
@@ -29,6 +31,7 @@ export function SetTable({
   onToggleDone,
   onMore,
 }: Props) {
+  const { t, unit } = useLocale();
   const Heading = level === 1 ? 'h1' : 'h2';
 
   return (
@@ -40,7 +43,7 @@ export function SetTable({
         </div>
         <button
           className={`icon-btn${noted ? ' on' : ''}`}
-          aria-label={`Notas y progreso de ${exercise.name}${noted ? ', con nota de hoy' : ''}`}
+          aria-label={t.setTable.notes(exercise.name, noted)}
           onClick={onMore}
         >
           <Icon name="more" />
@@ -49,8 +52,8 @@ export function SetTable({
       <div className="sets">
         <div className="sets-head" aria-hidden="true">
           <span />
-          <span>kg</span>
-          <span>reps</span>
+          <span>{unit}</span>
+          <span>{t.setTable.reps}</span>
           <span />
         </div>
         {setNumbers(exercise).map(n => {
@@ -68,30 +71,25 @@ export function SetTable({
                 {isBW ? (
                   <button
                     className="set-input pc"
-                    aria-label={`Serie ${n}: usar peso corporal`}
+                    aria-label={t.setTable.useBodyWeight(n)}
                     aria-pressed="true"
                     onClick={() => onTogglePC(exercise.id, n)}
-                  >PC</button>
+                  >{t.common.bodyWeight}</button>
                 ) : (
-                  <input
-                    className="set-input"
-                    type="number"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    aria-label={`${exercise.name}, serie ${n}, peso en kilos`}
-                    placeholder="—"
-                    value={set.weight || ''}
-                    onInput={(e) => onSaveField(exercise.id, n, 'weight', e.currentTarget.value)}
-                    onChange={() => {}}
+                  <WeightInput
+                    name={exercise.name}
+                    set={n}
+                    weight={set.weight}
+                    onChange={(value) => onSaveField(exercise.id, n, 'weight', value)}
                   />
                 )}
                 {exercise.allowBW && active && !isBW && (
                   <button
                     className="pc-btn"
-                    aria-label={`Serie ${n}: usar peso corporal`}
+                    aria-label={t.setTable.useBodyWeight(n)}
                     aria-pressed="false"
                     onClick={() => onTogglePC(exercise.id, n)}
-                  >PC</button>
+                  >{t.common.bodyWeight}</button>
                 )}
               </div>
               <input
@@ -99,7 +97,7 @@ export function SetTable({
                 type="number"
                 inputMode="numeric"
                 autoComplete="off"
-                aria-label={`${exercise.name}, serie ${n}, repeticiones${exercise.reps ? `, objetivo ${exercise.reps}` : ''}`}
+                aria-label={t.setTable.repsLabel(exercise.name, n, exercise.reps)}
                 placeholder="—"
                 value={set.reps || ''}
                 onInput={(e) => onSaveField(exercise.id, n, 'reps', e.currentTarget.value)}
@@ -107,7 +105,7 @@ export function SetTable({
               />
               <button
                 className="set-check"
-                aria-label={`Marcar serie ${n} de ${exercise.name}`}
+                aria-label={t.setTable.mark(exercise.name, n)}
                 aria-pressed={!!set.done}
                 aria-current={active ? 'step' : undefined}
                 onClick={() => onToggleDone(exercise, n)}

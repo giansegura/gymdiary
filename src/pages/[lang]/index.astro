@@ -1,0 +1,192 @@
+---
+import '../../landing/landing.css';
+import Alternates from '../../components/Alternates.astro';
+import { LANGS, LANG_NAMES, appPath, landingPath, otherLang, type Lang } from '../../i18n/langs.ts';
+import { messages } from '../../i18n/messages.ts';
+
+export const getStaticPaths = () => LANGS.map(lang => ({ params: { lang } }));
+
+const lang = Astro.params.lang as Lang;
+const other = otherLang(lang);
+const app = appPath(lang);
+const t = messages[lang].landing;
+const meta = messages[lang].meta;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#ecebe7" />
+    <meta name="description" content={meta.landingDescription} />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}icon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL}apple-touch-icon-180x180.png`} />
+    <title>{meta.landingTitle}</title>
+    <Alternates kind="landing" lang={lang} />
+    <script is:inline define:vars={{ app }}>
+      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+        window.location.replace(app);
+      }
+    </script>
+    <link rel="manifest" href={`${import.meta.env.BASE_URL}manifest.webmanifest`} />
+    {import.meta.env.PROD && <script is:inline id="vite-plugin-pwa:register-sw" src={`${import.meta.env.BASE_URL}registerSW.js`}></script>}
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <span class="logo" translate="no">REPS</span>
+        <nav class="nav" aria-label={t.navLabel}>
+          <a href="#como">{t.navHow}</a>
+          <a href="#datos">{t.navData}</a>
+          <a class="nav-lang" href={landingPath(other)} lang={other} hreflang={other} data-save-lang={other}>{LANG_NAMES[other]}</a>
+          <a class="nav-cta" href={app}>{t.navOpen}</a>
+        </nav>
+      </header>
+
+      <main class="main">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="hero-before">{t.heroBefore}</p>
+            <h1 class="hero-title">{t.heroTitle}</h1>
+            <p class="hero-lead">{t.heroLead}</p>
+            <div class="hero-actions">
+              <a class="cta" href={app}>{t.start}</a>
+              <span class="hero-note">{t.heroNote}</span>
+            </div>
+          </div>
+
+          <div class="phone" role="img" aria-label={t.phoneLabel}>
+            <div class="phone-screen" aria-hidden="true">
+              <div class="ph-bar">
+                <span class="ph-round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span>
+                <span class="ph-clock">
+                  <span class="ph-rest"><strong>01:24</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"></path></svg></span>
+                  <span class="ph-total">{t.phoneRest} <strong>34:12</strong></span>
+                </span>
+                <span class="ph-pill">{t.phoneFinish}</span>
+              </div>
+              <div class="ph-exercise">
+                <span class="ph-name">{t.phoneExercise}</span>
+                <span class="ph-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></span>
+                <span class="ph-target">3 × 8</span>
+              </div>
+              <div class="ph-sets">
+                <span class="ph-row ph-head"><span></span><span>{t.phoneUnit}</span><span>{t.phoneReps}</span><span></span></span>
+                <span class="ph-row"><span class="ph-num">1</span><strong>{t.phoneWeight}</strong><strong>8</strong><span class="ph-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span>
+                <span class="ph-row"><span class="ph-num">2</span><strong>{t.phoneWeight}</strong><strong>8</strong><span class="ph-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span>
+                <span class="ph-row now"><span class="ph-num">3</span><strong>{t.phoneWeight}</strong><strong>8</strong><span class="ph-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span>
+              </div>
+              <div class="ph-nav">
+                <span class="ph-arrow off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></span>
+                <span>{t.phonePosition}</span>
+                <span class="ph-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="barbell" aria-hidden="true">
+          <span class="sleeve"></span>
+          <span class="plate p5"></span>
+          <span class="plate p10">10</span>
+          <span class="plate p15">15</span>
+          <span class="plate p20">20</span>
+          <span class="plate p25">25</span>
+          <span class="collar"></span>
+          <span class="shaft"></span>
+          <span class="collar"></span>
+          <span class="plate p25">25</span>
+          <span class="plate p20">20</span>
+          <span class="plate p15">15</span>
+          <span class="plate p10">10</span>
+          <span class="plate p5"></span>
+          <span class="sleeve"></span>
+        </div>
+
+        <section id="como" class="steps-section">
+          <h2 class="section-title">{t.stepsTitle}</h2>
+          <ol class="steps">
+            <li class="step">
+              <span class="step-num red">1</span>
+              <strong>{t.step1Title}</strong>
+              <span>{t.step1Text}</span>
+            </li>
+            <li class="step">
+              <span class="step-num blue">2</span>
+              <strong>{t.step2Title}</strong>
+              <span>{t.step2Text}</span>
+            </li>
+            <li class="step">
+              <span class="step-num green">3</span>
+              <strong>{t.step3Title}</strong>
+              <span>{t.step3Text}</span>
+            </li>
+          </ol>
+        </section>
+
+        <section class="features" aria-label={t.featuresLabel}>
+          <div class="feature red">
+            <h3>{t.feature1Title}</h3>
+            <p>{t.feature1Text}</p>
+          </div>
+          <div class="feature blue">
+            <h3>{t.feature2Title}</h3>
+            <p>{t.feature2Text}</p>
+          </div>
+          <div class="feature yellow">
+            <h3>{t.feature3Title}</h3>
+            <p>{t.feature3Text}</p>
+          </div>
+          <div class="feature green">
+            <h3>{t.feature4Title}</h3>
+            <p>{t.feature4Text}</p>
+          </div>
+        </section>
+
+        <section id="datos" class="privacy">
+          <h2 class="privacy-title"><span>{t.privacyAccounts}</span> <span>{t.privacyAds}</span> <span>{t.privacyPrice}</span></h2>
+          <div class="privacy-copy">
+            <p>{t.privacy1}</p>
+            <p>{t.privacy2}</p>
+          </div>
+        </section>
+
+        <section class="install">
+          <div class="install-intro">
+            <h2 class="section-title small">{t.installTitle}</h2>
+            <p class="muted-text">{t.installLead}</p>
+          </div>
+          <div class="install-card">
+            <strong>{t.installIphone}</strong>
+            <span>{t.installIphoneText}</span>
+          </div>
+          <div class="install-card">
+            <strong>{t.installAndroid}</strong>
+            <span>{t.installAndroidText}</span>
+          </div>
+        </section>
+
+        <section class="closing">
+          <p class="closing-title">{t.closingTitle}</p>
+          <a class="cta" href={app}>{t.closingCta}</a>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>{t.footer}</span>
+        <a href="https://github.com/GianSegura/reps">github.com/GianSegura/reps</a>
+      </footer>
+    </div>
+      <script is:inline>
+      document.querySelectorAll('[data-save-lang]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          try {
+            localStorage.setItem('reps-lang', link.dataset.saveLang);
+          } catch (e) {
+            return;
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

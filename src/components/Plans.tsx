@@ -1,16 +1,14 @@
 import type { Plan, Session } from '../lib/types.ts';
 import { useCallback, useRef, useState, type ChangeEvent } from 'react';
+import { LANGS, LANG_NAMES, appPath } from '../i18n/langs.ts';
+import { useLocale } from '../i18n/context.ts';
 import { countSessions } from '../lib/session.ts';
+import { saveLang } from '../lib/storage.ts';
+import { UNITS, type Unit } from '../lib/units.ts';
 import { ConfirmSheet } from './ConfirmSheet.tsx';
 import { Icon } from './Icon.tsx';
+import { Segmented } from './Segmented.tsx';
 import { Sheet } from './Sheet.tsx';
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-const planMeta = (plan: Plan) => {
-  const exercises = plan.days.reduce((sum, day) => sum + day.exercises.length, 0);
-  return `${plural(plan.days.length, 'día', 'días')} · ${plural(exercises, 'ejercicio', 'ejercicios')}`;
-};
 
 type Props = {
   plans: Plan[];
@@ -24,6 +22,7 @@ type Props = {
   onExport: () => void;
   onExportHistory: () => void;
   onImport: (file: File) => void;
+  onUnitChange: (unit: Unit) => void;
 };
 
 type Target = { plan: Plan; opener: HTMLElement };
@@ -40,7 +39,9 @@ export function Plans({
   onExport,
   onExportHistory,
   onImport,
+  onUnitChange,
 }: Props) {
+  const { t, lang, unit } = useLocale();
   const fileInput = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState<(Target & { active: boolean }) | null>(null);
   const [removing, setRemoving] = useState<Target | null>(null);
@@ -53,17 +54,20 @@ export function Plans({
     if (file) onImport(file);
   };
 
+  const planMeta = (plan: Plan) => {
+    const exercises = plan.days.reduce((sum, day) => sum + day.exercises.length, 0);
+    return t.plans.meta(t.common.days(plan.days.length), t.common.exercises(exercises));
+  };
+
   const removeWarning = (plan: Plan) => {
     const count = countSessions(sessions, { planId: plan.id });
-    return count > 0
-      ? `Tienes ${plural(count, 'entreno guardado', 'entrenos guardados')} de este plan. Se conservarán en este dispositivo pero dejarán de mostrarse.`
-      : undefined;
+    return count > 0 ? t.plans.removeWarning(count) : undefined;
   };
 
   return (
     <>
       <header className="page-top">
-        <h1 className="page-title">Planes</h1>
+        <h1 className="page-title">{t.plans.title}</h1>
       </header>
       <div className="plan-cards">
         {plans.map(plan => {
@@ -75,23 +79,23 @@ export function Plans({
                   <h2 className="plan-card-name">{plan.name}</h2>
                   <p className="plan-card-meta">{planMeta(plan)}</p>
                 </div>
-                {active && <span className="badge">Activo</span>}
+                {active && <span className="badge">{t.plans.active}</span>}
               </div>
               <div className="plan-card-actions">
                 {!active && (
-                  <button className="btn small solid" aria-label={`Activar ${plan.name}`} onClick={() => onActivate(plan.id)}>
-                    Activar
+                  <button className="btn small solid" aria-label={t.plans.activateLabel(plan.name)} onClick={() => onActivate(plan.id)}>
+                    {t.plans.activate}
                   </button>
                 )}
-                <button className="btn small" aria-label={`Editar ${plan.name}`} onClick={() => onEdit(plan.id)}>Editar</button>
+                <button className="btn small" aria-label={t.plans.editLabel(plan.name)} onClick={() => onEdit(plan.id)}>{t.plans.edit}</button>
                 {active && (
-                  <button className="btn small" aria-label={`Duplicar ${plan.name}`} onClick={() => onDuplicate(plan.id)}>
-                    Duplicar
+                  <button className="btn small" aria-label={t.plans.duplicateLabel(plan.name)} onClick={() => onDuplicate(plan.id)}>
+                    {t.plans.duplicate}
                   </button>
                 )}
                 <button
                   className="btn small square"
-                  aria-label={`Más opciones de ${plan.name}`}
+                  aria-label={t.plans.moreLabel(plan.name)}
                   onClick={(e) => setMenu({ plan, active, opener: e.currentTarget })}
                 >
                   <Icon name="more" />
@@ -102,24 +106,52 @@ export function Plans({
         })}
         <button className="btn dashed" onClick={onCreate}>
           <Icon name="plus" size={20} />
-          Nuevo plan
+          {t.plans.newPlan}
         </button>
       </div>
       <section className="data-section">
-        <h2 className="section-title">Tus datos</h2>
-        <p className="data-lead">Se guardan solo en este dispositivo.</p>
-        <h3 className="data-subtitle">Copia de seguridad</h3>
-        <p className="data-text">Todos tus planes y entrenos en un archivo. Sirve para recuperarlos o pasarlos a otro móvil. Importar una copia reemplaza todo lo que tengas.</p>
-        <div className="data-actions">
-          <button className="btn small" onClick={onExport}>Exportar copia</button>
-          <button className="btn small" onClick={() => fileInput.current?.click()}>Importar copia</button>
+        <h2 className="section-title">{t.plans.dataTitle}</h2>
+        <p className="data-lead">{t.plans.dataLead}</p>
+        <h3 className="data-subtitle">{t.plans.languageTitle}</h3>
+        <div className="unit-row">
+          <div className="seg" role="group" aria-label={t.plans.languageTitle}>
+            {LANGS.map(option => (
+              <a
+                key={option}
+                className={`seg-btn${option === lang ? ' on' : ''}`}
+                href={appPath(option)}
+                lang={option}
+                hrefLang={option}
+                aria-current={option === lang ? 'true' : undefined}
+                onClick={() => saveLang(option)}
+              >
+                {LANG_NAMES[option]}
+              </a>
+            ))}
+          </div>
         </div>
-        <h3 className="data-subtitle">Historial para IA</h3>
-        <p className="data-text">Un archivo de texto con todos tus entrenos para que una IA analice tu progreso. La IA solo lo lee, la app no puede volver a importarlo.</p>
-        <div className="data-actions">
-          <button className="btn small" onClick={onExportHistory}>Exportar historial para IA</button>
+        <h3 className="data-subtitle">{t.plans.unitsTitle}</h3>
+        <div className="unit-row">
+          <Segmented
+            label={t.plans.unitsTitle}
+            value={unit}
+            onChange={onUnitChange}
+            options={UNITS.map(option => ({ value: option, label: t.units[option] }))}
+          />
         </div>
-        <p className="data-text data-hint">Para que una IA te cambie un plan, ábrelo y usa «Editar con IA».</p>
+        <p className="data-text">{t.plans.unitsText}</p>
+        <h3 className="data-subtitle">{t.plans.backupTitle}</h3>
+        <p className="data-text">{t.plans.backupText}</p>
+        <div className="data-actions">
+          <button className="btn small" onClick={onExport}>{t.plans.exportBackup}</button>
+          <button className="btn small" onClick={() => fileInput.current?.click()}>{t.plans.importBackup}</button>
+        </div>
+        <h3 className="data-subtitle">{t.plans.historyTitle}</h3>
+        <p className="data-text">{t.plans.historyText}</p>
+        <div className="data-actions">
+          <button className="btn small" onClick={onExportHistory}>{t.plans.exportHistory}</button>
+        </div>
+        <p className="data-text data-hint">{t.plans.aiHint}</p>
         <input
           ref={fileInput}
           type="file"
@@ -132,7 +164,7 @@ export function Plans({
         <Sheet labelledBy="plan-menu-title" opener={menu.opener} onClose={closeMenu}>
           <div className="sheet-head">
             <h2 id="plan-menu-title" className="sheet-title">{menu.plan.name}</h2>
-            <button className="round-btn" aria-label="Cerrar" autoFocus onClick={closeMenu}>
+            <button className="round-btn" aria-label={t.common.close} autoFocus onClick={closeMenu}>
               <Icon name="close" size={20} />
             </button>
           </div>
@@ -145,7 +177,7 @@ export function Plans({
                   closeMenu();
                 }}
               >
-                Duplicar plan
+                {t.plans.duplicatePlan}
               </button>
             )}
             <button
@@ -156,17 +188,17 @@ export function Plans({
                 closeMenu();
               }}
             >
-              Borrar plan
+              {t.plans.deletePlan}
             </button>
-            {plans.length === 1 && <p className="sheet-hint">No puedes borrar tu único plan.</p>}
+            {plans.length === 1 && <p className="sheet-hint">{t.plans.onlyPlan}</p>}
           </div>
         </Sheet>
       )}
       {removing && (
         <ConfirmSheet
-          title={`¿Borrar «${removing.plan.name}»?`}
+          title={t.plans.deleteTitle(removing.plan.name)}
           text={removeWarning(removing.plan)}
-          confirmLabel="Borrar plan"
+          confirmLabel={t.plans.deletePlan}
           danger
           opener={removing.opener}
           onConfirm={() => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { historyFileName, renderHistory } from './history.ts';
+import { historyFileName, renderHistory, setText } from './history.ts';
 import type { SetEntry } from './types.ts';
 
 const plans = {
@@ -176,5 +176,46 @@ describe('renderHistory · orden y datos huérfanos', () => {
     const text = renderHistory(plans, [], now);
     expect(text).toContain('Entrenos: 0\n');
     expect(text).toContain('## Entrenos\n');
+  });
+});
+
+describe('renderHistory · inglés y libras', () => {
+  const en = { lang: 'en', unit: 'kg' } as const;
+  const enLb = { lang: 'en', unit: 'lb' } as const;
+
+  it('traduce la cabecera, los títulos y la nota', () => {
+    const noted = session({ notes: { bench: 'Felt strong' } });
+    const text = renderHistory(plans, [noted], now, en);
+    expect(text).toContain('# Workout history · Reps');
+    expect(text).toContain('Exported: 2026-10-26 18:32');
+    expect(text).toContain('Workouts: 1 (from 2026-03-01 to 2026-03-01)');
+    expect(text).toContain('Weights in kg. "BW" = body weight, no added load.');
+    expect(text).toContain('## Plans');
+    expect(text).toContain('## Workouts');
+    expect(text).toContain('Sunday 10:15');
+    expect(text).toContain('  Note: "Felt strong"');
+    expect(text).toContain('- Press banca: 70 kg × 8, 72.5 kg × 6');
+  });
+
+  it('dice Workouts: 0 y marca lo eliminado en inglés', () => {
+    expect(renderHistory(plans, [], now, en)).toContain('Workouts: 0');
+    const orphan = session({ planId: 'gone', dayId: 'gone' });
+    expect(renderHistory(plans, [orphan], now, en)).toContain('Deleted plan › Deleted day');
+  });
+
+  it('pesa en lb con punto decimal y redondeo a discos', () => {
+    const text = renderHistory(plans, [session()], now, enLb);
+    expect(text).toContain('Weights in lb.');
+    expect(text).toContain('- Press banca: 155 lb × 8, 160 lb × 6');
+    expect(setText({ weight: 'PC', reps: '5' }, enLb)).toBe('BW × 5');
+  });
+
+  it('en kg redondea lo que se escribió en lb y deja lo escrito en kg', () => {
+    const fromLb = session({ exercises: { bench: { 1: { weight: '63.5029318', reps: '8', done: true }, 2: { weight: '62.50', reps: '6', done: true } } } });
+    expect(renderHistory(plans, [fromLb], now, en)).toContain('- Press banca: 63.5 kg × 8, 62.50 kg × 6');
+  });
+
+  it('el español en kg sigue igual', () => {
+    expect(renderHistory(plans, [session()], now)).toBe(renderHistory(plans, [session()], now, { lang: 'es', unit: 'kg' }));
   });
 });

@@ -10,7 +10,7 @@ const base = '/reps/';
 
 const cssName = (originalFileNames: readonly string[]) => {
   if (originalFileNames.some(name => name.includes('src/pages/app/'))) return 'app';
-  if (originalFileNames.some(name => name.endsWith('src/pages/index@_@astro'))) return 'landing';
+  if (originalFileNames.some(name => name.endsWith('src/pages/[lang]/index@_@astro'))) return 'landing';
   return '[name]';
 };
 
@@ -33,22 +33,31 @@ const preloadAppChunks = (): AstroIntegration => ({
   hooks: {
     'astro:build:done': ({ dir }) => {
       const root = fileURLToPath(dir);
-      const page = join(root, 'app', 'index.html');
-      const html = readFileSync(page, 'utf8');
-      const urls = new RegExp(`(?:component|renderer)-url="${base}assets/([^"]+)"`, 'g');
-      const entries = [...html.matchAll(urls)].map(match => match[1]);
-      if (entries.length < 2) throw new Error('preload-app-chunks: the island entry chunks were not found in app/index.html');
-      const chunks = new Set<string>();
-      entries.forEach(name => collectChunks(join(root, 'assets'), name, chunks));
-      if (chunks.size <= entries.length) throw new Error('preload-app-chunks: no shared chunks were found for the island');
-      const links = [...chunks].map(name => `<link rel="modulepreload" href="${base}assets/${name}">`).join('');
-      writeFileSync(page, html.replace('</head>', `${links}</head>`));
+      ['es', 'en'].forEach(lang => {
+        const file = `app/${lang}/index.html`;
+        const page = join(root, 'app', lang, 'index.html');
+        const html = readFileSync(page, 'utf8');
+        const urls = new RegExp(`(?:component|renderer)-url="${base}assets/([^"]+)"`, 'g');
+        const entries = [...html.matchAll(urls)].map(match => match[1]);
+        if (entries.length < 2) throw new Error(`preload-app-chunks: the island entry chunks were not found in ${file}`);
+        const chunks = new Set<string>();
+        entries.forEach(name => collectChunks(join(root, 'assets'), name, chunks));
+        if (chunks.size <= entries.length) throw new Error(`preload-app-chunks: no shared chunks were found for the island in ${file}`);
+        const links = [...chunks].map(name => `<link rel="modulepreload" href="${base}assets/${name}">`).join('');
+        writeFileSync(page, html.replace('</head>', `${links}</head>`));
+      });
     },
   },
 });
 
 export default defineConfig({
+  site: 'https://giansegura.github.io',
   base,
+  i18n: {
+    locales: ['es', 'en'],
+    defaultLocale: 'es',
+    routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
+  },
   build: { assets: 'assets', inlineStylesheets: 'never' },
   vite: {
     build: {
@@ -88,7 +97,7 @@ export default defineConfig({
       },
       generateSW: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        globIgnores: ['index.html', 'assets/landing-*', 'assets/big-shoulders-*', 'assets/barlow-semi-*'],
+        globIgnores: ['index.html', 'es/**', 'en/**', 'sitemap.xml', 'assets/landing-*', 'assets/big-shoulders-*', 'assets/barlow-semi-*'],
         cleanupOutdatedCaches: true,
         navigateFallback: 'app/index.html',
         navigateFallbackAllowlist: [/^\/reps\/app\//],

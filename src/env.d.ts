@@ -1,3 +1,4 @@
+/// <reference types="astro/client" />
 import 'react';
 
 declare global {

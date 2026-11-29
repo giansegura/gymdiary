@@ -153,3 +153,22 @@ describe('readBackupFile', () => {
     expect(await readBackupFile(file)).toEqual({ ok: false, reason: 'invalid' });
   });
 });
+
+describe('unidad en la copia', () => {
+  it('sale solo si hay una preferencia guardada', () => {
+    expect(createBackup(plans, sessions, now)).not.toHaveProperty('unit');
+    expect(createBackup(plans, sessions, now, null)).not.toHaveProperty('unit');
+    expect(createBackup(plans, sessions, now, 'lb')).toMatchObject({ version: 2, unit: 'lb' });
+  });
+
+  it('vuelve al leerla', () => {
+    expect(parseBackup(toText({ unit: 'lb' }))).toEqual({ ok: true, plans, sessions, unit: 'lb' });
+    expect(parseBackup(toText({ unit: 'kg' }))).toEqual({ ok: true, plans, sessions, unit: 'kg' });
+  });
+
+  it('una unidad no válida o ausente se ignora', () => {
+    expect(parseBackup(toText({ unit: 'st' }))).toEqual({ ok: true, plans, sessions });
+    expect(parseBackup(toText({ unit: 3 }))).toEqual({ ok: true, plans, sessions });
+    expect(parseBackup(toText())).toEqual({ ok: true, plans, sessions });
+  });
+});

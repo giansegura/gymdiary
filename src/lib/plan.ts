@@ -1,4 +1,5 @@
 import type { Day, Exercise } from './types.ts';
+import { es } from '../i18n/es.ts';
 
 export const PALETTE = [
   '#22c55e', '#eab308', '#f97316', '#3b82f6',
@@ -32,11 +33,9 @@ export const nextColor = (plan: { color?: unknown }[]) => {
   return PALETTE.find(c => !used.has(c)) || PALETTE[plan.length % PALETTE.length];
 };
 
-const nextDayLabel = (plan: Day[]) => `Día ${plan.length + 1}`;
-
-export const createDay = (plan: Day[]): Day => ({
+export const createDay = (plan: Day[], label = es.planDay.dayLabel(plan.length + 1)): Day => ({
   id: crypto.randomUUID(),
-  label: nextDayLabel(plan),
+  label,
   color: nextColor(plan),
   exercises: [],
 });

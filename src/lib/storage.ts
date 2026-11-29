@@ -1,8 +1,10 @@
 import type { LoadStatus, Notes, PlansState, Session, StoredData, Wip, Workout } from './types.ts';
+import { KEY_PREFIX, LANG_KEY, type Lang } from '../i18n/langs.ts';
 import { CURRENT_VERSION, migrate } from './migrate.ts';
 import { isObject, isValidPlans, isValidSession } from './schema.ts';
+import { UNIT_KEY, isUnit, type Unit } from './units.ts';
 
-const PREFIX = 'reps-';
+const PREFIX = KEY_PREFIX;
 const PLANS_KEY = 'reps-plans';
 const SESSIONS_KEY = 'reps-sessions';
 const WIP_KEY = 'reps-wip';
@@ -199,6 +201,29 @@ export const dismissInstallHint = () => {
   try {
     if (isReadOnly()) return;
     localStorage.setItem(INSTALL_HINT_KEY, 'dismissed');
+  } catch {
+    return;
+  }
+};
+
+export const saveLang = (lang: Lang) => {
+  try {
+    if (isReadOnly()) return;
+    localStorage.setItem(LANG_KEY, lang);
+  } catch {
+    return;
+  }
+};
+
+export const loadUnit = (): Unit | null => {
+  const raw = readRaw(UNIT_KEY);
+  return isUnit(raw) ? raw : null;
+};
+
+export const saveUnit = (unit: Unit) => {
+  try {
+    if (isReadOnly()) return;
+    localStorage.setItem(UNIT_KEY, unit);
   } catch {
     return;
   }

@@ -1,3 +1,5 @@
+import type { Unit } from './units.ts';
+
 export type Exercise = {
   id: string;
   name: string;
@@ -64,9 +66,10 @@ export type Backup = {
   exportedAt: string;
   plans: PlansState;
   sessions: Session[];
+  unit?: Unit;
 };
 
-export type BackupOk = { ok: true; plans: PlansState; sessions: Session[] };
+export type BackupOk = { ok: true; plans: PlansState; sessions: Session[]; unit?: Unit };
 
 export type ParsedBackup = BackupOk | { ok: false; reason: 'invalid' | 'newer' | 'plan' };
 

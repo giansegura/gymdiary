@@ -1,9 +1,15 @@
 import type { Day, Exercise, Plan, PlansState, Session, SetEntry } from './types.ts';
+import { LOCALE_TAG } from '../i18n/langs.ts';
+import { DEFAULT_LOCALE, textsOf, type Locale } from '../i18n/locale.ts';
 import { supersetPartners } from './superset.ts';
+import { displayWeight, toFieldWeight } from './units.ts';
 
 const MISSING = '—';
-const DELETED_PLAN: Pick<Plan, 'name'> & { days?: Day[] } = { name: 'Plan eliminado' };
-export const DELETED_DAY: Pick<Day, 'label' | 'exercises'> = { label: 'Día eliminado', exercises: [] };
+const deletedPlan = (locale: Locale): Pick<Plan, 'name'> & { days?: Day[] } => ({ name: textsOf(locale).history.deletedPlan });
+export const deletedDay = (locale: Locale = DEFAULT_LOCALE): Pick<Day, 'label' | 'exercises'> => ({
+  label: textsOf(locale).history.deletedDay,
+  exercises: [],
+});
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -11,49 +17,59 @@ export const localDate = (date: Date) => `${date.getFullYear()}-${pad(date.getMo
 
 export const localTime = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
-const weekday = (date: Date) => date.toLocaleDateString('es-ES', { weekday: 'long' });
+const weekday = (date: Date, { lang }: Locale) => date.toLocaleDateString(LOCALE_TAG[lang], { weekday: 'long' });
 
 const byDate = (a: Session, b: Session) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 
 export const historyFileName = (now: Date) => `reps-historial-${localDate(now)}.md`;
 
-const countLine = (sessions: Session[]) => {
-  if (sessions.length === 0) return 'Entrenos: 0';
+const countLine = (sessions: Session[], locale: Locale) => {
+  const { history } = textsOf(locale);
+  if (sessions.length === 0) return history.noWorkouts;
   const first = localDate(new Date(sessions[0].date));
   const last = localDate(new Date(sessions.at(-1)!.date));
-  return `Entrenos: ${sessions.length} (del ${first} al ${last})`;
+  return history.workouts(sessions.length, first, last);
 };
 
-const header = (sessions: Session[], now: Date) => [
-  '# Historial de entrenamientos · Reps',
-  '',
-  `Exportado: ${localDate(now)} ${localTime(now)}`,
-  countLine(sessions),
-  'Pesos en kg. «PC» = peso corporal, sin carga añadida.',
-  'Solo se incluyen las series marcadas como hechas. Formato: peso × repeticiones.',
-];
+const header = (sessions: Session[], now: Date, locale: Locale) => {
+  const { history } = textsOf(locale);
+  return [
+    `# ${history.title}`,
+    '',
+    `${history.exported}: ${localDate(now)} ${localTime(now)}`,
+    countLine(sessions, locale),
+    history.weights(locale.unit),
+    history.onlyDone,
+  ];
+};
 
 type DayExercises = Pick<Day, 'exercises'>;
 
-const supersetText = (day: DayExercises, ex: Exercise) => {
+const supersetText = (day: DayExercises, ex: Exercise, locale: Locale) => {
+  const { history, common } = textsOf(locale);
   const partners = supersetPartners(day.exercises, ex.id).map(partner => partner.name);
-  return partners.length > 0 ? `, superserie con ${partners.join(' y ')}` : '';
+  return partners.length > 0 ? history.supersetWith(partners.join(` ${common.and} `)) : '';
 };
 
-const exerciseSummary = (day: DayExercises, ex: Exercise) => `${ex.name} (${ex.sets}×${ex.reps}${supersetText(day, ex)})`;
+const exerciseSummary = (day: DayExercises, ex: Exercise, locale: Locale) =>
+  `${ex.name} (${ex.sets}×${ex.reps}${supersetText(day, ex, locale)})`;
 
-const dayLine = (day: Day) => `- ${day.label}: ${day.exercises.map(ex => exerciseSummary(day, ex)).join(', ')}`;
+const dayLine = (day: Day, locale: Locale) =>
+  `- ${day.label}: ${day.exercises.map(ex => exerciseSummary(day, ex, locale)).join(', ')}`;
 
-const plansSection = (plansState: PlansState) => [
-  '## Planes',
-  ...plansState.plans.flatMap(plan => ['', `### ${plan.name}`, ...plan.days.map(dayLine)]),
+const plansSection = (plansState: PlansState, locale: Locale) => [
+  `## ${textsOf(locale).history.plansHeading}`,
+  ...plansState.plans.flatMap(plan => ['', `### ${plan.name}`, ...plan.days.map(day => dayLine(day, locale))]),
 ];
 
-const weightText = (weight: string | undefined) => {
+const weightText = (weight: string | undefined, locale: Locale) => {
   const raw = String(weight ?? '').trim();
   if (raw === '') return MISSING;
-  if (raw === 'PC') return 'PC';
-  return `${raw.replace(',', '.')} kg`;
+  if (raw === 'PC') return textsOf(locale).common.bodyWeight;
+  const typed = raw.replace(',', '.');
+  if (locale.unit === 'kg') return `${toFieldWeight(typed, 'kg')} kg`;
+  const kg = parseFloat(typed);
+  return `${Number.isNaN(kg) ? typed : displayWeight(kg, 'lb')} lb`;
 };
 
 const repsText = (reps: string | undefined) => {
@@ -61,7 +77,8 @@ const repsText = (reps: string | undefined) => {
   return raw === '' ? MISSING : raw;
 };
 
-export const setText = (set: SetEntry) => `${weightText(set.weight)} × ${repsText(set.reps)}`;
+export const setText = (set: SetEntry, locale: Locale = DEFAULT_LOCALE) =>
+  `${weightText(set.weight, locale)} × ${repsText(set.reps)}`;
 
 export const doneSets = (exData: Record<number, SetEntry> = {}) => Object.keys(exData)
   .map(Number)
@@ -71,50 +88,62 @@ export const doneSets = (exData: Record<number, SetEntry> = {}) => Object.keys(e
 
 export const noteText = (note: string | undefined) => (note ?? '').split(/\s*\n+\s*/).map(part => part.trim()).filter(Boolean).join(' / ');
 
-const exerciseLines = (ex: Pick<Exercise, 'name'>, exData: Record<number, SetEntry> | undefined, note: string | undefined) => {
+const exerciseLines = (
+  ex: Pick<Exercise, 'name'>,
+  exData: Record<number, SetEntry> | undefined,
+  note: string | undefined,
+  locale: Locale,
+) => {
   const sets = doneSets(exData);
   if (sets.length === 0) return [];
-  const lines = [`- ${ex.name}: ${sets.map(setText).join(', ')}`];
+  const lines = [`- ${ex.name}: ${sets.map(set => setText(set, locale)).join(', ')}`];
   const text = noteText(note);
-  if (text) lines.push(`  Nota: "${text}"`);
+  if (text) lines.push(textsOf(locale).history.note(text));
   return lines;
 };
 
-export const deletedExercise = (id: string) => ({ id, name: `Ejercicio eliminado (${id.slice(0, 8)})` });
+export const deletedExercise = (id: string, locale: Locale = DEFAULT_LOCALE) =>
+  ({ id, name: textsOf(locale).history.deletedExercise(id.slice(0, 8)) });
 
-const findDay = (plansState: PlansState, session: Session) => {
-  const plan = plansState.plans.find(p => p.id === session.planId) ?? DELETED_PLAN;
-  const day = plan.days?.find(d => d.id === session.dayId) ?? DELETED_DAY;
+const findDay = (plansState: PlansState, session: Session, locale: Locale) => {
+  const plan = plansState.plans.find(p => p.id === session.planId) ?? deletedPlan(locale);
+  const day = plan.days?.find(d => d.id === session.dayId) ?? deletedDay(locale);
   return { plan, day };
 };
 
-const sessionExercises = (plan: Pick<Plan, 'days'> | { days?: Day[] }, day: DayExercises, session: Session) => {
+const sessionExercises = (plan: Pick<Plan, 'days'> | { days?: Day[] }, day: DayExercises, session: Session, locale: Locale) => {
   const inDay = new Set(day.exercises.map(ex => ex.id));
   const elsewhere = new Map((plan.days ?? []).flatMap(d => d.exercises.map(ex => [ex.id, ex])));
   const others = Object.keys(session.exercises)
     .filter(id => !inDay.has(id))
-    .map(id => elsewhere.get(id) ?? deletedExercise(id));
+    .map(id => elsewhere.get(id) ?? deletedExercise(id, locale));
   return [...day.exercises, ...others];
 };
 
-const sessionBlock = (plansState: PlansState, session: Session) => {
-  const { plan, day } = findDay(plansState, session);
+const sessionBlock = (plansState: PlansState, session: Session, locale: Locale) => {
+  const { plan, day } = findDay(plansState, session, locale);
   const date = new Date(session.date);
   return [
     '',
-    `### ${localDate(date)} · ${weekday(date)} ${localTime(date)} · ${plan.name} › ${day.label}`,
-    ...sessionExercises(plan, day, session)
-      .flatMap(ex => exerciseLines(ex, session.exercises[ex.id], session.notes?.[ex.id])),
+    `### ${localDate(date)} · ${weekday(date, locale)} ${localTime(date)} · ${plan.name} › ${day.label}`,
+    ...sessionExercises(plan, day, session, locale)
+      .flatMap(ex => exerciseLines(ex, session.exercises[ex.id], session.notes?.[ex.id], locale)),
   ];
 };
 
-const sessionsSection = (plansState: PlansState, sessions: Session[]) => [
-  '## Entrenos',
-  ...sessions.flatMap(s => sessionBlock(plansState, s)),
+const sessionsSection = (plansState: PlansState, sessions: Session[], locale: Locale) => [
+  `## ${textsOf(locale).history.workoutsHeading}`,
+  ...sessions.flatMap(s => sessionBlock(plansState, s, locale)),
 ];
 
-export const renderHistory = (plansState: PlansState, sessions: Session[], now: Date) => {
+export const renderHistory = (plansState: PlansState, sessions: Session[], now: Date, locale: Locale = DEFAULT_LOCALE) => {
   const ordered = [...sessions].sort(byDate);
-  const parts = [...header(ordered, now), '', ...plansSection(plansState), '', ...sessionsSection(plansState, ordered)];
+  const parts = [
+    ...header(ordered, now, locale),
+    '',
+    ...plansSection(plansState, locale),
+    '',
+    ...sessionsSection(plansState, ordered, locale),
+  ];
   return `${parts.join('\n')}\n`;
 };

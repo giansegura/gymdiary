@@ -1,4 +1,6 @@
 import type { Exercise, Group, Step, Workout } from './types.ts';
+import type { Messages } from '../i18n/messages.ts';
+import { es } from '../i18n/es.ts';
 import { groupSteps } from './superset.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -21,11 +23,10 @@ export const nextGroupIndex = (groups: Group[], workout: Workout, from: number) 
   return order.find(index => pendingStep(groups[index], workout)) ?? null;
 };
 
-export const positionText = (groups: Group[], index: number) => {
+export const positionText = (groups: Group[], index: number, t: Messages = es) => {
   const sizes = groups.map(group => group.exercises.length);
   const total = sizes.reduce((sum, size) => sum + size, 0);
   const first = sizes.slice(0, index).reduce((sum, size) => sum + size, 0) + 1;
   const last = first + sizes[index] - 1;
-  if (first === last) return `${first} de ${total}`;
-  return `${first} ${last - first === 1 ? 'y' : 'a'} ${last} de ${total}`;
+  return first === last ? t.workout.positionOne(first, total) : t.workout.positionRange(first, last, total);
 };

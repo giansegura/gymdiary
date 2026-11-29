@@ -1,18 +1,21 @@
+import { useLocale } from '../i18n/context.ts';
 import { Icon, type IconName } from './Icon.tsx';
 
 export type View = 'home' | 'progress' | 'plans';
 
-const TABS: { view: View; label: string; icon: IconName }[] = [
-  { view: 'home', label: 'Hoy', icon: 'home' },
-  { view: 'progress', label: 'Progreso', icon: 'chart' },
-  { view: 'plans', label: 'Planes', icon: 'list' },
+const TABS: { view: View; icon: IconName }[] = [
+  { view: 'home', icon: 'home' },
+  { view: 'progress', icon: 'chart' },
+  { view: 'plans', icon: 'list' },
 ];
 
 type Props = { view: View; onChange: (view: View) => void };
 
 export function TabBar({ view, onChange }: Props) {
+  const { t } = useLocale();
+
   return (
-    <nav className="tabbar" aria-label="Secciones">
+    <nav className="tabbar" aria-label={t.tabs.label}>
       <div className="tabbar-inner">
         {TABS.map(tab => (
           <button
@@ -22,7 +25,7 @@ export function TabBar({ view, onChange }: Props) {
             onClick={() => onChange(tab.view)}
           >
             <Icon name={tab.icon} size={24} strokeWidth={2.2} />
-            <span>{tab.label}</span>
+            <span>{t.tabs[tab.view]}</span>
           </button>
         ))}
       </div>

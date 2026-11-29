@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { createBackup } from './backup.ts';
 import { PALETTE } from './plan.ts';
-import { PLAN_INSTRUCTIONS, createPlanFile, parsePlanFile, planFileName, planHistory, readPlanFile } from './planFile.ts';
+import {
+  PLAN_INSTRUCTIONS,
+  createPlanFile,
+  parsePlanFile,
+  planFileName,
+  planHistory,
+  planInstructions,
+  readPlanFile,
+} from './planFile.ts';
 import type { ParsedPlanFile, Session, Workout } from './types.ts';
 
 type PlanOk = Extract<ParsedPlanFile, { ok: true }>;
@@ -239,5 +247,23 @@ describe('readPlanFile', () => {
   it('un archivo ilegible no es válido', async () => {
     const file = { text: () => Promise.reject(new Error('boom')) };
     expect(await readPlanFile(file)).toEqual({ ok: false, reason: 'invalid' });
+  });
+});
+
+describe('plan en inglés y en libras', () => {
+  const enLb = { lang: 'en', unit: 'lb' } as const;
+  const sessions = [session(new Date(2026, 2, 1, 10, 15), { e1: { 1: done('62.5', '6'), 2: done('PC', '10') } })];
+
+  it('las instrucciones salen en el idioma de la app y llevan los mismos límites', () => {
+    const file = createPlanFile(plan, [], now, { lang: 'en', unit: 'kg' });
+    expect(file.instructions).toBe(planInstructions('en'));
+    expect(file.instructions).toContain('keep its "id"');
+    expect(file.instructions).toContain('a whole number from 15 to 900');
+    expect(planInstructions('es')).toBe(PLAN_INSTRUCTIONS);
+  });
+
+  it('el historial usa BW y la unidad que se ve', () => {
+    expect(planHistory(plan, sessions, enLb)[0].exercises[0].sets).toEqual(['137.5 lb × 6', 'BW × 10']);
+    expect(planHistory(plan, sessions)[0].exercises[0].sets).toEqual(['62.5 kg × 6', 'PC × 10']);
   });
 });

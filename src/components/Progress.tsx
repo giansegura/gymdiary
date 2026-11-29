@@ -1,6 +1,7 @@
 import type { Day, Exercise, Plan, Session } from '../lib/types.ts';
 import type { Metric, Period } from '../lib/progress.ts';
 import { useState } from 'react';
+import { useLocale } from '../i18n/context.ts';
 import { Icon } from './Icon.tsx';
 import { ProgressChart } from './ProgressChart.tsx';
 
@@ -16,11 +17,12 @@ type Props = {
 };
 
 export const Progress = ({ plan, sessions, period, metric, onPeriodChange, onMetricChange }: Props) => {
+  const { t } = useLocale();
   const days = plan.days.filter(d => d.exercises.length > 0);
   const [selected, setSelected] = useState<string | null>(() => (days[0] ? optionValue(days[0], days[0].exercises[0]) : null));
   const header = (
     <header className="page-top">
-      <h1 className="page-title">Progreso</h1>
+      <h1 className="page-title">{t.progress.title}</h1>
     </header>
   );
 
@@ -28,7 +30,7 @@ export const Progress = ({ plan, sessions, period, metric, onPeriodChange, onMet
     return (
       <>
         {header}
-        <p className="empty-text">Este plan aún no tiene ejercicios</p>
+        <p className="empty-text">{t.progress.empty}</p>
       </>
     );
   }
@@ -42,7 +44,7 @@ export const Progress = ({ plan, sessions, period, metric, onPeriodChange, onMet
       <div className="select-wrap">
         <select
           className="select"
-          aria-label="Ejercicio"
+          aria-label={t.progress.exercise}
           value={optionValue(day, exercise)}
           onChange={(e) => setSelected(e.target.value)}
         >

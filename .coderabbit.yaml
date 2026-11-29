@@ -19,9 +19,11 @@ reviews:
     - path: "src/**/*.{ts,tsx,astro}"
       instructions: >-
         Convenciones del proyecto: sin comentarios en el código, funciones
-        nuevas como const arrow functions, y textos de la interfaz en español
-        con tildes correctas. No hay servidor ni peticiones a terceros: señala
-        cualquier fetch, analítica o recurso externo.
+        nuevas como const arrow functions, y textos de la interfaz en
+        `src/i18n/es.ts` (español con tildes correctas) y `src/i18n/en.ts`
+        (inglés nativo, no traducido palabra por palabra). No hay servidor ni
+        peticiones a terceros: señala cualquier fetch, analítica o recurso
+        externo.
     - path: "src/lib/**"
       instructions: >-
         Aquí vive la persistencia (localStorage) y el formato de las copias de

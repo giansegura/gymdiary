@@ -1,8 +1,7 @@
 import type { Day } from '../lib/types.ts';
 import { useRef, type ChangeEvent } from 'react';
+import { useLocale } from '../i18n/context.ts';
 import { Icon } from './Icon.tsx';
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 type Props = {
   plan: Day[];
@@ -27,6 +26,7 @@ export function PlanList({
   onExportPlan,
   onImportPlan,
 }: Props) {
+  const { t } = useLocale();
   const fileInput = useRef<HTMLInputElement>(null);
 
   const handleFile = (e: ChangeEvent<HTMLInputElement>) => {
@@ -40,24 +40,24 @@ export function PlanList({
       <header className="page-top">
         <button className="back-btn" onClick={onBack}>
           <Icon name="back" size={20} />
-          Planes
+          {t.planList.back}
         </button>
       </header>
-      <h1 className="sr-only">Editar plan</h1>
+      <h1 className="sr-only">{t.planList.title}</h1>
       <div className="field">
-        <label className="field-label" htmlFor="plan-name">Nombre del plan</label>
+        <label className="field-label" htmlFor="plan-name">{t.planList.nameLabel}</label>
         <input
           id="plan-name"
           className="field-input"
           value={planName}
-          placeholder="Full Body…"
+          placeholder={t.planList.namePlaceholder}
           onInput={(e) => onRename(e.currentTarget.value)}
           onChange={() => {}}
         />
       </div>
-      <h2 className="kicker list-title">Días</h2>
+      <h2 className="kicker list-title">{t.planList.days}</h2>
       {plan.length === 0 ? (
-        <p className="empty-text">No tienes días en tu plan.</p>
+        <p className="empty-text">{t.planList.noDays}</p>
       ) : (
         <div className="edit-list">
           {plan.map((day, i) => (
@@ -65,13 +65,13 @@ export function PlanList({
               <button className="edit-row-main" onClick={() => onOpenDay(day.id)}>
                 <span className="dot big" style={{ background: day.color }} />
                 <span className="edit-row-text">
-                  <span className="edit-row-title">{day.label || 'Sin nombre'}</span>
-                  <span className="edit-row-meta">{plural(day.exercises.length, 'ejercicio', 'ejercicios')}</span>
+                  <span className="edit-row-title">{day.label || t.common.unnamed}</span>
+                  <span className="edit-row-meta">{t.common.exercises(day.exercises.length)}</span>
                 </span>
               </button>
               <button
                 className="move-btn"
-                aria-label={`Subir ${day.label}`}
+                aria-label={t.planList.up(day.label)}
                 disabled={i === 0}
                 onClick={() => onMove(day.id, -1)}
               >
@@ -79,7 +79,7 @@ export function PlanList({
               </button>
               <button
                 className="move-btn"
-                aria-label={`Bajar ${day.label}`}
+                aria-label={t.planList.down(day.label)}
                 disabled={i === plan.length - 1}
                 onClick={() => onMove(day.id, 1)}
               >
@@ -91,16 +91,14 @@ export function PlanList({
       )}
       <button className="btn dashed" onClick={onAdd}>
         <Icon name="plus" size={20} />
-        Añadir día
+        {t.planList.add}
       </button>
       <section className="data-section">
-        <h2 className="section-title">Editar con IA</h2>
-        <p className="data-text">
-          Exporta este plan con sus entrenos, pídele a la IA los cambios y que te devuelva el archivo. Al importarlo verás qué cambia antes de aplicarlo. Solo cambia este plan, tus entrenos no se tocan.
-        </p>
+        <h2 className="section-title">{t.planList.aiTitle}</h2>
+        <p className="data-text">{t.planList.aiText}</p>
         <div className="data-actions">
-          <button className="btn small" onClick={onExportPlan}>Exportar para IA</button>
-          <button className="btn small" onClick={() => fileInput.current?.click()}>Importar cambios</button>
+          <button className="btn small" onClick={onExportPlan}>{t.planList.exportPlan}</button>
+          <button className="btn small" onClick={() => fileInput.current?.click()}>{t.planList.importPlan}</button>
         </div>
         <input
           ref={fileInput}

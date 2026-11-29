@@ -1,0 +1,37 @@
+---
+import '@fontsource/barlow/latin-400.css';
+import '@fontsource/barlow/latin-500.css';
+import '@fontsource/barlow/latin-600.css';
+import '@fontsource/barlow/latin-700.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '../../../styles.css';
+import Alternates from '../../../components/Alternates.astro';
+import { AppRoot } from '../../../AppRoot.tsx';
+import { LANGS, type Lang } from '../../../i18n/langs.ts';
+import { messages } from '../../../i18n/messages.ts';
+
+export const getStaticPaths = () => LANGS.map(lang => ({ params: { lang } }));
+
+const lang = Astro.params.lang as Lang;
+const t = messages[lang].meta;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <meta name="description" content={t.appDescription} />
+    <meta name="apple-mobile-web-app-title" content="Reps" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}icon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL}apple-touch-icon-180x180.png`} />
+    <title>{t.appTitle}</title>
+    <Alternates kind="app" lang={lang} />
+    <link rel="manifest" href={`${import.meta.env.BASE_URL}manifest.webmanifest`} />
+    {import.meta.env.PROD && <script is:inline id="vite-plugin-pwa:register-sw" src={`${import.meta.env.BASE_URL}registerSW.js`}></script>}
+  </head>
+  <body>
+    <div id="root"><AppRoot client:only="react" lang={lang} /></div>
+  </body>
+</html>
