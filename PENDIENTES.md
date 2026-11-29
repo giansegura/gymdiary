@@ -198,7 +198,7 @@ Las páginas salen de la tabla de la fase 0, en el orden de «Páginas de la fas
 19. [#89](https://github.com/giansegura/reps/issues/89) Página: instalar en el móvil
 20. [#90](https://github.com/giansegura/reps/issues/90) Páginas: guías de ejercicios
 
-**Hecha cuando:** las páginas prioritarias de la tabla están publicadas en los dos idiomas y pasan Lighthouse.
+**Hecha cuando:** las páginas prioritarias de la tabla están publicadas en los dos idiomas y pasan Lighthouse. Excepción: la página de la alternativa a Hevy y Strong ([#85](https://github.com/giansegura/reps/issues/85)) va solo en inglés, porque el estudio no tiene búsquedas en español para ella («sin señal»).
 
 ## Fase 6: lanzamiento y que la gente llegue
 
