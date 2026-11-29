@@ -7,7 +7,10 @@ import {
   formatSets,
   formatShortDate,
   formatWeight,
+  formatWeightGain,
+  daysAgo,
 } from './format.ts';
+import { toStoredWeight } from './units.ts';
 
 describe('formatWeight', () => {
   it('formatea kilos con coma decimal', () => {
@@ -63,5 +66,62 @@ describe('formatSet y formatSets', () => {
   it('las separa si el peso cambia', () => {
     expect(formatSets([{ weight: '70', reps: '5' }, { weight: '60', reps: '7' }])).toBe('70 kg × 5 · 60 kg × 7');
     expect(formatSets([])).toBe('');
+  });
+});
+
+describe('en inglés y en libras', () => {
+  const en = { lang: 'en', unit: 'kg' } as const;
+  const enLb = { lang: 'en', unit: 'lb' } as const;
+  const esLb = { lang: 'es', unit: 'lb' } as const;
+  const tuesday = new Date(2026, 10, 17, 12);
+
+  it('el peso usa el separador decimal del idioma', () => {
+    expect(formatWeight('62.5', en)).toBe('62.5 kg');
+    expect(formatWeight('1234.5', en)).toBe('1,234.5 kg');
+    expect(formatWeight('PC', en)).toBe('BW');
+  });
+
+  it('convierte a lb redondeando a discos reales', () => {
+    expect(formatWeight('62.5', enLb)).toBe('137.5 lb');
+    expect(formatWeight('62.5', esLb)).toBe('137,5 lb');
+    expect(formatWeight('63.5029318', enLb)).toBe('140 lb');
+    expect(formatWeight('PC', esLb)).toBe('PC');
+    expect(formatWeight('abc', enLb)).toBeNull();
+  });
+
+  it('las fechas siguen el idioma', () => {
+    expect(formatShortDate(tuesday, en)).toBe('Tue, Nov 17');
+    expect(formatLongDate(tuesday, en)).toBe('Tuesday, Nov 17');
+  });
+
+  it('hoy, ayer o la fecha en inglés', () => {
+    expect(formatDayAgo(new Date(2026, 10, 17, 8).toISOString(), tuesday, en)).toBe('today');
+    expect(formatDayAgo(new Date(2026, 10, 16, 23).toISOString(), tuesday, en)).toBe('yesterday');
+    expect(formatDayAgo(new Date(2026, 10, 10, 10).toISOString(), tuesday, en)).toBe('Tue, Nov 10');
+  });
+
+  it('daysAgo cuenta días de calendario', () => {
+    expect(daysAgo(new Date(2026, 10, 17, 1).toISOString(), tuesday)).toBe(0);
+    expect(daysAgo(new Date(2026, 10, 16, 23).toISOString(), tuesday)).toBe(1);
+    expect(daysAgo(new Date(2026, 10, 10, 10).toISOString(), tuesday)).toBe(7);
+  });
+
+  it('las series llevan la unidad y BW en inglés', () => {
+    expect(formatSet({ weight: 'PC', reps: '12' }, en)).toBe('BW × 12');
+    expect(formatSet({ weight: '60', reps: '8' }, enLb)).toBe('132.5 lb × 8');
+    expect(formatSets([{ weight: '60', reps: '6' }, { weight: '60', reps: '5' }], enLb)).toBe('132.5 lb × 6 · 5');
+  });
+
+  it('no hay subida si es menor de 0,1 kg ni si lo que se ve no sube', () => {
+    expect(formatWeightGain(62.504, 62.5)).toBeNull();
+    expect(formatWeightGain(62.5, 62.5)).toBeNull();
+    expect(formatWeightGain(Number(toStoredWeight('132.5', 'lb')), 60, enLb)).toBeNull();
+    expect(formatWeightGain(Number(toStoredWeight('60.9', 'kg')), Number(toStoredWeight('134', 'lb')))).toBeNull();
+  });
+
+  it('la subida entre dos pesos se calcula en la unidad que se ve', () => {
+    expect(formatWeightGain(65, 62.5)).toBe('2,5 kg');
+    expect(formatWeightGain(62.6, 62.5)).toBe('0,1 kg');
+    expect(formatWeightGain(Number(toStoredWeight('139', 'lb')), 62.5, enLb)).toBe('1.5 lb');
   });
 });

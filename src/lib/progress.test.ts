@@ -5,7 +5,9 @@ import {
   formatProgressValue,
   periodAriaLabel,
   periodLabel,
+  progressDisplayValue,
   progressSeries,
+  progressUnitLabel,
   recentSessions,
 } from './progress.ts';
 import type { Exercise, Session, SetEntry } from './types.ts';
@@ -198,5 +200,41 @@ describe('recentSessions', () => {
   it('respeta el límite', () => {
     expect(recentSessions(log, 'p1', 'e1', 2)).toHaveLength(2);
     expect(recentSessions(log, 'p1', 'zz')).toEqual([]);
+  });
+});
+
+describe('progreso en inglés y en libras', () => {
+  const en = { lang: 'en', unit: 'kg' } as const;
+  const enLb = { lang: 'en', unit: 'lb' } as const;
+
+  it('formatea con el separador del idioma', () => {
+    expect(formatProgressValue(1080, 'kg', en)).toBe('1,080 kg');
+    expect(formatProgressValue(1080, 'kg')).toBe('1.080 kg');
+    expect(formatProgressValue(12, 'reps', en)).toBe('12 reps');
+  });
+
+  it('el peso máximo se redondea a discos y el volumen se convierte', () => {
+    expect(formatProgressValue(62.5, 'kg', enLb, 'max')).toBe('137.5 lb');
+    expect(formatProgressValue(1000, 'kg', enLb, 'volume')).toBe('2,204.6 lb');
+    expect(progressDisplayValue(0, 'kg', enLb, 'max')).toBe(0);
+    expect(progressDisplayValue(30, 's', enLb, 'max')).toBe(30);
+    expect(progressUnitLabel('kg', enLb)).toBe('lb');
+    expect(progressUnitLabel('reps', enLb)).toBe('reps');
+  });
+
+  it('el cambio lleva el porcentaje del idioma', () => {
+    expect(formatChange(47, en)).toBe('▲ 47%');
+    expect(formatChange(-65, en)).toBe('▼ 65%');
+    expect(formatChange(0, en)).toBe('= 0%');
+    expect(formatChange(47)).toBe('▲ 47 %');
+  });
+
+  it('las etiquetas de periodo siguen el idioma', () => {
+    const monday = new Date(2026, 9, 5);
+    expect(periodAriaLabel(monday, 'week', en)).toBe('Week of Oct 5');
+    expect(periodAriaLabel(monday, 'month', en)).toBe('October 2026');
+    expect(periodLabel(monday, null, 'week', en)).toBe('Oct 5');
+    expect(periodLabel(monday, null, 'month', en)).toBe('Oct');
+    expect(periodAriaLabel(monday, 'week')).toBe('Semana del 5 oct');
   });
 });

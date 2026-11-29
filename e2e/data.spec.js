@@ -5,7 +5,7 @@ import { expect, test } from './test.js';
 const backupPath = path.join(import.meta.dirname, 'fixtures', 'backup.json');
 
 const openPlans = async (page) => {
-  await page.goto('./app/');
+  await page.goto('./app/es/');
   await page.getByRole('button', { name: 'Planes', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Planes' })).toBeVisible();
 };
@@ -28,7 +28,7 @@ test('avisa al exportar el historial para IA sin entrenos', async ({ page }) => 
 });
 
 test('exporta el historial para IA en markdown', async ({ page }) => {
-  await page.goto('./app/');
+  await page.goto('./app/es/');
   await page.evaluate(() => {
     localStorage.setItem('reps-version', '2');
     localStorage.setItem('reps-sessions', JSON.stringify([{
@@ -89,7 +89,7 @@ test('cancelar la importación no cambia nada', async ({ page }) => {
 });
 
 test('arranca con datos dañados y guarda una copia aparte', async ({ page }) => {
-  await page.goto('./app/');
+  await page.goto('./app/es/');
   await expect(page.getByRole('button', { name: 'Full Body' })).toBeVisible();
   await page.evaluate(() => {
     localStorage.setItem('reps-plans', '{"activePlanId":"x","plans":[{"id":"x"}]}');

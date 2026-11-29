@@ -1,5 +1,6 @@
 import type { Exercise } from '../lib/types.ts';
 import { useState, type KeyboardEvent } from 'react';
+import { useLocale } from '../i18n/context.ts';
 import { Icon } from './Icon.tsx';
 import { Sheet } from './Sheet.tsx';
 
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export function ExerciseNoteEditor({ exercise, value, opener, onSave, onClose }: Props) {
+  const { t } = useLocale();
   const [text, setText] = useState(value);
 
   const save = () => {
@@ -27,13 +29,13 @@ export function ExerciseNoteEditor({ exercise, value, opener, onSave, onClose }:
   };
 
   return (
-    <Sheet label={`Nota · ${exercise.name}`} opener={opener} onClose={onClose}>
+    <Sheet label={t.noteEditor.label(exercise.name)} opener={opener} onClose={onClose}>
       <div className="sheet-head">
         <div className="sheet-heading">
-          <span className="kicker">Nota de hoy</span>
+          <span className="kicker">{t.noteEditor.kicker}</span>
           <h2 className="sheet-title">{exercise.name}</h2>
         </div>
-        <button className="round-btn" aria-label="Cerrar" onClick={onClose}>
+        <button className="round-btn" aria-label={t.common.close} onClick={onClose}>
           <Icon name="close" size={20} />
         </button>
       </div>
@@ -42,16 +44,16 @@ export function ExerciseNoteEditor({ exercise, value, opener, onSave, onClose }:
         rows={4}
         autoFocus
         value={text}
-        placeholder="Cómo ha ido, sensaciones, molestias, qué cambiar la próxima vez…"
-        aria-label={`Nota de ${exercise.name}`}
+        placeholder={t.noteEditor.placeholder}
+        aria-label={t.noteEditor.textarea(exercise.name)}
         onInput={(e) => setText(e.currentTarget.value)}
         onChange={() => {}}
         onKeyDown={onTextKeyDown}
       />
-      <p className="sheet-hint">Se guarda con el entreno y la encontrarás aquí la próxima vez que hagas este ejercicio.</p>
+      <p className="sheet-hint">{t.noteEditor.hint}</p>
       <div className="sheet-actions">
-        <button className="btn" onClick={onClose}>Cancelar</button>
-        <button className="btn primary" onClick={save}>Guardar nota</button>
+        <button className="btn" onClick={onClose}>{t.common.cancel}</button>
+        <button className="btn primary" onClick={save}>{t.noteEditor.save}</button>
       </div>
     </Sheet>
   );

@@ -450,6 +450,9 @@ ol, ul { list-style: none; }
   font-size: 15px; font-weight: 600; white-space: nowrap;
 }
 .seg-btn.on { background: var(--fg); color: var(--on-accent); font-weight: 700; }
+a.seg-btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.unit-row { display: flex; margin-top: 8px; }
+.unit-row .seg-btn { min-height: 48px; font-size: 17px; }
 
 .stat-value { margin-top: 4px; font-family: var(--display); font-weight: 700; font-size: 72px; line-height: 1; font-variant-numeric: tabular-nums; }
 .stat-value.none { font-size: 32px; color: var(--fg-2); }

@@ -2,13 +2,10 @@ import type { Day, Exercise, Session } from '../lib/types.ts';
 import { useCallback, useState } from 'react';
 import { PALETTE } from '../lib/plan.ts';
 import { countSessions } from '../lib/session.ts';
+import { useLocale } from '../i18n/context.ts';
 import { groupExercises } from '../lib/superset.ts';
 import { ConfirmSheet } from './ConfirmSheet.tsx';
 import { Icon } from './Icon.tsx';
-
-const COLOR_NAMES = ['Verde', 'Amarillo', 'Naranja', 'Azul', 'Morado', 'Rosa', 'Turquesa', 'Rojo'];
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 type Props = {
   day: Day;
@@ -35,23 +32,22 @@ export function PlanDay({
   onMoveExercise,
   onRemoveDay,
 }: Props) {
+  const { t } = useLocale();
   const [removeOpener, setRemoveOpener] = useState<HTMLElement | null>(null);
   const closeRemove = useCallback(() => setRemoveOpener(null), []);
   const last = day.exercises.length - 1;
 
   const removeWarning = () => {
     const count = countSessions(sessions, { planId, dayId: day.id });
-    return count > 0
-      ? `Tienes ${plural(count, 'entreno guardado', 'entrenos guardados')} de este día. Se conservarán en este dispositivo pero dejarán de mostrarse.`
-      : undefined;
+    return count > 0 ? t.planDay.removeWarning(count) : undefined;
   };
 
   const row = (ex: Exercise) => {
     const index = day.exercises.findIndex(e => e.id === ex.id);
-    const name = ex.name || 'Sin nombre';
+    const name = ex.name || t.common.unnamed;
     return (
       <div key={ex.id} className="edit-row">
-        <button className="edit-row-main" aria-label={`Editar ${name}`} onClick={() => onOpenExercise(ex.id)}>
+        <button className="edit-row-main" aria-label={t.planDay.edit(name)} onClick={() => onOpenExercise(ex.id)}>
           <span className="edit-row-num">{index + 1}</span>
           <span className="edit-row-text">
             <span className="edit-row-title">{name}</span>
@@ -60,7 +56,7 @@ export function PlanDay({
         </button>
         <button
           className="move-btn"
-          aria-label={`Subir ${name}`}
+          aria-label={t.planDay.up(name)}
           disabled={index === 0}
           onClick={() => onMoveExercise(ex.id, -1)}
         >
@@ -68,7 +64,7 @@ export function PlanDay({
         </button>
         <button
           className="move-btn"
-          aria-label={`Bajar ${name}`}
+          aria-label={t.planDay.down(name)}
           disabled={index === last}
           onClick={() => onMoveExercise(ex.id, 1)}
         >
@@ -83,29 +79,29 @@ export function PlanDay({
       <header className="page-top">
         <button className="back-btn" onClick={onBack}>
           <Icon name="back" size={20} />
-          {planName || 'Editar plan'}
+          {planName || t.planDay.backFallback}
         </button>
       </header>
-      <h1 className="sr-only">Editar día</h1>
+      <h1 className="sr-only">{t.planDay.title}</h1>
       <div className="field">
-        <label className="field-label" htmlFor="day-label">Nombre</label>
+        <label className="field-label" htmlFor="day-label">{t.planDay.nameLabel}</label>
         <input
           id="day-label"
           className="field-input"
           value={day.label}
-          placeholder="Día 4…"
+          placeholder={t.planDay.namePlaceholder}
           onInput={(e) => onUpdateDay({ label: e.currentTarget.value })}
           onChange={() => {}}
         />
       </div>
       <div className="field">
-        <span id="day-color" className="field-label">Color</span>
+        <span id="day-color" className="field-label">{t.planDay.color}</span>
         <div className="color-row" role="group" aria-labelledby="day-color">
           {PALETTE.map((c, i) => (
             <button
               key={c}
               className={`color-chip${day.color === c ? ' on' : ''}`}
-              aria-label={COLOR_NAMES[i] ?? `Color ${c}`}
+              aria-label={t.planDay.colorNames[i] ?? t.planDay.colorFallback(c)}
               aria-pressed={day.color === c}
               onClick={() => onUpdateDay({ color: c })}
             >
@@ -114,14 +110,14 @@ export function PlanDay({
           ))}
         </div>
       </div>
-      <h2 className="kicker list-title">Ejercicios</h2>
+      <h2 className="kicker list-title">{t.planDay.exercises}</h2>
       {day.exercises.length === 0 ? (
-        <p className="empty-text">Este día aún no tiene ejercicios.</p>
+        <p className="empty-text">{t.planDay.noExercises}</p>
       ) : (
         <div className="edit-list">
           {groupExercises(day.exercises).map(group => (group.superset ? (
             <div key={group.exercises[0].id} className="edit-superset">
-              <span className="kicker">Superserie</span>
+              <span className="kicker">{t.planDay.superset}</span>
               {group.exercises.map(row)}
             </div>
           ) : row(group.exercises[0])))}
@@ -129,14 +125,14 @@ export function PlanDay({
       )}
       <button className="btn dashed" onClick={onAddExercise}>
         <Icon name="plus" size={20} />
-        Añadir ejercicio
+        {t.planDay.addExercise}
       </button>
-      <button className="btn quiet danger-text" onClick={(e) => setRemoveOpener(e.currentTarget)}>Borrar este día</button>
+      <button className="btn quiet danger-text" onClick={(e) => setRemoveOpener(e.currentTarget)}>{t.planDay.remove}</button>
       {removeOpener && (
         <ConfirmSheet
-          title={`¿Borrar «${day.label || 'este día'}»?`}
+          title={t.planDay.deleteTitle(day.label || t.planDay.thisDay)}
           text={removeWarning()}
-          confirmLabel="Borrar día"
+          confirmLabel={t.planDay.deleteConfirm}
           danger
           opener={removeOpener}
           onConfirm={onRemoveDay}

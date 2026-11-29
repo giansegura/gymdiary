@@ -8,13 +8,16 @@ import {
   loadData,
   loadPlans,
   loadSessions,
+  loadUnit,
   loadWIP,
   readVersion,
   recoverJournal,
   requestPersistence,
   saveAllData,
+  saveLang,
   savePlans,
   saveSessions,
+  saveUnit,
   saveWIP,
   writeAll,
 } from './storage.ts';
@@ -455,5 +458,41 @@ describe('solo lectura', () => {
     localStorage.setItem('reps-version', '3');
     await expect(savePlans({ ...plans, activePlanId: 'otro' })).rejects.toThrow(ReadOnlyError);
     expect(JSON.parse(localStorage.getItem('reps-plans')!)).toEqual(plans);
+  });
+});
+
+describe('idioma y unidad', () => {
+  it('se guardan y se leen', () => {
+    expect(loadUnit()).toBeNull();
+    saveLang('en');
+    saveUnit('lb');
+    expect(loadUnit()).toBe('lb');
+    expect(localStorage.getItem('reps-lang')).toBe('en');
+    expect(localStorage.getItem('reps-unit')).toBe('lb');
+  });
+
+  it('un valor que no es válido se lee como si no hubiera nada', () => {
+    localStorage.setItem('reps-unit', 'st');
+    expect(loadUnit()).toBeNull();
+  });
+
+  it('no lanzan si localStorage falla', () => {
+    localStorage.getItem = () => { throw new Error('SecurityError'); };
+    localStorage.setItem = () => { throw new Error('SecurityError'); };
+    expect(loadUnit()).toBeNull();
+    expect(() => saveLang('es')).not.toThrow();
+    expect(() => saveUnit('kg')).not.toThrow();
+  });
+
+  it('no escriben en solo lectura', () => {
+    localStorage.setItem('reps-version', '3');
+    saveLang('en');
+    saveUnit('lb');
+    expect(localStorage.length).toBe(1);
+  });
+
+  it('collectRawData las incluye con el resto de las claves reps-', () => {
+    saveLang('es');
+    expect(collectRawData()).toEqual({ 'reps-lang': 'es' });
   });
 });

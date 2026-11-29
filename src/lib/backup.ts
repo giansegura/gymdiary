@@ -2,6 +2,7 @@ import type { Backup, ParsedBackup, PlansState, Session } from './types.ts';
 import { CURRENT_VERSION, migrate, normalizeSessions } from './migrate.ts';
 import { PLAN_FILE_KIND } from './planFile.ts';
 import { isObject, isValidPlans, isValidSession } from './schema.ts';
+import { isUnit, type Unit } from './units.ts';
 
 const APP = 'reps';
 const INVALID = { ok: false, reason: 'invalid' } as const;
@@ -18,12 +19,13 @@ const isVersion = (value: unknown): value is number =>
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export const createBackup = (plansState: PlansState, sessions: Session[], now: Date): Backup => ({
+export const createBackup = (plansState: PlansState, sessions: Session[], now: Date, unit?: Unit | null): Backup => ({
   app: APP,
   version: CURRENT_VERSION,
   exportedAt: now.toISOString(),
   plans: plansState,
   sessions,
+  ...(unit ? { unit } : {}),
 });
 
 export const backupFileName = (now: Date) =>
@@ -51,5 +53,10 @@ export const parseBackup = (text: string): ParsedBackup => {
   if (!Array.isArray(data.sessions) || !data.sessions.every(isValidSession)) return INVALID;
   const migrated = migrate({ plans: data.plans, sessions: data.sessions }, data.version);
   const plans = withExistingActivePlan(migrated.plans);
-  return { ok: true, plans, sessions: normalizeSessions(plans, migrated.sessions) };
+  return {
+    ok: true,
+    plans,
+    sessions: normalizeSessions(plans, migrated.sessions),
+    ...(isUnit(data.unit) ? { unit: data.unit } : {}),
+  };
 };

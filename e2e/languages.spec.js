@@ -1,0 +1,117 @@
+import { expect, test } from './test.js';
+
+const BROWSERS = [
+  ['en-US', 'en'],
+  ['es-ES', 'es'],
+  ['fr-FR', 'en'],
+];
+
+const onlyUrl = (path) => new RegExp(`${path.replaceAll('/', '\\/')}$`);
+
+for (const [locale, lang] of BROWSERS) {
+  test.describe(`navegador en ${locale}`, () => {
+    test.use({ locale });
+
+    test(`la portada sin datos lleva a /reps/${lang}/`, async ({ page }) => {
+      await page.goto('./');
+      await expect(page).toHaveURL(onlyUrl(`/reps/${lang}/`));
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    });
+
+    test(`la app sin datos lleva a /reps/app/${lang}/`, async ({ page }) => {
+      await page.goto('./app/');
+      await expect(page).toHaveURL(onlyUrl(`/reps/app/${lang}/`));
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    });
+  });
+}
+
+const store = async (page, entries) => {
+  await page.goto('./es/');
+  await page.evaluate((data) => {
+    Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value));
+  }, entries);
+};
+
+test('con datos guardados y sin idioma elegido, la app abre en español aunque el navegador esté en inglés', async ({ page }) => {
+  await store(page, { 'reps-sessions': '[]', 'reps-version': '2' });
+  await page.goto('./app/');
+  await expect(page).toHaveURL(onlyUrl('/reps/app/es/'));
+  await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
+});
+
+test('el idioma elegido gana a los datos y al navegador', async ({ page }) => {
+  await store(page, { 'reps-sessions': '[]', 'reps-version': '2', 'reps-lang': 'en' });
+  await page.goto('./app/');
+  await expect(page).toHaveURL(onlyUrl('/reps/app/en/'));
+  await page.goto('./');
+  await expect(page).toHaveURL(onlyUrl('/reps/en/'));
+});
+
+test('el interruptor de la portada cambia de idioma y lo recuerda', async ({ page }) => {
+  await page.goto('./es/');
+  await page.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(onlyUrl('/reps/en/'));
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Log what you lift');
+  expect(await page.evaluate(() => localStorage.getItem('reps-lang'))).toBe('en');
+  await page.goto('./');
+  await expect(page).toHaveURL(onlyUrl('/reps/en/'));
+  await page.getByRole('link', { name: 'Español' }).click();
+  await expect(page).toHaveURL(onlyUrl('/reps/es/'));
+  expect(await page.evaluate(() => localStorage.getItem('reps-lang'))).toBe('es');
+});
+
+test('el interruptor de la app cambia de idioma y lo recuerda', async ({ page }) => {
+  await page.goto('./app/es/');
+  await page.getByRole('button', { name: 'Planes', exact: true }).click();
+  await page.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(onlyUrl('/reps/app/en/'));
+  await page.getByRole('button', { name: 'Kilograms (kg)' }).click();
+  await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible();
+  await page.goto('./app/');
+  await expect(page).toHaveURL(onlyUrl('/reps/app/en/'));
+  await page.getByRole('button', { name: 'Plans', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'English' })).toHaveAttribute('aria-current', 'true');
+  await page.getByRole('link', { name: 'Español' }).click();
+  await expect(page).toHaveURL(onlyUrl('/reps/app/es/'));
+  await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
+});
+
+for (const [lang, title, description] of [
+  ['es', /Apunta lo que levantas/, 'Una app sencilla para registrar tus series y tus rutinas'],
+  ['en', /workout log/i, 'Reps is a free workout log'],
+]) {
+  test(`la portada en ${lang} declara idioma, canonical y alternativas`, async ({ page }) => {
+    await page.goto(`./${lang}/`);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page).toHaveTitle(title);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', new RegExp(description));
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://giansegura.github.io/reps/${lang}/`);
+    const alternates = await page.locator('link[rel="alternate"][hreflang]').evaluateAll(links =>
+      links.map(link => [link.getAttribute('hreflang'), link.getAttribute('href')]));
+    expect(alternates).toEqual([
+      ['es', 'https://giansegura.github.io/reps/es/'],
+      ['en', 'https://giansegura.github.io/reps/en/'],
+      ['x-default', 'https://giansegura.github.io/reps/'],
+    ]);
+  });
+
+  test(`la app en ${lang} declara idioma, canonical y alternativas`, async ({ page }) => {
+    await page.goto(`./app/${lang}/`);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://giansegura.github.io/reps/app/${lang}/`);
+    await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(3);
+  });
+}
+
+test('el sitemap lista las dos portadas con sus alternativas', async ({ page }) => {
+  const response = await page.request.get('sitemap.xml');
+  expect(response.status()).toBe(200);
+  const xml = await response.text();
+  for (const lang of ['es', 'en']) {
+    expect(xml).toContain(`<loc>https://giansegura.github.io/reps/${lang}/</loc>`);
+    expect(xml).toContain(`hreflang="${lang}" href="https://giansegura.github.io/reps/${lang}/"`);
+  }
+  expect(xml).toContain('hreflang="x-default" href="https://giansegura.github.io/reps/"');
+  expect(xml.match(/<url>/g)).toHaveLength(2);
+});

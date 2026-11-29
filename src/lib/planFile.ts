@@ -1,69 +1,61 @@
 import type { Day, Exercise, ParsedPlanFile, Plan, PlanFile, PlanHistoryEntry, PlanHistoryExercise, Session } from './types.ts';
 import { CURRENT_VERSION } from './migrate.ts';
-import { DELETED_DAY, deletedExercise, doneSets, localDate, localTime, noteText, setText } from './history.ts';
+import type { Lang } from '../i18n/langs.ts';
+import { DEFAULT_LOCALE, textsOf, type Locale } from '../i18n/locale.ts';
+import { deletedDay, deletedExercise, doneSets, localDate, localTime, noteText, setText } from './history.ts';
 import { MAX_REST, MIN_REST, parseRest, nextColor } from './plan.ts';
 import { isObject, isValidPlan } from './schema.ts';
 
 export const PLAN_FILE_KIND = 'plan';
 
-export const PLAN_INSTRUCTIONS = [
-  'Este archivo es un plan de entrenamiento de la app Reps. El usuario te pedirá cambios. Devuélvele el archivo completo como archivo .json descargable, con la misma estructura.',
-  '1. Cambia solo «plan». No hace falta que devuelvas «history»: está solo para que veas cómo entrena el usuario.',
-  '2. Cada día y cada ejercicio tiene un «id». El historial del usuario va unido a ese id.',
-  '   - Si mantienes un ejercicio, aunque le cambies el nombre, las series, las reps o las notas, conserva su «id».',
-  '   - Si añades un ejercicio nuevo, o sustituyes uno por otro distinto, no le pongas «id».',
-  '   - No uses el «id» de un ejercicio para otro ejercicio diferente.',
-  '   - Lo mismo con los días.',
-  '3. «sets»: número entero de 1 a 100. «reps»: texto, por ejemplo "8", "8-10", "30-45s" o "10/pierna". «allowBW»: true si el ejercicio se puede hacer con peso corporal. «notes»: texto.',
-  `4. «rest» (opcional): segundos de descanso tras cada serie antes de que la app avise, número entero de ${MIN_REST} a ${MAX_REST}. Si falta, son 120.`,
-  '5. «superset» (opcional): texto corto, por ejemplo "A". Los ejercicios seguidos de un mismo día que llevan el mismo valor se hacen en superserie: una serie de cada uno y después se descansa. Para quitar una superserie, borra «superset» de esos ejercicios.',
-  '6. No cambies «app», «kind», «version» ni el «id» del plan.',
-].join('\n');
+export const planInstructions = (lang: Lang) => textsOf({ ...DEFAULT_LOCALE, lang }).planFile.instructions(MIN_REST, MAX_REST);
+
+export const PLAN_INSTRUCTIONS = planInstructions('es');
 
 const byDate = (a: Session, b: Session) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 
-const historyExercise = (ex: Pick<Exercise, 'id' | 'name'>, session: Session): PlanHistoryExercise[] => {
-  const sets = doneSets(session.exercises[ex.id]).map(setText);
+const historyExercise = (ex: Pick<Exercise, 'id' | 'name'>, session: Session, locale: Locale): PlanHistoryExercise[] => {
+  const sets = doneSets(session.exercises[ex.id]).map(set => setText(set, locale));
   if (sets.length === 0) return [];
   const note = noteText(session.notes?.[ex.id]);
   return [{ id: ex.id, name: ex.name, sets, ...(note ? { note } : {}) }];
 };
 
-const sessionExercises = (day: Pick<Day, 'exercises'>, session: Session, known: Map<string, Exercise>) => {
+const sessionExercises = (day: Pick<Day, 'exercises'>, session: Session, known: Map<string, Exercise>, locale: Locale) => {
   const inDay = new Set(day.exercises.map(ex => ex.id));
   const others = Object.keys(session.exercises)
     .filter(id => !inDay.has(id))
-    .map(id => known.get(id) ?? deletedExercise(id));
+    .map(id => known.get(id) ?? deletedExercise(id, locale));
   return [...day.exercises, ...others];
 };
 
-const historyEntry = (plan: Plan, session: Session, known: Map<string, Exercise>): PlanHistoryEntry => {
-  const day = plan.days.find(d => d.id === session.dayId) ?? DELETED_DAY;
+const historyEntry = (plan: Plan, session: Session, known: Map<string, Exercise>, locale: Locale): PlanHistoryEntry => {
+  const day = plan.days.find(d => d.id === session.dayId) ?? deletedDay(locale);
   const date = new Date(session.date);
   return {
     date: `${localDate(date)} ${localTime(date)}`,
     day: day.label,
     dayId: session.dayId,
-    exercises: sessionExercises(day, session, known).flatMap(ex => historyExercise(ex, session)),
+    exercises: sessionExercises(day, session, known, locale).flatMap(ex => historyExercise(ex, session, locale)),
   };
 };
 
-export const planHistory = (plan: Plan, sessions: Session[]) => {
+export const planHistory = (plan: Plan, sessions: Session[], locale: Locale = DEFAULT_LOCALE) => {
   const known = new Map(plan.days.flatMap(d => d.exercises.map(ex => [ex.id, ex])));
   return sessions
     .filter(s => s.planId === plan.id)
     .sort(byDate)
-    .map(s => historyEntry(plan, s, known));
+    .map(s => historyEntry(plan, s, known, locale));
 };
 
-export const createPlanFile = (plan: Plan, sessions: Session[], now: Date): PlanFile => ({
+export const createPlanFile = (plan: Plan, sessions: Session[], now: Date, locale: Locale = DEFAULT_LOCALE): PlanFile => ({
   app: 'reps',
   kind: PLAN_FILE_KIND,
   version: CURRENT_VERSION,
   exportedAt: now.toISOString(),
-  instructions: PLAN_INSTRUCTIONS,
+  instructions: planInstructions(locale.lang),
   plan,
-  history: planHistory(plan, sessions),
+  history: planHistory(plan, sessions, locale),
 });
 
 const slug = (name: string) => name

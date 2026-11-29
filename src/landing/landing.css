@@ -84,6 +84,8 @@ h1, h2, h3, p { margin: 0; }
 
 .nav a { text-decoration: none; }
 
+.nav-lang { font-weight: 600; }
+
 .nav-cta {
   padding: 12px 20px;
   background: var(--ink);

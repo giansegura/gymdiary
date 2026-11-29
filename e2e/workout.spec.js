@@ -9,7 +9,7 @@ const doneCount = (page) => page.getByText(/series hechas$/);
 const more = (page) => page.getByRole('button', { name: /^Notas y progreso de Sentadilla/ });
 
 const startFirstDay = async (page) => {
-  await page.goto('./app/');
+  await page.goto('./app/es/');
   await page.getByRole('button', { name: 'Empezar entreno' }).click();
   await expect(check(page, 1)).toBeVisible();
 };
@@ -34,7 +34,7 @@ test('retoma el entreno en curso tras recargar y lo guarda', async ({ page }) =>
 });
 
 test('las series del último entreno llegan rellenas pero sin marcar', async ({ page }) => {
-  await page.goto('./app/');
+  await page.goto('./app/es/');
   await page.evaluate(() => {
     localStorage.setItem('reps-version', '2');
     localStorage.setItem('reps-sessions', JSON.stringify([{
@@ -107,7 +107,7 @@ test('las flechas y el índice pasan de un ejercicio a otro', async ({ page }) =
 });
 
 test('la superserie enseña los dos ejercicios y va alternando la serie que toca', async ({ page }) => {
-  await page.goto('./app/');
+  await page.goto('./app/es/');
   await page.getByRole('button', { name: 'Planes', exact: true }).click();
   await page.getByRole('button', { name: 'Editar Full Body' }).click();
   await page.getByRole('button', { name: /^Día 1/ }).click();

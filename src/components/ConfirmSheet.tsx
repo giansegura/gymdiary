@@ -1,3 +1,4 @@
+import { useLocale } from '../i18n/context.ts';
 import { Sheet } from './Sheet.tsx';
 
 const stay = () => {};
@@ -21,13 +22,16 @@ export function ConfirmSheet({
   title,
   text,
   confirmLabel,
-  cancelLabel = 'Cancelar',
+  cancelLabel,
   danger = false,
   dismissible = true,
   opener,
   onConfirm,
   onCancel,
 }: Props) {
+  const { t } = useLocale();
+  const cancel = cancelLabel ?? t.common.cancel;
+
   return (
     <Sheet
       role="alertdialog"
@@ -41,13 +45,13 @@ export function ConfirmSheet({
       <div className="sheet-actions stacked">
         {danger ? (
           <>
-            <button className="btn primary" autoFocus onClick={onCancel}>{cancelLabel}</button>
+            <button className="btn primary" autoFocus onClick={onCancel}>{cancel}</button>
             <button className="btn danger" onClick={onConfirm}>{confirmLabel}</button>
           </>
         ) : (
           <>
             <button className="btn primary" autoFocus onClick={onConfirm}>{confirmLabel}</button>
-            <button className="btn" onClick={onCancel}>{cancelLabel}</button>
+            <button className="btn" onClick={onCancel}>{cancel}</button>
           </>
         )}
       </div>

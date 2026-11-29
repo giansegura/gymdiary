@@ -1,6 +1,7 @@
 import type { Day, Exercise, Notes, Session, Workout as WorkoutData } from '../lib/types.ts';
 import type { Metric, Period } from '../lib/progress.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocale } from '../i18n/context.ts';
 import { restOf } from '../lib/plan.ts';
 import { groupExercises, restAfterStep } from '../lib/superset.ts';
 import { countDone, formatElapsed, isDone, nextGroupIndex, pendingStep, positionText } from '../lib/workout.ts';
@@ -47,8 +48,6 @@ const isInteractive = (target: EventTarget | null) => target instanceof Element 
 
 const isModalOpen = () => !!document.querySelector('[aria-modal="true"]');
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
 const useSecondsSince = (start: number | null, interval: number) => {
   const [now, setNow] = useState(() => Date.now());
 
@@ -64,6 +63,7 @@ const useSecondsSince = (start: number | null, interval: number) => {
 type RestTimerProps = { startedAt: number | null; alertSeconds: number | null; onRestart: () => void };
 
 const RestTimer = ({ startedAt, alertSeconds, onRestart }: RestTimerProps) => {
+  const { t } = useLocale();
   const elapsed = useSecondsSince(startedAt, 250);
   const alertedFor = useRef<number | null>(null);
   const running = startedAt !== null;
@@ -87,22 +87,23 @@ const RestTimer = ({ startedAt, alertSeconds, onRestart }: RestTimerProps) => {
 
   return (
     <div className={`rest${running ? '' : ' idle'}${over ? ' over' : ''}`}>
-      <span role="timer" aria-label="Descanso" className="rest-time">{formatElapsed(elapsed)}</span>
-      <button className="rest-restart" aria-label="Reiniciar descanso" onClick={onRestart}>
+      <span role="timer" aria-label={t.workout.rest} className="rest-time">{formatElapsed(elapsed)}</span>
+      <button className="rest-restart" aria-label={t.workout.restartRest} onClick={onRestart}>
         <Icon name="restart" size={20} />
       </button>
-      <span className="sr-only" role="status">{over ? 'Descanso cumplido' : ''}</span>
+      <span className="sr-only" role="status">{over ? t.workout.restOver : ''}</span>
     </div>
   );
 };
 
 const WorkoutTimer = ({ startedAt }: { startedAt: number }) => {
+  const { t } = useLocale();
   const elapsed = useSecondsSince(startedAt, 1000);
 
   return (
     <span className="workout-total">
-      <span className="workout-total-rest">Descanso · </span>
-      total <span role="timer" aria-label="Tiempo total" className="workout-timer">{formatElapsed(elapsed)}</span>
+      <span className="workout-total-rest">{t.workout.restPrefix}</span>
+      {t.workout.total}<span role="timer" aria-label={t.workout.totalTime} className="workout-timer">{formatElapsed(elapsed)}</span>
     </span>
   );
 };
@@ -154,6 +155,7 @@ export function Workout({
   onFinish,
   onExit,
 }: Props) {
+  const { t } = useLocale();
   const groups = useMemo(() => groupExercises(activeDay.exercises), [activeDay]);
   const [groupIndex, setGroupIndex] = useState(() => {
     const first = groups.findIndex(group => pendingStep(group, currentWorkout));
@@ -225,14 +227,14 @@ export function Workout({
   }
 
   const rounds = Math.max(...group.exercises.map(e => e.sets));
-  const position = positionText(groups, groupIndex);
+  const position = positionText(groups, groupIndex, t);
 
   return (
     <div className="workout" style={{ '--accent': activeDay.color }}>
       <header className="workout-top">
         <button
           className="round-btn"
-          aria-label="Salir sin guardar"
+          aria-label={t.workout.exit}
           onClick={(e) => setSheet({ type: 'exit', opener: e.currentTarget })}
         >
           <Icon name="close" />
@@ -241,12 +243,12 @@ export function Workout({
           <RestTimer startedAt={restStartedAt} alertSeconds={restAlert} onRestart={restart} />
           <WorkoutTimer startedAt={startedAt} />
         </div>
-        <button className="pill-btn" onClick={() => setFinishing(true)}>Terminar</button>
+        <button className="pill-btn" onClick={() => setFinishing(true)}>{t.workout.finish}</button>
       </header>
       <main className={`workout-main${group.superset ? ' superset' : ''}`}>
         {group.superset && (
           <h1 className="kicker">
-            {pending ? `Superserie · ronda ${pending.set} de ${rounds}` : 'Superserie · completa'}
+            {pending ? t.workout.supersetRound(pending.set, rounds) : t.workout.supersetDone}
           </h1>
         )}
         {group.exercises.map(exercise => (
@@ -264,16 +266,16 @@ export function Workout({
             onMore={(e) => setSheet({ type: 'more', exercise, opener: e.currentTarget })}
           />
         ))}
-        <span className="sr-only" aria-live="polite">{completed} de {total} series hechas</span>
+        <span className="sr-only" aria-live="polite">{t.workout.setsDone(completed, total)}</span>
       </main>
       <footer className="workout-foot">
         {completed === total && (
-          <button className="btn primary big" onClick={() => setFinishing(true)}>Terminar entreno</button>
+          <button className="btn primary big" onClick={() => setFinishing(true)}>{t.workout.finishWorkout}</button>
         )}
-        <nav className="workout-nav" aria-label="Ejercicios">
+        <nav className="workout-nav" aria-label={t.workout.exercises}>
           <button
             className="nav-btn"
-            aria-label="Ejercicio anterior"
+            aria-label={t.workout.previous}
             disabled={groupIndex === 0}
             onClick={() => setGroupIndex(groupIndex - 1)}
           >
@@ -281,14 +283,14 @@ export function Workout({
           </button>
           <button
             className="nav-position"
-            aria-label={`Ejercicio ${position}. Ver todos los ejercicios`}
+            aria-label={t.workout.position(position)}
             onClick={(e) => setSheet({ type: 'index', opener: e.currentTarget })}
           >
             {position}
           </button>
           <button
             className="nav-btn"
-            aria-label="Ejercicio siguiente"
+            aria-label={t.workout.nextExercise}
             disabled={groupIndex === groups.length - 1}
             onClick={() => setGroupIndex(groupIndex + 1)}
           >
@@ -298,12 +300,10 @@ export function Workout({
       </footer>
       {sheet?.type === 'exit' && (
         <ConfirmSheet
-          title="¿Salir sin guardar?"
-          text={completed > 0
-            ? `Se perderá este entreno, con ${plural(completed, 'serie marcada', 'series marcadas')}.`
-            : 'Se perderá este entreno.'}
-          confirmLabel="Salir sin guardar"
-          cancelLabel="Seguir entrenando"
+          title={t.workout.exitTitle}
+          text={t.workout.exitText(completed, t.common.markedSets(completed))}
+          confirmLabel={t.workout.exit}
+          cancelLabel={t.workout.keepTraining}
           danger
           opener={sheet.opener}
           onConfirm={onExit}

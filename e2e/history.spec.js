@@ -8,7 +8,7 @@ const legacySession = {
 };
 
 const seed = async (page, entries) => {
-  await page.goto('./app/');
+  await page.goto('./app/es/');
   await page.evaluate((data) => {
     localStorage.clear();
     Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value));

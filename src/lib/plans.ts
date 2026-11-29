@@ -1,10 +1,9 @@
 import type { Day, Exercise, Plan, PlansState } from './types.ts';
+import { es } from '../i18n/es.ts';
 
-const nextPlanName = (plans: Plan[]) => `Plan ${plans.length + 1}`;
-
-export const createPlan = (plans: Plan[], name: string): Plan => ({
+export const createPlan = (plans: Plan[], name: string, fallbackName = es.app.planName(plans.length + 1)): Plan => ({
   id: crypto.randomUUID(),
-  name: name.trim() || nextPlanName(plans),
+  name: name.trim() || fallbackName,
   days: [],
 });
 
@@ -22,7 +21,7 @@ export const withFreshIds = (plan: Plan): Plan => ({
   days: plan.days.map(cloneDay),
 });
 
-export const duplicatePlan = (plan: Plan) => ({ ...withFreshIds(plan), name: `${plan.name} (copia)` });
+export const duplicatePlan = (plan: Plan, suffix = es.app.copySuffix) => ({ ...withFreshIds(plan), name: `${plan.name}${suffix}` });
 
 export const addPlan = (state: PlansState, plan: Plan, afterId?: string): PlansState => {
   const index = state.plans.findIndex(p => p.id === afterId);

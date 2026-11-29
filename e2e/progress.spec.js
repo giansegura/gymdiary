@@ -13,7 +13,7 @@ const squatSession = (date, weight) => ({
 const seed = async (page) => {
   await page.clock.setFixedTime(new Date(2026, 9, 21, 12));
   const sessions = [squatSession(new Date(2026, 9, 12, 10), '50'), squatSession(new Date(2026, 9, 19, 10), '60')];
-  await page.goto('./app/');
+  await page.goto('./app/es/');
   await page.evaluate((data) => {
     localStorage.clear();
     Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value));

@@ -1,5 +1,8 @@
 import type { Exercise, Session } from './types.ts';
+import { LOCALE_TAG } from '../i18n/langs.ts';
+import { DEFAULT_LOCALE, textsOf, type Locale } from '../i18n/locale.ts';
 import { doneSets } from './history.ts';
+import { displayWeight, fromKg } from './units.ts';
 
 export type ProgressExercise = Pick<Exercise, 'id' | 'reps'>;
 
@@ -10,7 +13,8 @@ type CountedSet = { date: Date; weight: number; reps: number };
 
 const PERIOD_COUNT: Record<Period, number> = { week: 8, month: 6 };
 
-const numberFormat = new Intl.NumberFormat('es-ES', { useGrouping: 'always', maximumFractionDigits: 1 });
+const numberFormat = (lang: Locale['lang']) =>
+  new Intl.NumberFormat(LOCALE_TAG[lang], { useGrouping: 'always', maximumFractionDigits: 1 });
 
 const parseWeight = (weight: string | undefined) => parseFloat(String(weight ?? '').replace(',', '.'));
 
@@ -94,26 +98,35 @@ export const progressSeries = (
   return { unit, empty: sets.length === 0, periods, current, previous, change };
 };
 
-export const formatProgressValue = (value: number, unit: string) => `${numberFormat.format(value)} ${unit}`;
+export const progressDisplayValue = (value: number, unit: string, locale: Locale = DEFAULT_LOCALE, metric: Metric = 'volume') => {
+  if (unit !== 'kg') return value;
+  return metric === 'max' ? displayWeight(value, locale.unit) : fromKg(value, locale.unit);
+};
 
-export const formatChange = (change: number) => {
-  if (change > 0) return `▲ ${change} %`;
-  if (change < 0) return `▼ ${Math.abs(change)} %`;
-  return '= 0 %';
+export const progressUnitLabel = (unit: string, locale: Locale = DEFAULT_LOCALE) => (unit === 'kg' ? locale.unit : unit);
+
+export const formatProgressValue = (value: number, unit: string, locale: Locale = DEFAULT_LOCALE, metric: Metric = 'volume') =>
+  `${numberFormat(locale.lang).format(progressDisplayValue(value, unit, locale, metric))} ${progressUnitLabel(unit, locale)}`;
+
+export const formatChange = (change: number, locale: Locale = DEFAULT_LOCALE) => {
+  const { percent } = textsOf(locale).progress;
+  if (change > 0) return `▲ ${percent(change)}`;
+  if (change < 0) return `▼ ${percent(Math.abs(change))}`;
+  return `= ${percent(0)}`;
 };
 
 const sameMonth = (a: Date, b: Date | null | undefined) => !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
 
-const shortDay = (date: Date) => date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+const shortDay = (date: Date, { lang }: Locale) => date.toLocaleDateString(LOCALE_TAG[lang], { day: 'numeric', month: 'short' });
 
-export const periodLabel = (start: Date, previousStart: Date | null | undefined, period: Period) => {
-  if (period === 'month') return start.toLocaleDateString('es-ES', { month: 'short' });
-  return sameMonth(start, previousStart) ? String(start.getDate()) : shortDay(start);
+export const periodLabel = (start: Date, previousStart: Date | null | undefined, period: Period, locale: Locale = DEFAULT_LOCALE) => {
+  if (period === 'month') return start.toLocaleDateString(LOCALE_TAG[locale.lang], { month: 'short' });
+  return sameMonth(start, previousStart) ? String(start.getDate()) : shortDay(start, locale);
 };
 
-export const periodAriaLabel = (start: Date, period: Period) => (period === 'month'
-  ? start.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
-  : `Semana del ${shortDay(start)}`);
+export const periodAriaLabel = (start: Date, period: Period, locale: Locale = DEFAULT_LOCALE) => (period === 'month'
+  ? start.toLocaleDateString(LOCALE_TAG[locale.lang], { month: 'long', year: 'numeric' })
+  : textsOf(locale).progress.weekOf(shortDay(start, locale)));
 
 const newestFirst = (a: Pick<Session, 'date'>, b: Pick<Session, 'date'>) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
 

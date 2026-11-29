@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { DEFAULT_PLANS } from './data/plan.ts';
+import { defaultPlans } from './data/plan.ts';
+import { LocaleContext } from './i18n/context.ts';
+import type { Lang } from './i18n/langs.ts';
+import { messages } from './i18n/messages.ts';
 import {
   ReadOnlyError,
   loadData,
@@ -8,9 +11,13 @@ import {
   saveWIP,
   clearWIP,
   loadWIP,
+  loadUnit,
+  saveUnit,
+  saveLang,
   savePlans,
   requestPersistence,
 } from './lib/storage.ts';
+import type { Unit } from './lib/units.ts';
 import { appendSession, latestExerciseEntry } from './lib/session.ts';
 import { backupFileName, createBackup, readBackupFile } from './lib/backup.ts';
 import { historyFileName, renderHistory } from './lib/history.ts';
@@ -55,17 +62,8 @@ import { PlanExercise } from './components/PlanExercise.tsx';
 import { PlanImport } from './components/PlanImport.tsx';
 import { TabBar, type View } from './components/TabBar.tsx';
 import { Toast } from './components/Toast.tsx';
+import { UnitSheet } from './components/UnitSheet.tsx';
 import { UpdateRequired } from './components/UpdateRequired.tsx';
-
-const NEWER_DATA_TOAST = '✗ Tus datos son de una versión más nueva de Reps. Recarga la app';
-
-const saveErrorToast = (e: unknown, fallback: string) => (e instanceof ReadOnlyError ? NEWER_DATA_TOAST : fallback);
-
-const PLAN_FILE_ERRORS: Record<string, string> = {
-  invalid: '✗ Archivo no válido',
-  backup: '✗ Este archivo es una copia completa. Restáurala con «Importar copia» en Planes',
-  newer: '✗ Este archivo es de una versión más nueva de Reps. Actualiza la app e inténtalo de nuevo',
-};
 
 type ViewName = View | 'workout' | 'planList' | 'planDay' | 'planExercise' | 'planImport';
 
@@ -77,16 +75,13 @@ type Rest = { startedAt: number | null; alertSeconds: number | null };
 
 const NO_REST: Rest = { startedAt: null, alertSeconds: null };
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+type Props = { lang?: Lang };
 
-const newPlanSummary = (plan: Plan) => {
-  const exercises = plan.days.reduce((sum, d) => sum + d.exercises.length, 0);
-  return `«${plan.name}»: ${plural(plan.days.length, 'día', 'días')} y ${plural(exercises, 'ejercicio', 'ejercicios')}.`;
-};
-
-export default function App() {
+export default function App({ lang = 'es' }: Props) {
+  const t = messages[lang];
   const [sessions, setSessions] = useState<Session[]>([]);
-  const [plansState, setPlansState] = useState<PlansState>(DEFAULT_PLANS);
+  const [plansState, setPlansState] = useState<PlansState>(() => defaultPlans(lang));
+  const [unit, setUnit] = useState<Unit | null>(() => loadUnit() ?? (lang === 'es' ? 'kg' : null));
   const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
   const [view, setView] = useState<ViewName>('home');
   const [activeDay, setActiveDay] = useState<Day | null>(null);
@@ -100,6 +95,7 @@ export default function App() {
   const [editingExerciseId, setEditingExerciseId] = useState<string | null>(null);
   const [planImport, setPlanImport] = useState<{ plan: Plan; diff: PlanDiff } | null>(null);
   const [question, setQuestion] = useState<{ options: ConfirmOptions; resolve: (value: boolean) => void } | null>(null);
+  const [unitQuestion, setUnitQuestion] = useState<((unit: Unit) => void) | null>(null);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState<Error | null>(null);
   const [newerData, setNewerData] = useState(false);
@@ -123,6 +119,24 @@ export default function App() {
     setQuestion(null);
   };
 
+  const pickUnit = () => new Promise<Unit>((resolve) => setUnitQuestion(() => resolve));
+
+  const chooseUnit = (chosen: Unit) => {
+    saveUnit(chosen);
+    unitQuestion!(chosen);
+    setUnitQuestion(null);
+    setUnit(chosen);
+  };
+
+  const changeUnit = (chosen: Unit) => {
+    saveUnit(chosen);
+    setUnit(chosen);
+  };
+
+  const saveErrorToast = (e: unknown, fallback: string) => (e instanceof ReadOnlyError ? t.app.newerData : fallback);
+
+  const locale = { lang, unit: unit ?? 'kg' };
+
   const activePlan = getActivePlan(plansState);
   const plan = activePlan.days;
   const editingPlan = plansState.plans.find(p => p.id === editingPlanId);
@@ -133,7 +147,7 @@ export default function App() {
   const persistPlans = (state: PlansState) => {
     savePlans(state).catch((e) => {
       console.error(e);
-      showToast(saveErrorToast(e, '✗ Error guardando plan'));
+      showToast(saveErrorToast(e, t.app.saveError));
     });
   };
 
@@ -164,20 +178,20 @@ export default function App() {
   };
 
   const createNewPlan = () => {
-    const newPlan = createPlan(plansState.plans, '');
+    const newPlan = createPlan(plansState.plans, '', t.app.planName(plansState.plans.length + 1));
     commitPlans(setActivePlan(addPlan(plansState, newPlan), newPlan.id));
     openPlanEditor(newPlan.id);
   };
 
   const duplicateExistingPlan = (planId: string) => {
     const source = plansState.plans.find(p => p.id === planId)!;
-    commitPlans(addPlan(plansState, duplicatePlan(source), planId));
-    showToast('Plan duplicado');
+    commitPlans(addPlan(plansState, duplicatePlan(source, t.app.copySuffix), planId));
+    showToast(t.app.planDuplicated);
   };
 
   const removeExistingPlan = (planId: string) => {
     commitPlans(removePlan(plansState, planId));
-    showToast('Plan borrado');
+    showToast(t.app.planDeleted);
   };
 
   const openPlanDay = (dayId: string) => {
@@ -186,7 +200,7 @@ export default function App() {
   };
 
   const addPlanDay = () => {
-    const day = createDay(editingDays);
+    const day = createDay(editingDays, t.planDay.dayLabel(editingDays.length + 1));
     commitDays(addDay(editingDays, day));
     openPlanDay(day.id);
   };
@@ -199,7 +213,7 @@ export default function App() {
   const removePlanDay = () => {
     commitDays(removeDay(editingDays, editingDayId!));
     closePlanDay();
-    showToast('Día borrado');
+    showToast(t.app.dayDeleted);
   };
 
   const openPlanExercise = (exerciseId: string) => {
@@ -221,7 +235,7 @@ export default function App() {
   const removePlanExercise = () => {
     commitExercises(exercises => unlinkSuperset(exercises, editingExerciseId!).filter(e => e.id !== editingExerciseId));
     closePlanExercise();
-    showToast('Ejercicio borrado');
+    showToast(t.app.exerciseDeleted);
   };
 
   const linkPlanExercise = (partnerId: string | null) =>
@@ -234,29 +248,29 @@ export default function App() {
       await shareOrDownload(file);
     } catch (e) {
       console.error(e);
-      showToast('✗ Error exportando');
+      showToast(t.app.exportError);
     }
   };
 
   const exportData = () => {
     const now = new Date();
-    const json = `${JSON.stringify(createBackup(plansState, sessions, now), null, 2)}\n`;
+    const json = `${JSON.stringify(createBackup(plansState, sessions, now, loadUnit()), null, 2)}\n`;
     return shareFile(new File([json], backupFileName(now), { type: 'application/json' }));
   };
 
   const exportHistory = () => {
     if (sessions.length === 0) {
-      showToast('Aún no hay entrenos que exportar');
+      showToast(t.app.nothingToExport);
       return;
     }
     const now = new Date();
-    const text = renderHistory(plansState, sessions, now);
+    const text = renderHistory(plansState, sessions, now, locale);
     return shareFile(new File([text], historyFileName(now), { type: 'text/markdown' }));
   };
 
   const exportPlan = () => {
     const now = new Date();
-    const json = `${JSON.stringify(createPlanFile(editingPlan!, sessions, now), null, 2)}\n`;
+    const json = `${JSON.stringify(createPlanFile(editingPlan!, sessions, now, locale), null, 2)}\n`;
     return shareFile(new File([json], planFileName(editingPlan!, now), { type: 'application/json' }));
   };
 
@@ -266,16 +280,18 @@ export default function App() {
       return true;
     } catch (e) {
       console.error(e);
-      showToast(saveErrorToast(e, '✗ Error guardando plan'));
+      showToast(saveErrorToast(e, t.app.saveError));
       return false;
     }
   };
 
   const addImportedPlan = async (imported: Plan) => {
+    const exercises = imported.days.reduce((sum, d) => sum + d.exercises.length, 0);
+    const summary = t.app.newPlanSummary(imported.name, t.common.days(imported.days.length), t.common.exercises(exercises));
     const accepted = await ask({
-      title: 'Este plan no está en la app',
-      text: `¿Añadirlo como plan nuevo? ${newPlanSummary(imported)}`,
-      confirmLabel: 'Añadir plan',
+      title: t.app.newPlanTitle,
+      text: t.app.newPlanText(summary),
+      confirmLabel: t.app.addPlan,
     });
     if (!accepted) return;
     const fresh = withFreshIds(imported);
@@ -283,18 +299,23 @@ export default function App() {
     if (!(await savePlansNow(state))) return;
     setPlansState(state);
     openPlanEditor(fresh.id);
-    showToast('✓ Plan añadido');
+    showToast(t.app.planAdded);
   };
 
   const importPlan = async (file: File) => {
     const result = await readPlanFile(file);
     if (!result.ok) {
-      showToast(PLAN_FILE_ERRORS[result.reason]);
+      const errors: Record<string, string> = {
+        invalid: t.app.planFileInvalid,
+        backup: t.app.planFileBackup,
+        newer: t.app.planFileNewer,
+      };
+      showToast(errors[result.reason]);
       return;
     }
     const target = resolveImportTarget(plansState, editingPlanId!, result.plan);
     if (target.kind === 'other') {
-      showToast(`Este archivo es del plan «${target.name}». Ábrelo desde ese plan para importarlo`);
+      showToast(t.app.otherPlan(target.name));
       return;
     }
     if (target.kind === 'new') {
@@ -316,24 +337,24 @@ export default function App() {
     if (!(await savePlansNow(state))) return;
     setPlansState(state);
     closePlanImport();
-    showToast('✓ Plan actualizado');
+    showToast(t.app.planUpdated);
   };
 
   const importData = async (file: File) => {
     const result = await readBackupFile(file);
     if (!result.ok) {
-      const messages: Record<string, string | undefined> = {
-        newer: '✗ Esta copia es de una versión más nueva de Reps. Actualiza la app e inténtalo de nuevo',
-        plan: '✗ Este archivo es de un solo plan. Impórtalo desde el plan con «Importar cambios»',
+      const errors: Record<string, string | undefined> = {
+        newer: t.app.backupNewer,
+        plan: t.app.backupIsPlan,
       };
-      showToast(messages[result.reason] ?? '✗ Archivo no válido');
+      showToast(errors[result.reason] ?? t.app.backupInvalid);
       return;
     }
-    const summary = `${plural(result.plans.plans.length, 'plan', 'planes')} y ${plural(result.sessions.length, 'entreno', 'entrenos')}`;
+    const summary = t.app.replaceSummary(t.common.plans(result.plans.plans.length), t.common.workouts(result.sessions.length));
     const accepted = await ask({
-      title: '¿Reemplazar tus datos?',
-      text: `Se reemplazarán tus datos por ${summary}.`,
-      confirmLabel: 'Reemplazar',
+      title: t.app.replaceTitle,
+      text: t.app.replaceText(summary),
+      confirmLabel: t.app.replace,
       danger: true,
     });
     if (!accepted) return;
@@ -341,19 +362,21 @@ export default function App() {
       await saveAllData({ plans: result.plans, sessions: result.sessions });
     } catch (e) {
       console.error(e);
-      showToast(saveErrorToast(e, '✗ No hay espacio para importar'));
+      showToast(saveErrorToast(e, t.app.noSpace));
       return;
     }
+    if (result.unit) changeUnit(result.unit);
     setPlansState(result.plans);
     setSessions(result.sessions);
     setView('home');
-    showToast('✓ Datos importados');
+    showToast(t.app.imported);
   };
 
   useEffect(() => {
     if (mountedRef.current) return;
     mountedRef.current = true;
     requestPersistence();
+    saveLang(lang);
     (async () => {
       let corrupt = false;
       const onCorrupt = () => { corrupt = true; };
@@ -363,15 +386,16 @@ export default function App() {
         return;
       }
       setSessions(data.sessions);
-      let activeState = data.plans ?? DEFAULT_PLANS;
+      let activeState = data.plans ?? defaultPlans(lang);
+      if (unit === null) await pickUnit();
       const wip = loadWIP();
       const wipPlan = wip && findPlanByDay(activeState, wip.dayId);
       const wipDay = wipPlan?.days.find(d => d.id === wip!.dayId && d.exercises.length > 0);
       const resume = !!wipDay && await ask({
-        title: 'Tienes un entreno sin terminar',
+        title: t.app.unfinishedTitle,
         text: `${wipPlan!.name} · ${wipDay.label}`,
-        confirmLabel: 'Retomar',
-        cancelLabel: 'Descartar',
+        confirmLabel: t.app.resume,
+        cancelLabel: t.app.discard,
         dismissible: false,
       });
       if (resume) {
@@ -389,9 +413,9 @@ export default function App() {
       }
       setPlansState(activeState);
       setReady(true);
-      if (corrupt) showToast('⚠ Había datos dañados: se ha guardado una copia aparte');
+      if (corrupt) showToast(t.app.corrupt);
     })().catch(setLoadError);
-  }, []);
+  }, [lang, t, unit]);
 
   const startWorkout = (day: Day) => {
     const next: WorkoutData = {};
@@ -464,11 +488,11 @@ export default function App() {
       await saveSessions(next);
     } catch (e) {
       console.error(e);
-      showToast(saveErrorToast(e, '✗ No se pudo guardar el entreno'));
+      showToast(saveErrorToast(e, t.app.saveWorkoutError));
       return;
     }
     setSessions(next);
-    showToast('✓ Entreno guardado');
+    showToast(t.app.workoutSaved);
     exitWorkout();
   };
 
@@ -484,25 +508,34 @@ export default function App() {
 
   if (loadError) throw loadError;
 
-  if (newerData) return <UpdateRequired />;
+  if (newerData) {
+    return (
+      <LocaleContext.Provider value={{ ...locale, t }}>
+        <UpdateRequired />
+      </LocaleContext.Provider>
+    );
+  }
 
   const confirmSheet = question && (
     <ConfirmSheet {...question.options} onConfirm={() => answer(true)} onCancel={() => answer(false)} />
   );
 
+  const unitSheet = unitQuestion && <UnitSheet onPick={chooseUnit} />;
+
   if (!ready) {
     return (
-      <>
+      <LocaleContext.Provider value={{ ...locale, t }}>
         <div className="app" />
+        {unitSheet}
         {confirmSheet}
-      </>
+      </LocaleContext.Provider>
     );
   }
 
   const tabbed = isTab(view);
 
   return (
-    <>
+    <LocaleContext.Provider value={{ ...locale, t }}>
       <div className={`app${tabbed ? ' with-tabs' : ''}${view === 'workout' ? ' app-workout' : ''}`}>
         {view === 'home' && (
           <Home
@@ -561,6 +594,7 @@ export default function App() {
             onExport={exportData}
             onExportHistory={exportHistory}
             onImport={importData}
+            onUnitChange={changeUnit}
           />
         )}
         {view === 'planList' && editingPlan && (
@@ -612,6 +646,6 @@ export default function App() {
       {tabbed && <TabBar view={view} onChange={setView} />}
       <Toast msg={toast.msg} visible={toast.visible} />
       {confirmSheet}
-    </>
+    </LocaleContext.Provider>
   );
 }
