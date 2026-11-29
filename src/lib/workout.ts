@@ -5,6 +5,12 @@ import { groupSteps } from './superset.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+const LONG_WORKOUT_SECONDS = 6 * 3600;
+
+export const startTime = (value: unknown, now: number) => (typeof value === 'number' && value > 0 && value <= now ? value : now);
+
+export const isLongWorkout = (seconds: number) => seconds > LONG_WORKOUT_SECONDS;
+
 export const formatElapsed = (s: number) => {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);

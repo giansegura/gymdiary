@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ReadOnlyError,
+  addSession,
+  changeSession,
   clearWIP,
   collectRawData,
   dismissInstallHint,
@@ -649,5 +651,267 @@ describe('loadData · versión 3', () => {
     expect(data.sessions).toEqual([old]);
     expect(localStorage.getItem('reps-sessions-corrupt')).toBe(raw);
     expect(onCorrupt).toHaveBeenCalledOnce();
+  });
+});
+
+describe('changeSession', () => {
+  const workout = (date: string, weight: string): Session => ({
+    planId: 'p1',
+    dayId: 'd1',
+    date,
+    exercises: { squat: { 1: { weight, reps: '8', done: true } } },
+    notes: { squat: weight },
+    unit: 'kg',
+    names: { squat: 'Sentadilla' },
+  });
+
+  const first = workout('2026-11-02T10:00:00.000Z', '60');
+  const middle = workout('2026-11-09T10:00:00.000Z', '62,5');
+  const last = workout('2026-11-16T10:00:00.000Z', '65');
+  const all = [first, middle, last];
+  const edited = (session: Session) => ({ ...session, exercises: { squat: { 1: { weight: '70', reps: '5', done: true } } } });
+
+  const seed = (sessions: unknown[]) => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', JSON.stringify(sessions));
+  };
+
+  const stored = () => (JSON.parse(localStorage.getItem('reps-sessions')!) as unknown[]).map(s => JSON.stringify(s));
+
+  const texts = (...sessions: unknown[]) => sessions.map(s => JSON.stringify(s));
+
+  it.each([0, 1, 2])('corrige solo el entreno %i y los demás quedan igual', async (index) => {
+    seed(all);
+    const next = edited(all[index]);
+    const result = await changeSession(await loadSessions(), all[index], next);
+    expect(stored()).toEqual(texts(...all.map((s, i) => (i === index ? next : s))));
+    expect(result).toEqual(all.map((s, i) => (i === index ? next : s)));
+  });
+
+  it.each([0, 1, 2])('borra solo el entreno %i y los demás quedan igual', async (index) => {
+    seed(all);
+    const result = await changeSession(await loadSessions(), all[index], null);
+    expect(stored()).toEqual(texts(...all.filter((_, i) => i !== index)));
+    expect(result).toEqual(all.filter((_, i) => i !== index));
+  });
+
+  it('entre dos entrenos con la misma fecha cambia el que se ha tocado', async () => {
+    const twin = { ...workout(middle.date, '80'), dayId: 'd2' };
+    seed([middle, twin]);
+    await changeSession([middle, twin], twin, null);
+    expect(stored()).toEqual(texts(middle));
+  });
+
+  it('entre dos entrenos idénticos cambia exactamente uno', async () => {
+    seed([first, middle, middle, last]);
+    await changeSession([first, middle, middle, last], middle, null);
+    expect(stored()).toEqual(texts(first, middle, last));
+    await changeSession([first, middle, last], middle, edited(middle));
+    expect(stored()).toEqual(texts(first, edited(middle), last));
+  });
+
+  it('conserva el entreno que ha guardado otra ventana', async () => {
+    seed(all);
+    const other = workout('2026-11-23T10:00:00.000Z', '90');
+    seed([...all, other]);
+    const result = await changeSession(all, middle, null);
+    expect(stored()).toEqual(texts(first, last, other));
+    expect(result).toEqual([first, last, other]);
+  });
+
+  it('conserva en el almacén lo que la app no reconoce', async () => {
+    const unknown = { dayId: 'd1', date: '2026-11-03T10:00:00.000Z', exercises: {}, unit: 'stone' };
+    seed([first, null, unknown, middle]);
+    const result = await changeSession([first, middle], middle, edited(middle));
+    expect(stored()).toEqual(texts(first, null, unknown, edited(middle)));
+    expect(result).toEqual([first, edited(middle)]);
+  });
+
+  it.each([
+    ['otra ventana lo ha cambiado', [first, edited(middle), last]],
+    ['otra ventana lo ha borrado', [first, last]],
+    ['no queda nada', []],
+  ])('si %s no escribe nada', async (_, current) => {
+    seed(current);
+    const setItem = vi.spyOn(localStorage, 'setItem');
+    expect(await changeSession(all, middle, null)).toBeNull();
+    expect(setItem).not.toHaveBeenCalled();
+    expect(stored()).toEqual(texts(...current));
+  });
+
+  it.each(['{roto', '{"a":1}', null])('si lo guardado ya no es una lista (%s) no escribe nada', async (raw) => {
+    localStorage.setItem('reps-version', '3');
+    if (raw !== null) localStorage.setItem('reps-sessions', raw);
+    expect(await changeSession(all, middle, null)).toBeNull();
+    expect(localStorage.getItem('reps-sessions') ?? null).toBe(raw);
+  });
+
+  it('con datos de una versión más nueva no escribe', async () => {
+    seed(all);
+    localStorage.setItem('reps-version', '4');
+    await expect(changeSession(all, middle, null)).rejects.toThrow(ReadOnlyError);
+    expect(stored()).toEqual(texts(...all));
+  });
+
+  it('sin espacio se queda como estaba', async () => {
+    seed(all);
+    failOn('reps-sessions');
+    await expect(changeSession(all, middle, edited(middle))).rejects.toThrow('QuotaExceededError');
+    expect(stored()).toEqual(texts(...all));
+  });
+
+  it('si la migración no se pudo guardar parte de los entrenos cargados', async () => {
+    const old = all.map(s => ({ planId: s.planId, dayId: s.dayId, date: s.date, exercises: s.exercises, notes: s.notes }));
+    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-sessions', JSON.stringify(old));
+    const result = await changeSession(all, middle, null);
+    expect(result).toEqual([first, last]);
+    expect(stored()).toEqual(texts(first, last));
+    expect(localStorage.getItem('reps-version')).toBe('2');
+  });
+
+  it('antes de cambiar recupera una escritura a medias', async () => {
+    seed([first]);
+    localStorage.setItem('reps-journal', JSON.stringify({ 'reps-sessions': JSON.stringify(all) }));
+    await changeSession(all, middle, null);
+    expect(stored()).toEqual(texts(first, last));
+    expect(localStorage.getItem('reps-journal') ?? null).toBeNull();
+  });
+});
+
+describe('addSession', () => {
+  const workout = (date: string, weight: string): Session => ({
+    planId: 'p1',
+    dayId: 'd1',
+    date,
+    exercises: { squat: { 1: { weight, reps: '8', done: true } } },
+    notes: {},
+    unit: 'kg',
+    names: { squat: 'Sentadilla' },
+  });
+
+  const first = workout('2026-11-02T10:00:00.000Z', '60');
+  const second = workout('2026-11-09T10:00:00.000Z', '62,5');
+  const fresh = workout('2026-11-16T10:00:00.000Z', '65');
+  const loaded = [first, second];
+
+  const seed = (sessions: unknown[]) => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', JSON.stringify(sessions));
+  };
+
+  const stored = () => (JSON.parse(localStorage.getItem('reps-sessions')!) as unknown[]).map(s => JSON.stringify(s));
+
+  const texts = (...sessions: unknown[]) => sessions.map(s => JSON.stringify(s));
+
+  const corruptCopy = () => localStorage.getItem('reps-sessions-corrupt') ?? null;
+
+  it('añade al final sin tocar los demás', async () => {
+    seed(loaded);
+    expect(await addSession(loaded, fresh)).toEqual([first, second, fresh]);
+    expect(stored()).toEqual(texts(first, second, fresh));
+    expect(corruptCopy()).toBeNull();
+  });
+
+  it('conserva el entreno que ha guardado otra ventana', async () => {
+    const other = workout('2026-11-12T10:00:00.000Z', '90');
+    seed([...loaded, other]);
+    expect(await addSession(loaded, fresh)).toEqual([first, second, other, fresh]);
+    expect(stored()).toEqual(texts(first, second, other, fresh));
+  });
+
+  it('no devuelve el entreno que se ha borrado en otra ventana', async () => {
+    seed([second]);
+    await addSession(loaded, fresh);
+    expect(stored()).toEqual(texts(second, fresh));
+  });
+
+  it('no devuelve nada si en otra ventana se han borrado todos', async () => {
+    seed([]);
+    await addSession(loaded, fresh);
+    expect(stored()).toEqual(texts(fresh));
+  });
+
+  it('conserva la corrección hecha en otra ventana', async () => {
+    const corrected = workout(second.date, '70');
+    seed([first, corrected]);
+    await addSession(loaded, fresh);
+    expect(stored()).toEqual(texts(first, corrected, fresh));
+  });
+
+  it('el mismo entreno guardado dos veces queda una sola', async () => {
+    seed(loaded);
+    await addSession(loaded, fresh);
+    expect(await addSession(loaded, structuredClone(fresh))).toEqual([first, second, fresh]);
+    expect(stored()).toEqual(texts(first, second, fresh));
+  });
+
+  it('dos entrenos de la misma fecha con otras series se quedan los dos', async () => {
+    const twin = workout(fresh.date, '80');
+    seed(loaded);
+    await addSession(loaded, fresh);
+    await addSession(loaded, twin);
+    expect(stored()).toEqual(texts(first, second, fresh, twin));
+  });
+
+  it.each(['{roto', '{"a":1}'])('si la lista se ha dañado (%s) hace una copia y parte de los entrenos cargados', async (raw) => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', raw);
+    await addSession(loaded, fresh);
+    expect(corruptCopy()).toBe(raw);
+    expect(stored()).toEqual(texts(first, second, fresh));
+  });
+
+  it('si no hay sitio para la copia de una lista dañada no escribe nada', async () => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', '{roto');
+    failOn('reps-sessions-corrupt');
+    await expect(addSession(loaded, fresh)).rejects.toThrow('QuotaExceededError');
+    expect(localStorage.getItem('reps-sessions')).toBe('{roto');
+  });
+
+  it('hace una copia antes de dejar fuera lo que la app no reconoce', async () => {
+    const unknown = { dayId: 'd1', date: '2026-11-03T10:00:00.000Z', exercises: {}, unit: 'stone' };
+    seed([first, unknown, second]);
+    const raw = localStorage.getItem('reps-sessions');
+    await addSession(loaded, fresh);
+    expect(corruptCopy()).toBe(raw);
+    expect(stored()).toEqual(texts(first, second, fresh));
+  });
+
+  it('si ya no hay lista guardada parte de los entrenos cargados', async () => {
+    localStorage.setItem('reps-version', '3');
+    await addSession(loaded, fresh);
+    expect(stored()).toEqual(texts(first, second, fresh));
+  });
+
+  it('si la migración no se pudo guardar parte de los entrenos cargados', async () => {
+    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-sessions', JSON.stringify([{ dayId: 'd1', date: first.date, exercises: first.exercises }]));
+    await addSession(loaded, fresh);
+    expect(stored()).toEqual(texts(first, second, fresh));
+    expect(localStorage.getItem('reps-version')).toBe('2');
+  });
+
+  it('con datos de una versión más nueva no escribe', async () => {
+    seed(loaded);
+    localStorage.setItem('reps-version', '4');
+    await expect(addSession(loaded, fresh)).rejects.toThrow(ReadOnlyError);
+    expect(stored()).toEqual(texts(first, second));
+  });
+
+  it('sin espacio se queda como estaba', async () => {
+    seed(loaded);
+    failOn('reps-sessions');
+    await expect(addSession(loaded, fresh)).rejects.toThrow('QuotaExceededError');
+    expect(stored()).toEqual(texts(first, second));
+  });
+
+  it('antes de añadir recupera una escritura a medias', async () => {
+    seed([]);
+    localStorage.setItem('reps-journal', JSON.stringify({ 'reps-sessions': JSON.stringify(loaded) }));
+    await addSession([], fresh);
+    expect(stored()).toEqual(texts(first, second, fresh));
+    expect(localStorage.getItem('reps-journal') ?? null).toBeNull();
   });
 });

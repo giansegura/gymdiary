@@ -4,7 +4,7 @@ import { useLocale, type LocaleValue } from '../i18n/context.ts';
 import { formatLongDate, formatWeightGain } from '../lib/format.ts';
 import { doneSets } from '../lib/history.ts';
 import { latestExerciseEntry } from '../lib/session.ts';
-import { formatElapsed } from '../lib/workout.ts';
+import { formatElapsed, isLongWorkout } from '../lib/workout.ts';
 import { Icon } from './Icon.tsx';
 import { SetsText } from './SetsText.tsx';
 
@@ -66,7 +66,7 @@ export function WorkoutSummary({ day, workout, sessions, planId, startedAt, comp
       </header>
       <main className="workout-main">
         <div>
-          <p className="kicker accent">{day.label} · {formatLongDate(new Date(), locale)}</p>
+          <p className="kicker accent">{day.label} · {formatLongDate(new Date(startedAt), locale)}</p>
           <h1 className="summary-title">
             {left === 0 ? t.summary.complete : t.summary.left(left, t.common.sets(left))}
           </h1>
@@ -76,10 +76,12 @@ export function WorkoutSummary({ day, workout, sessions, planId, startedAt, comp
             <span className="tile-value">{completed}/{total}</span>
             <span className="tile-label">{t.summary.setsDone}</span>
           </div>
-          <div className="tile">
-            <span className="tile-value" role="timer" aria-label={t.summary.timer}>{formatElapsed(elapsed)}</span>
-            <span className="tile-label">{t.summary.totalTime}</span>
-          </div>
+          {!isLongWorkout(elapsed) && (
+            <div className="tile">
+              <span className="tile-value" role="timer" aria-label={t.summary.timer}>{formatElapsed(elapsed)}</span>
+              <span className="tile-label">{t.summary.totalTime}</span>
+            </div>
+          )}
         </div>
         {rows.length > 0 ? (
           <section className="summary-list">

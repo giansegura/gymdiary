@@ -14,6 +14,7 @@ import {
   type Period,
   type ProgressExercise,
 } from '../lib/progress.ts';
+import { Icon } from './Icon.tsx';
 import { Segmented } from './Segmented.tsx';
 import { SetsText } from './SetsText.tsx';
 
@@ -39,6 +40,7 @@ type Props = {
   metric: Metric;
   onPeriodChange: (period: Period) => void;
   onMetricChange: (metric: Metric) => void;
+  onOpenSession?: (session: Session, opener: HTMLElement) => void;
   now?: Date;
 };
 
@@ -51,6 +53,7 @@ export const ProgressChart = ({
   metric,
   onPeriodChange,
   onMetricChange,
+  onOpenSession,
   now = new Date(),
 }: Props) => {
   const locale = useLocale();
@@ -85,7 +88,7 @@ export const ProgressChart = ({
         />
       </div>
       {empty ? (
-        <p className="empty-text">{t.progress.noData}</p>
+        <p className="empty-text">{recent.length > 0 ? t.progress.noReps : t.progress.noData}</p>
       ) : (
         <>
           <div className="stat">
@@ -118,18 +121,29 @@ export const ProgressChart = ({
               );
             })}
           </ol>
-          {recent.length > 0 && (
-            <section className="recent">
-              <h3 className="kicker">{t.progress.recent}</h3>
-              {recent.map(entry => (
-                <div key={entry.date} className="recent-row">
-                  <span className="recent-date">{formatShortDate(new Date(entry.date), locale)}</span>
-                  <span className="recent-sets"><SetsText sets={entry.sets} /></span>
-                </div>
-              ))}
-            </section>
-          )}
         </>
+      )}
+      {recent.length > 0 && (
+        <section className="recent">
+          <h3 className="kicker">{t.progress.recent}</h3>
+          {onOpenSession && <p className="page-hint">{t.progress.recentHint}</p>}
+          {recent.map((entry, i) => {
+            const key = `${entry.date}:${i}`;
+            const text = (
+              <span className="recent-text">
+                <span className="recent-date">{formatShortDate(new Date(entry.date), locale)}</span>
+                <span className="recent-sets"><SetsText sets={entry.sets} /></span>
+              </span>
+            );
+            if (!onOpenSession) return <div key={key} className="recent-row">{text}</div>;
+            return (
+              <button key={key} className="recent-row tappable" onClick={(e) => onOpenSession(entry.session, e.currentTarget)}>
+                {text}
+                <Icon name="right" size={18} />
+              </button>
+            );
+          })}
+        </section>
       )}
     </div>
   );

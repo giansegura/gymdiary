@@ -2,7 +2,7 @@ import type { LoadStatus, Notes, PlansState, Session, StoredData, Wip, Workout }
 import { KEY_PREFIX, LANG_KEY, type Lang } from '../i18n/langs.ts';
 import { CURRENT_VERSION, migrate } from './migrate.ts';
 import { isObject, isValidPlans, isValidSession } from './schema.ts';
-import { workoutInKg, workoutInUnit } from './session.ts';
+import { appendSession, workoutInKg, workoutInUnit } from './session.ts';
 import { UNIT_KEY, isUnit, type Unit } from './units.ts';
 
 const PREFIX = KEY_PREFIX;
@@ -126,6 +126,33 @@ export const loadSessions = async ({ onCorrupt }: OnCorrupt = {}): Promise<Sessi
 };
 
 export const saveSessions = (sessions: Session[]) => writeJSON(SESSIONS_KEY, sessions);
+
+const storedSessions = (): unknown[] => {
+  const data = readJSON(SESSIONS_KEY);
+  return Array.isArray(data) ? data : [];
+};
+
+export const changeSession = async (sessions: Session[], target: Session, next: Session | null) => {
+  beginWrite();
+  const source: unknown[] = readVersion() === CURRENT_VERSION ? storedSessions() : sessions;
+  const wanted = JSON.stringify(target);
+  const index = source.findIndex(session => JSON.stringify(session) === wanted);
+  if (index === -1) return null;
+  const changed = [...source.slice(0, index), ...(next ? [next] : []), ...source.slice(index + 1)];
+  await writeJSON(SESSIONS_KEY, changed);
+  return changed.filter(isValidSession);
+};
+
+export const addSession = async (sessions: Session[], session: Session) => {
+  beginWrite();
+  const stored = await loadSessions();
+  const current = readVersion() === CURRENT_VERSION && Array.isArray(readJSON(SESSIONS_KEY)) ? stored : sessions;
+  const added = JSON.stringify(session);
+  if (current.some(saved => JSON.stringify(saved) === added)) return current;
+  const next = appendSession(current, session);
+  await saveSessions(next);
+  return next;
+};
 
 export const loadPlans = async ({ onCorrupt }: OnCorrupt = {}): Promise<PlansState | null> => {
   const raw = readRaw(PLANS_KEY);

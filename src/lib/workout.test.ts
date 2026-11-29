@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { messages } from '../i18n/messages.ts';
-import { countDone, formatElapsed, nextGroupIndex, pendingStep, positionText } from './workout.ts';
+import { countDone, formatElapsed, isLongWorkout, nextGroupIndex, pendingStep, positionText, startTime } from './workout.ts';
 
 const ex = (id: string, sets = 2) => ({ id, name: id, sets, reps: '8' });
 
@@ -9,6 +9,36 @@ const done = (...sets: number[]) => Object.fromEntries(sets.map(n => [n, { weigh
 describe('formatElapsed', () => {
   it.each([[0, '00:00'], [65, '01:05'], [3661, '1:01:01']])('%i s → %s', (seconds, text) => {
     expect(formatElapsed(seconds)).toBe(text);
+  });
+});
+
+describe('startTime', () => {
+  const now = Date.UTC(2026, 10, 29, 12);
+
+  it('respeta un inicio válido', () => {
+    expect(startTime(now - 3_600_000, now)).toBe(now - 3_600_000);
+    expect(startTime(now, now)).toBe(now);
+  });
+
+  it.each([
+    ['falta', undefined],
+    ['es nulo', null],
+    ['es un texto', '1795600800000'],
+    ['no es un número', NaN],
+    ['es cero', 0],
+    ['es negativo', -5],
+    ['es infinito', -Infinity],
+    ['está en el futuro', now + 1],
+    ['es enorme', 1e20],
+  ])('si %s vale ahora', (_, value) => {
+    expect(startTime(value, now)).toBe(now);
+  });
+});
+
+describe('isLongWorkout', () => {
+  it('es largo solo si pasa de 6 horas', () => {
+    expect(isLongWorkout(6 * 3600)).toBe(false);
+    expect(isLongWorkout(6 * 3600 + 1)).toBe(true);
   });
 });
 

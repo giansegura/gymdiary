@@ -150,6 +150,46 @@ describe('App · versiones', () => {
     expect(stored.every(s => s.planId === 'plan1')).toBe(true);
   });
 
+  it('al guardar un entreno parte de lo guardado, no de lo que cargó esta ventana', async () => {
+    const old = daySession('2026-10-01T10:00:00.000Z', '60');
+    const deleted = daySession('2026-10-08T10:00:00.000Z', '65');
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', JSON.stringify([old, deleted]));
+    const user = userEvent.setup();
+    render(<App />);
+    await startDay(user, 'Día 1');
+    await markNext(user);
+    const corrected = daySession(old.date, '62.5');
+    const added = daySession('2026-10-15T10:00:00.000Z', '70');
+    localStorage.setItem('reps-sessions', JSON.stringify([corrected, added]));
+    await openSummary(user);
+    await user.click(screen.getByRole('button', { name: /^Guardar entreno/ }));
+    expect(await screen.findByText('✓ Entreno guardado')).toBeTruthy();
+    const stored = (JSON.parse(localStorage.getItem('reps-sessions')!) as Session[]).map(s => JSON.stringify(s));
+    expect(stored).toHaveLength(3);
+    expect(stored.slice(0, 2)).toEqual([corrected, added].map(s => JSON.stringify(s)));
+    await user.click(screen.getByRole('button', { name: 'Progreso' }));
+    const rows = [...document.querySelectorAll('.recent-row')].map(row => row.textContent);
+    expect(rows).toHaveLength(3);
+    expect(rows.slice(1)).toEqual([expect.stringContaining('70 kg'), expect.stringContaining('62,5 kg')]);
+  });
+
+  it('dos toques en Guardar entreno lo guardan una sola vez', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await startFirstDay(user);
+    await markNext(user);
+    await openSummary(user);
+    const save = screen.getByRole('button', { name: /^Guardar entreno/ });
+    await act(async () => {
+      save.click();
+      await new Promise(resolve => setTimeout(resolve));
+      expect(save.isConnected).toBe(true);
+      save.click();
+    });
+    expect(JSON.parse(localStorage.getItem('reps-sessions')!)).toHaveLength(1);
+  });
+
   it('no pierde el entreno si no se puede guardar', async () => {
     const { data, storage } = fakeStorage(
       { 'reps-version': '3', 'reps-sessions': JSON.stringify([daySession('2026-10-01T10:00:00.000Z', '60')]) },
@@ -229,14 +269,326 @@ describe('App · tiempo total del entreno', () => {
     expect(localStorage.getItem('reps-wip')).toBeNull();
   });
 
-  it('descartar el entreno sin terminar lo borra y abre el inicio', async () => {
-    localStorage.setItem('reps-wip', JSON.stringify({
-      planId: 'plan1', dayId: 'day1', workout: {}, notes: {}, startedAt: Date.now(),
-    }));
+  const seedWip = (workout: Wip['workout'] = {}) => localStorage.setItem('reps-wip', JSON.stringify({
+    planId: 'plan1', dayId: 'day1', workout, notes: {}, startedAt: Date.now(),
+  }));
+
+  const twoMarked = {
+    squat: { 1: { weight: '60', reps: '8', done: true }, 2: { weight: '60', reps: '8', done: true }, 3: { weight: '60', reps: '', done: false } },
+  };
+
+  it('descartar el entreno sin terminar pregunta, lo borra y abre el inicio', async () => {
+    const user = userEvent.setup();
+    seedWip(twoMarked);
     render(<App />);
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Descartar' }));
+    await user.click(await screen.findByRole('button', { name: 'Descartar' }));
+    const confirm = await screen.findByRole('alertdialog', { name: '¿Descartar el entreno?' });
+    expect(confirm.textContent).toContain('Se perderá este entreno, con 2 series marcadas.');
+    expect(localStorage.getItem('reps-wip')).toBeTruthy();
+    await user.click(within(confirm).getByRole('button', { name: 'Descartar' }));
     expect(await screen.findByRole('button', { name: 'Empezar entreno' })).toBeTruthy();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(localStorage.getItem('reps-wip')).toBeNull();
+  });
+
+  it('también pregunta si no hay ninguna serie marcada', async () => {
+    const user = userEvent.setup();
+    seedWip();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Descartar' }));
+    const confirm = await screen.findByRole('alertdialog', { name: '¿Descartar el entreno?' });
+    expect(confirm.textContent).toContain('Se perderá este entreno.');
+    expect(localStorage.getItem('reps-wip')).toBeTruthy();
+  });
+
+  it.each(['botón', 'Escape'])('cancelar con %s vuelve a la primera pregunta y no borra nada', async (how) => {
+    const user = userEvent.setup();
+    seedWip(twoMarked);
+    const wip = localStorage.getItem('reps-wip');
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Descartar' }));
+    await screen.findByRole('alertdialog', { name: '¿Descartar el entreno?' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancelar' }));
+    if (how === 'botón') await user.keyboard('{Enter}');
+    else await user.keyboard('{Escape}');
+    const first = await screen.findByRole('alertdialog', { name: 'Tienes un entreno sin terminar' });
+    expect(document.activeElement).toBe(within(first).getByRole('button', { name: 'Retomar' }));
+    expect(localStorage.getItem('reps-wip')).toBe(wip);
+    await user.click(within(first).getByRole('button', { name: 'Retomar' }));
+    expect(await screen.findByRole('button', { name: 'Marcar serie 1 de Sentadilla' })).toBeTruthy();
+  });
+});
+
+describe('App · fecha del entreno', () => {
+  const startedYesterday = new Date(2026, 10, 28, 19, 0);
+  const now = new Date(2026, 10, 29, 9, 0);
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(now);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const finishAndSave = async (user: UserEvent) => {
+    await openSummary(user);
+    await user.click(screen.getByRole('button', { name: /^Guardar entreno/ }));
+  };
+
+  const saved = () => (JSON.parse(localStorage.getItem('reps-sessions')!) as Session[]).at(-1)!;
+
+  const resumeWip = async (startedAt: unknown) => {
+    localStorage.setItem('reps-wip', JSON.stringify({
+      planId: 'plan1', dayId: 'day1', workout: { squat: { 1: { weight: '60', reps: '8', done: true } } }, notes: {}, startedAt,
+    }));
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Retomar' }));
+    return user;
+  };
+
+  it('se guarda con la fecha en que empezó', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await startFirstDay(user);
+    await markSet(user, 1);
+    vi.setSystemTime(new Date(2026, 10, 29, 10, 15));
+    await finishAndSave(user);
+    expect(saved().date).toBe(now.toISOString());
+  });
+
+  it('el retomado que empezó ayer se guarda con fecha de ayer y sin tiempo total', async () => {
+    const user = await resumeWip(startedYesterday.getTime());
+    await openSummary(user);
+    expect(screen.queryByRole('timer')).toBeNull();
+    expect(document.querySelector('.summary .kicker')!.textContent).toBe('Día 1 · sábado 28 nov');
+    await user.click(screen.getByRole('button', { name: /^Guardar entreno/ }));
+    expect(saved().date).toBe(startedYesterday.toISOString());
+    expect(await screen.findByRole('button', { name: /^Día 1.*hecho ayer/ })).toBeTruthy();
+  });
+
+  it.each([
+    ['falta', undefined],
+    ['es un texto', 'ayer'],
+    ['es cero', 0],
+    ['es negativo', -1],
+    ['está en el futuro', Date.UTC(2030, 0, 1)],
+    ['es enorme', 1e20],
+  ])('si el inicio guardado %s se guarda igual, con la fecha de ahora', async (_, startedAt) => {
+    const user = await resumeWip(startedAt);
+    await finishAndSave(user);
+    expect(await screen.findByText('✓ Entreno guardado')).toBeTruthy();
+    expect(saved().date).toBe(now.toISOString());
+  });
+});
+
+describe('App · corregir y borrar entrenos', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const older = daySession('2026-11-16T10:00:00.000Z', '60');
+  const newer: Session = {
+    ...daySession('2026-11-23T10:00:00.000Z', '62,5'),
+    exercises: {
+      squat: { 1: { weight: '62,5', reps: '8', done: true }, 2: { weight: '65', reps: '6', done: true } },
+      bench: { 1: { weight: '40', reps: '10', done: true } },
+    },
+  };
+
+  const initial = () => ({ 'reps-version': '3', 'reps-sessions': JSON.stringify([older, newer]) });
+
+  const seed = () => Object.entries(initial()).forEach(([key, value]) => localStorage.setItem(key, value));
+
+  const stored = () => (JSON.parse(localStorage.getItem('reps-sessions')!) as Session[]).map(s => JSON.stringify(s));
+
+  const openNewest = async (user: UserEvent) => {
+    await user.click(await screen.findByRole('button', { name: 'Progreso' }));
+    await user.click(screen.getByRole('button', { name: /^lun 23 nov/ }));
+    return screen.getByRole('dialog', { name: 'Sentadilla' });
+  };
+
+  const changeReps = async (user: UserEvent, value: string) => {
+    const field = screen.getByRole('spinbutton', { name: /^Sentadilla, serie 1, repeticiones/ });
+    await user.clear(field);
+    await user.type(field, value);
+  };
+
+  const rows = () => [...document.querySelectorAll('.recent-row')].map(row => row.textContent);
+
+  const deleteWorkout = async (user: UserEvent) => {
+    await user.click(screen.getByRole('button', { name: /^Borrar todo el entreno/ }));
+    await user.click(screen.getByRole('button', { name: 'Borrar entreno' }));
+  };
+
+  it('corrige las series de un entreno sin tocar el resto', async () => {
+    seed();
+    const user = userEvent.setup();
+    render(<App />);
+    await openNewest(user);
+    await changeReps(user, '5');
+    await user.click(screen.getByRole('button', { name: 'Marcar serie 2 de Sentadilla' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    expect(await screen.findByText('✓ Entreno corregido')).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(stored()).toEqual([
+      JSON.stringify(older),
+      JSON.stringify({
+        ...newer,
+        exercises: { ...newer.exercises, squat: { 1: { weight: '62,5', reps: '5', done: true }, 2: { weight: '', reps: '', done: false } } },
+      }),
+    ]);
+    expect(rows()).toHaveLength(2);
+    expect(rows()[0]).toMatch(/^lun 23 nov.* × 5$/);
+    expect(rows()[1]).toBe('lun 16 nov60 kg × 8');
+  });
+
+  it('puede corregir dos veces seguidas el mismo entreno', async () => {
+    seed();
+    const user = userEvent.setup();
+    render(<App />);
+    await openNewest(user);
+    await changeReps(user, '5');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await user.click(await screen.findByRole('button', { name: /^lun 23 nov/ }));
+    await changeReps(user, '4');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    expect(JSON.parse(stored()[1])).toMatchObject({ exercises: { squat: { 1: { reps: '4' } } } });
+    expect(stored()).toHaveLength(2);
+  });
+
+  it('borra el entreno entero y Hoy y el relleno vuelven al anterior', async () => {
+    seed();
+    const user = userEvent.setup();
+    render(<App />);
+    await openNewest(user);
+    await deleteWorkout(user);
+    expect(await screen.findByText('Entreno borrado')).toBeTruthy();
+    expect(stored()).toEqual([JSON.stringify(older)]);
+    expect(rows()).toEqual(['lun 16 nov60 kg × 8']);
+    await user.click(screen.getByRole('button', { name: 'Hoy' }));
+    await startDay(user, 'Día 1');
+    expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Sentadilla, serie 1, peso en kilos' }).value).toBe('60');
+    expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Sentadilla, serie 2, peso en kilos' }).value).toBe('');
+  });
+
+  const focused = () => (document.activeElement as HTMLElement).textContent;
+
+  const three = [daySession('2026-11-09T10:00:00.000Z', '55'), older, newer];
+
+  const openRow = async (user: UserEvent, date: RegExp) => {
+    await user.click(await screen.findByRole('button', { name: 'Progreso' }));
+    await user.click(screen.getByRole('button', { name: date }));
+  };
+
+  it.each([
+    ['el primero', /^lun 23 nov/, 'lun 16 nov60 kg × 8'],
+    ['el de en medio', /^lun 16 nov/, 'lun 9 nov55 kg × 8'],
+    ['el último', /^lun 9 nov/, 'lun 16 nov60 kg × 8'],
+  ])('al borrar %s el foco queda en una sesión vecina', async (_, date, neighbour) => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', JSON.stringify(three));
+    const user = userEvent.setup();
+    render(<App />);
+    await openRow(user, date);
+    await deleteWorkout(user);
+    expect(await screen.findByText('Entreno borrado')).toBeTruthy();
+    expect(document.activeElement!.className).toContain('recent-row');
+    expect(focused()).toBe(neighbour);
+  });
+
+  it('al borrar el único entreno el foco queda en el desplegable de ejercicio', async () => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', JSON.stringify([older]));
+    const user = userEvent.setup();
+    render(<App />);
+    await openRow(user, /^lun 16 nov/);
+    await deleteWorkout(user);
+    expect(await screen.findByText('Entreno borrado')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'Ejercicio' }));
+  });
+
+  it('al guardar sin series de ese ejercicio el foco queda en una sesión vecina', async () => {
+    seed();
+    const user = userEvent.setup();
+    render(<App />);
+    await openNewest(user);
+    await user.click(screen.getByRole('button', { name: 'Marcar serie 1 de Sentadilla' }));
+    await user.click(screen.getByRole('button', { name: 'Marcar serie 2 de Sentadilla' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    expect(await screen.findByText('✓ Entreno corregido')).toBeTruthy();
+    expect(focused()).toBe('lun 16 nov60 kg × 8');
+  });
+
+  it('al cerrar sin cambios el foco vuelve a su sesión', async () => {
+    seed();
+    const user = userEvent.setup();
+    render(<App />);
+    await openRow(user, /^lun 16 nov/);
+    await user.click(screen.getByRole('button', { name: 'Cerrar' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /^lun 16 nov/ }));
+  });
+
+  it('un entreno guardado después de borrar no devuelve el borrado', async () => {
+    seed();
+    const user = userEvent.setup();
+    render(<App />);
+    await openNewest(user);
+    await deleteWorkout(user);
+    await user.click(screen.getByRole('button', { name: 'Hoy' }));
+    await startDay(user, 'Día 1');
+    await markSet(user, 1);
+    await openSummary(user);
+    await user.click(screen.getByRole('button', { name: /^Guardar entreno/ }));
+    expect(stored()).toHaveLength(2);
+    expect(stored()[0]).toBe(JSON.stringify(older));
+  });
+
+  it('si no se puede escribir, los datos y la hoja se quedan como estaban', async () => {
+    const { data, storage } = fakeStorage(initial(), 'reps-sessions');
+    vi.stubGlobal('localStorage', storage);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    render(<App />);
+    await openNewest(user);
+    await changeReps(user, '5');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    expect(await screen.findByText('✗ No se pudo guardar el cambio')).toBeTruthy();
+    expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: /^Sentadilla, serie 1, repeticiones/ }).value).toBe('5');
+    await deleteWorkout(user);
+    expect(screen.getByRole('alertdialog', { name: '¿Borrar todo el entreno?' })).toBeTruthy();
+    expect(data.get('reps-sessions')).toBe(initial()['reps-sessions']);
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: /^Sentadilla, serie 1, repeticiones/ }).value).toBe('5');
+  });
+
+  it('si otra ventana ha cambiado el entreno no escribe y avisa', async () => {
+    seed();
+    const user = userEvent.setup();
+    render(<App />);
+    await openNewest(user);
+    await changeReps(user, '5');
+    const other = JSON.stringify([older, { ...newer, notes: { squat: 'otra ventana' } }]);
+    localStorage.setItem('reps-sessions', other);
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    expect(await screen.findByText('✗ Este entreno ha cambiado en otra ventana. Recarga la app')).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Sentadilla' })).toBeTruthy();
+    expect(localStorage.getItem('reps-sessions')).toBe(other);
+  });
+
+  it('con datos de una versión más nueva no escribe y lo dice', async () => {
+    seed();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    render(<App />);
+    await openNewest(user);
+    localStorage.setItem('reps-version', '4');
+    await deleteWorkout(user);
+    expect(await screen.findByText(/versión más nueva de Reps/)).toBeTruthy();
+    expect(localStorage.getItem('reps-sessions')).toBe(initial()['reps-sessions']);
   });
 });
 

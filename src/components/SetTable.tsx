@@ -2,7 +2,7 @@ import type { Exercise, SetEntry } from '../lib/types.ts';
 import type { MouseEvent, Ref } from 'react';
 import { useLocale } from '../i18n/context.ts';
 import { Icon } from './Icon.tsx';
-import { WeightInput } from './WeightInput.tsx';
+import { SetRow } from './SetRow.tsx';
 
 const setNumbers = (exercise: Exercise) => Array.from({ length: exercise.sets }, (_, i) => i + 1);
 
@@ -57,62 +57,21 @@ export function SetTable({
           <span />
         </div>
         {setNumbers(exercise).map(n => {
-          const set = sets?.[n] ?? {};
-          const isBW = set.weight === 'PC';
           const active = n === activeSet;
           return (
-            <div
+            <SetRow
               key={n}
-              ref={active ? activeRow : undefined}
-              className={`set-row${set.done ? ' done' : ''}${active ? ' active' : ''}`}
-            >
-              <span className="set-num">{n}</span>
-              <div className="set-cell">
-                {isBW ? (
-                  <button
-                    className="set-input pc"
-                    aria-label={t.setTable.useBodyWeight(n)}
-                    aria-pressed="true"
-                    onClick={() => onTogglePC(exercise.id, n)}
-                  >{t.common.bodyWeight}</button>
-                ) : (
-                  <WeightInput
-                    name={exercise.name}
-                    set={n}
-                    weight={set.weight}
-                    onChange={(value) => onSaveField(exercise.id, n, 'weight', value)}
-                  />
-                )}
-                {exercise.allowBW && active && !isBW && (
-                  <button
-                    className="pc-btn"
-                    aria-label={t.setTable.useBodyWeight(n)}
-                    aria-pressed="false"
-                    onClick={() => onTogglePC(exercise.id, n)}
-                  >{t.common.bodyWeight}</button>
-                )}
-              </div>
-              <input
-                className="set-input"
-                type="number"
-                inputMode="numeric"
-                autoComplete="off"
-                aria-label={t.setTable.repsLabel(exercise.name, n, exercise.reps)}
-                placeholder="—"
-                value={set.reps || ''}
-                onInput={(e) => onSaveField(exercise.id, n, 'reps', e.currentTarget.value)}
-                onChange={() => {}}
-              />
-              <button
-                className="set-check"
-                aria-label={t.setTable.mark(exercise.name, n)}
-                aria-pressed={!!set.done}
-                aria-current={active ? 'step' : undefined}
-                onClick={() => onToggleDone(exercise, n)}
-              >
-                <Icon name="check" size={26} strokeWidth={3} />
-              </button>
-            </div>
+              name={exercise.name}
+              target={exercise.reps}
+              n={n}
+              set={sets?.[n] ?? {}}
+              active={active}
+              rowRef={active ? activeRow : undefined}
+              offerBodyWeight={!!exercise.allowBW && active}
+              onSaveField={(field, value) => onSaveField(exercise.id, n, field, value)}
+              onTogglePC={() => onTogglePC(exercise.id, n)}
+              onToggleDone={() => onToggleDone(exercise, n)}
+            />
           );
         })}
       </div>

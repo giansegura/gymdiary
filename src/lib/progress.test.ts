@@ -201,6 +201,14 @@ describe('recentSessions', () => {
     expect(recentSessions(log, 'p1', 'e1', 2)).toHaveLength(2);
     expect(recentSessions(log, 'p1', 'zz')).toEqual([]);
   });
+
+  it('devuelve hasta 10 y con cada una su entreno', () => {
+    const many = Array.from({ length: 12 }, (_, i) => session(new Date(2026, 8, i + 1, 10), [set(String(i), '8')]));
+    const recent = recentSessions(many, 'p1', 'e1');
+    expect(recent).toHaveLength(10);
+    expect(recent[0].session).toBe(many[11]);
+    expect(recent[9].session).toBe(many[2]);
+  });
 });
 
 describe('progreso en inglés y en libras', () => {

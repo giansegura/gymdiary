@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react';
+import { useBack } from './useBack.ts';
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -6,13 +7,15 @@ const inOpenModal = (el: Element | null) => !!el?.closest('[aria-modal="true"]')
 
 export const useModal = (
   dialogRef: RefObject<HTMLElement | null>,
-  onClose: () => void,
+  onClose?: () => void,
   opener?: HTMLElement | null,
 ) => {
+  useBack(onClose);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        onClose?.();
         return;
       }
       if (e.key !== 'Tab') return;

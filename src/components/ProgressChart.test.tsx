@@ -103,10 +103,52 @@ describe('ProgressChart', () => {
     expect(screen.getByRole('group', { name: 'Periodo' })).toBeTruthy();
   });
 
+  it('si ninguna serie hecha tiene repeticiones lo dice y enseña la sesión para corregirla', async () => {
+    const onOpenSession = vi.fn();
+    const unfilled = session(new Date(2026, 9, 19, 10), '', '');
+    renderChart({ sessions: [unfilled], onOpenSession });
+    expect(screen.getByText('Aún no hay series con repeticiones de este ejercicio')).toBeTruthy();
+    expect(screen.queryByText('Aún no hay entrenos guardados de este ejercicio')).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Evolución' })).toBeNull();
+    expect(document.querySelectorAll('.recent-row')).toHaveLength(1);
+    const row = screen.getByRole('button', { name: /^lun 19 oct/ });
+    await userEvent.setup().click(row);
+    expect(onOpenSession).toHaveBeenCalledWith(unfilled, row);
+  });
+
+  it('sin repeticiones y sin forma de abrirla la sesión se enseña igual', () => {
+    renderChart({ sessions: [session(new Date(2026, 9, 19, 10), '60', '')] });
+    expect(screen.getByText('Aún no hay series con repeticiones de este ejercicio')).toBeTruthy();
+    expect(document.querySelectorAll('div.recent-row')).toHaveLength(1);
+    expect(screen.queryByText('Toca una para corregirla.')).toBeNull();
+  });
+
   it('lista las últimas sesiones, la más reciente primero', () => {
     renderChart();
     const rows = [...screen.getByRole('heading', { level: 3, name: 'Últimas sesiones' }).parentElement!.querySelectorAll('.recent-row')];
     expect(rows.map(row => row.textContent)).toEqual(['lun 19 oct60 kg × 8', 'jue 15 oct50 kg × 8', 'mar 13 oct50 kg × 8']);
+  });
+
+  it('sin forma de abrirlas las sesiones no son botones', () => {
+    renderChart();
+    expect(screen.queryByText('Toca una para corregirla.')).toBeNull();
+    expect(document.querySelectorAll('button.recent-row')).toHaveLength(0);
+    expect(document.querySelectorAll('div.recent-row')).toHaveLength(3);
+  });
+
+  it('con forma de abrirlas cada sesión es un botón que da su entreno', async () => {
+    const onOpenSession = vi.fn();
+    renderChart({ onOpenSession });
+    expect(screen.getByText('Toca una para corregirla.')).toBeTruthy();
+    const row = screen.getByRole('button', { name: /^jue 15 oct/ });
+    await userEvent.setup().click(row);
+    expect(onOpenSession).toHaveBeenCalledWith(twoWeeks[1], row);
+  });
+
+  it('lista dos entrenos con la misma fecha', () => {
+    const onOpenSession = vi.fn();
+    renderChart({ sessions: [twoWeeks[2], { ...twoWeeks[2] }], onOpenSession });
+    expect(document.querySelectorAll('button.recent-row')).toHaveLength(2);
   });
 
   it('cada barra lleva su valor a la vista', () => {
@@ -145,6 +187,12 @@ describe('ProgressChart · en libras', () => {
   it('no marca subida del peso máximo si en lb se ve el mismo número', () => {
     inLb({ sessions: [session(new Date(2026, 9, 13, 10), '60'), session(new Date(2026, 9, 19, 10), '60.4')] });
     expect(screen.getByText('= 0%')).toBeTruthy();
+  });
+
+  it('en inglés dice que no hay series con repeticiones', () => {
+    inLb({ sessions: [session(new Date(2026, 9, 19, 10), '', '')] });
+    expect(screen.getByText('No sets with reps for this exercise yet')).toBeTruthy();
+    expect(document.querySelectorAll('.recent-row')).toHaveLength(1);
   });
 
   it('enseña los entrenos apuntados en lb tal como se apuntaron', () => {

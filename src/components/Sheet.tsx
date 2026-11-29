@@ -7,19 +7,24 @@ type Props = {
   describedBy?: string;
   role?: 'dialog' | 'alertdialog';
   opener?: HTMLElement | null;
-  onClose: () => void;
+  guarded?: boolean;
+  onClose?: () => void;
   children: ReactNode;
 };
 
-export function Sheet({ label, labelledBy, describedBy, role = 'dialog', opener, onClose, children }: Props) {
+export function Sheet({ label, labelledBy, describedBy, role = 'dialog', opener, guarded = false, onClose, children }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   useModal(dialogRef, onClose, opener);
 
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div
+      className="sheet-backdrop"
+      onClick={guarded ? undefined : onClose}
+      onMouseDown={guarded ? (e) => e.preventDefault() : undefined}
+    >
       <div
         ref={dialogRef}
-        className="sheet"
+        className={`sheet${guarded ? ' guarded' : ''}`}
         role={role}
         aria-modal="true"
         aria-label={label}
