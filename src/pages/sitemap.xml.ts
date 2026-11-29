@@ -1,10 +1,9 @@
 import type { APIRoute } from 'astro';
 import { LANGS, landingPath } from '../i18n/langs.ts';
-
-const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+import { escapeXml } from '../lib/xml.ts';
 
 export const GET: APIRoute = ({ site }) => {
-  const absolute = (path: string) => escape(new URL(path, site).href);
+  const absolute = (path: string) => escapeXml(new URL(path, site).href);
   const alternates = [
     ...LANGS.map(code => `    <xhtml:link rel="alternate" hreflang="${code}" href="${absolute(landingPath(code))}"/>`),
     `    <xhtml:link rel="alternate" hreflang="x-default" href="${absolute(import.meta.env.BASE_URL)}"/>`,
