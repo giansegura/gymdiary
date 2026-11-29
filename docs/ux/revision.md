@@ -625,7 +625,7 @@ Un récord es más peso que nunca en ese ejercicio, en series hechas y con repet
     3. Si una prueba en un iPhone real demuestra que los datos se comparten, los puntos 1 y 2 se quitan y el iPhone sigue el momento de Android, con los dos pasos del boceto 08.
   - Los dibujos de los bocetos 08 y 14 son orientativos. La guía actual de Apple, leída en parte, cambia el camino hasta «Compartir» según la disposición de las pestañas, pide desplazar la lista y nombra una opción «Open as Web App». Se ajustan al probar en un iPhone.
   - En los demás navegadores, nada.
-  - Una entrada fija «Instalar la app» en Planes → «Tus datos», donde se pueda (boceto 10). En iPhone abre los tres pasos si ya hay entrenos y los dos si no.
+  - Una entrada fija «Instalar la app» en Planes → «Tus datos», donde se pueda (boceto 10). En iPhone abre los tres pasos si ya hay planes guardados o entrenos y los dos si no.
   - Quien ya pulsó «Entendido» en el aviso de hoy no vuelve a recibir la pregunta; le queda la entrada de Planes.
   - Pulido: capturas en el manifiesto y pantalla de arranque en iOS. El icono adaptable ya está; la marca es de la fase 1.
 - **Lo que se sabe del iPhone:** hay indicios, sin confirmar, de que la app añadida a la pantalla de inicio guarda sus datos aparte de Safari.
@@ -635,7 +635,7 @@ Un récord es más peso que nunca en ese ejercicio, en series hechas y con repet
   - El aviso de hoy llega antes de que haya datos, así que en iPhone cae sin querer en el momento seguro: quitarlo (F01) sin el aviso del punto 1 añadiría el riesgo.
   - No ofrecerlo tampoco sirve: según el README, Safari puede borrar los datos de las webs que no se abren en un tiempo, y las apps instaladas se libran.
   - El punto 1 se aparta de lo que dice la fase 2 en `PENDIENTES.md` («tras el primer entreno, no nada más llegar»); por eso es la decisión 19.
-- **Por qué:** F01, F22 y F23, y que quien instale en un iPhone después de entrenar puede encontrar la app vacía.
+- **Por qué:** F01, F22 y F23, y que quien instale en un iPhone cuando ya tiene planes o entrenos en Safari puede encontrar la app vacía.
 - **Qué cuesta:** pequeño: exportar e importar ya existen. Sin cambiar el formato.
 - **Qué se queda fuera:** tiendas de aplicaciones y notificaciones.
 
@@ -687,10 +687,10 @@ Son páginas fijas en `bocetos/`, a 390 px, con los estilos y las tipografías d
 | ![Boceto 11: entreno en libras con los kilos guardados convertidos](bocetos/11-entreno-lb.png) | ![Boceto 12: hoja para corregir las series de un entreno, con el borrado aparte](bocetos/12-corregir-entreno.png) |
 | Los 62,5 kg guardados se ven como 137,8 lb; hoy se apunta 140. [Página](bocetos/11-entreno-lb.html) | Desmarcar quita una serie; borrar el entreno entero va aparte. [Página](bocetos/12-corregir-entreno.html) |
 
-| 13. Primera vez en iPhone | 14. Instalar en iPhone con entrenos |
+| 13. Primera vez en iPhone | 14. Instalar en iPhone con datos |
 | --- | --- |
 | ![Boceto 13: la pantalla de primera vez con un aviso para añadir la app en iPhone](bocetos/13-primera-vez-iphone.png) | ![Boceto 14: tres pasos para exportar la copia, instalar la app e importarla](bocetos/14-instalar-iphone-con-datos.png) |
-| Bajo la recomendada, un aviso que no bloquea. [Página](bocetos/13-primera-vez-iphone.html) | Con entrenos en Safari: copiar, instalar e importar. [Página](bocetos/14-instalar-iphone-con-datos.html) |
+| Bajo la recomendada, un aviso que no bloquea. [Página](bocetos/13-primera-vez-iphone.html) | Con planes o entrenos en Safari: copiar, instalar e importar. [Página](bocetos/14-instalar-iphone-con-datos.html) |
 
 | 15. Cambiar ejercicio | 16. Resumen con récord |
 | --- | --- |
@@ -724,7 +724,7 @@ Son páginas fijas en `bocetos/`, a 390 px, con los estilos y las tipografías d
 | 16 | kg y lb, convirtiendo al mostrar (formato 3) | Sí, convertir | Imprescindible en inglés (F29), sin falsear lo antiguo | Solo etiqueta: más barato, y falso al cambiar |
 | 17 | Progreso abre en peso máximo y en la última vez | Sí | F21 | Sigue en volumen semanal |
 | 18 | Instalar en Android y Chrome de escritorio: tras guardar un entreno, con botón, entrada en Planes y pulido (capturas en el manifiesto y arranque en iOS) | Sí | F01, F22 y F23 | El aviso sigue siendo lo primero |
-| 19 | En iPhone: un aviso en la pantalla de primera vez y, si ya hay entrenos en Safari, pasos con copia. Se aparta de «no nada más llegar» de la fase 2 | Sí, y probarlo en un iPhone antes de construir; si los datos se comparten, se quita y vale la 18 | Hay indicios, sin confirmar, de que la app instalada no comparte datos con Safari | Quien instale tras entrenar puede abrir una app vacía |
+| 19 | En iPhone: un aviso en la pantalla de primera vez y, si ya hay planes guardados o entrenos en Safari, pasos con copia. Se aparta de «no nada más llegar» de la fase 2 | Sí, y probarlo en un iPhone antes de construir; si los datos se comparten, se quita y vale la 18 | Hay indicios, sin confirmar, de que la app instalada no comparte datos con Safari | Quien instale con planes o entrenos en Safari puede abrir una app vacía |
 | 20 | Accesibilidad: 48 px, «Peso corporal» encima de la tabla, contraste, 14 px, tamaños en rem, cifras del resumen que caben y lector de pantalla | Sí | F24 a F28 y F32 | Cuesta más usarla sudando, con luz fuerte o sin ver |
 | 21 | El botón Atrás cierra o sube un nivel y, en el entreno, pregunta | Sí | F30 | Un gesto sigue sacando de la app a mitad del entreno |
 | 22 | El entreno se fecha por su inicio y, pasadas 6 horas, sale sin tiempo total | Sí | F16 | Un entreno retomado queda con la fecha equivocada |
