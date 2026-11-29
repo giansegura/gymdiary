@@ -41,11 +41,11 @@ of websites you haven't opened in a while, but installed apps are exempt.
 
 ## Development
 
-Requires Node 22 (`nvm use`).
+Requires Node 26 (`nvm use`). Built with Astro and React in TypeScript; `npm run build` type-checks first.
 
 ```bash
 npm install
-npm run dev      # landing at http://localhost:5173/reps/, app at /reps/app/
+npm run dev      # landing at http://localhost:4321/reps/, app at /reps/app/
 npm test         # unit and component tests (Vitest)
 npm run test:e2e # end-to-end tests (Playwright); first run: npx playwright install chromium
 npm run lint

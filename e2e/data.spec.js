@@ -90,6 +90,7 @@ test('cancelar la importación no cambia nada', async ({ page }) => {
 
 test('arranca con datos dañados y guarda una copia aparte', async ({ page }) => {
   await page.goto('./app/');
+  await expect(page.getByRole('button', { name: 'Full Body' })).toBeVisible();
   await page.evaluate(() => {
     localStorage.setItem('reps-plans', '{"activePlanId":"x","plans":[{"id":"x"}]}');
     localStorage.setItem('reps-sessions', '[null]');

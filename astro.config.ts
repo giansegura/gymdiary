@@ -1,0 +1,99 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import react from '@astrojs/react';
+import { AstroPWAIntegration } from '@vite-pwa/astro';
+import type { AstroIntegration } from 'astro';
+import { defineConfig } from 'astro/config';
+
+const base = '/reps/';
+
+const cssName = (originalFileNames: readonly string[]) => {
+  if (originalFileNames.some(name => name.includes('src/pages/app/'))) return 'app';
+  if (originalFileNames.some(name => name.endsWith('src/pages/index@_@astro'))) return 'landing';
+  return '[name]';
+};
+
+const staticImports = (file: string) =>
+  [...readFileSync(file, 'utf8').matchAll(/(?:from|import)\s*"\.\/([^"]+\.js)"/g)].map(match => match[1]);
+
+const collectChunks = (assets: string, name: string, found: Set<string>) => {
+  if (found.has(name)) return;
+  found.add(name);
+  staticImports(join(assets, name)).forEach(dependency => collectChunks(assets, dependency, found));
+};
+
+const dedupeEntries = <T extends { url: string }>(entries: T[]) => ({
+  manifest: entries.filter((entry, index) => entries.findIndex(other => other.url === entry.url) === index),
+  warnings: [],
+});
+
+const preloadAppChunks = (): AstroIntegration => ({
+  name: 'preload-app-chunks',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      const root = fileURLToPath(dir);
+      const page = join(root, 'app', 'index.html');
+      const html = readFileSync(page, 'utf8');
+      const urls = new RegExp(`(?:component|renderer)-url="${base}assets/([^"]+)"`, 'g');
+      const entries = [...html.matchAll(urls)].map(match => match[1]);
+      if (entries.length < 2) throw new Error('preload-app-chunks: the island entry chunks were not found in app/index.html');
+      const chunks = new Set<string>();
+      entries.forEach(name => collectChunks(join(root, 'assets'), name, chunks));
+      if (chunks.size <= entries.length) throw new Error('preload-app-chunks: no shared chunks were found for the island');
+      const links = [...chunks].map(name => `<link rel="modulepreload" href="${base}assets/${name}">`).join('');
+      writeFileSync(page, html.replace('</head>', `${links}</head>`));
+    },
+  },
+});
+
+export default defineConfig({
+  base,
+  build: { assets: 'assets', inlineStylesheets: 'never' },
+  vite: {
+    build: {
+      rollupOptions: {
+        output: {
+          assetFileNames: info =>
+            `assets/${info.names.some(name => name.endsWith('.css')) ? cssName(info.originalFileNames) : '[name]'}-[hash][extname]`,
+        },
+      },
+    },
+  },
+  integrations: [
+    react(),
+    preloadAppChunks(),
+    AstroPWAIntegration({
+      registerType: 'autoUpdate',
+      injectRegister: false,
+      scope: '/reps/app/',
+      includeAssets: ['icon.svg', 'apple-touch-icon-180x180.png'],
+      manifest: {
+        id: '/reps/',
+        start_url: '/reps/app/',
+        scope: '/reps/app/',
+        name: 'Reps',
+        short_name: 'Reps',
+        description: 'Apunta tus series y la próxima vez sabrás cuánto levantaste.',
+        lang: 'es',
+        display: 'standalone',
+        background_color: '#0b0b0c',
+        theme_color: '#0b0b0c',
+        icons: [
+          { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      generateSW: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['index.html', 'assets/landing-*', 'assets/big-shoulders-*', 'assets/barlow-semi-*'],
+        cleanupOutdatedCaches: true,
+        navigateFallback: 'app/index.html',
+        navigateFallbackAllowlist: [/^\/reps\/app\//],
+        manifestTransforms: [dedupeEntries],
+      },
+    }),
+  ],
+});

@@ -20,9 +20,9 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 - **En español y en inglés.**
 - **Que la encuentren en Google:** no compitiendo de frente con Hevy o Strong por «app de gimnasio», sino ganando búsquedas concretas donde una web sencilla y útil es mejor respuesta que una app que hay que instalar.
 
-## Cómo está hoy (28/11/2026)
+## Cómo está hoy (29/11/2026)
 
-- React 19 y Vite, en JavaScript. Es una app instalable (PWA) que funciona sin conexión.
+- React 19 y Astro, en TypeScript. Es una app instalable (PWA) que funciona sin conexión.
 - Una portada en `giansegura.github.io/reps/` y la app en `/reps/app/`, publicadas en GitHub Pages.
 - Interfaz solo en español.
 - **Funciones:**
@@ -169,14 +169,17 @@ Objetivo: que apuntar una serie sea lo más rápido posible y que alguien que ll
 
 ## Fase 3: la nueva base
 
-- [ ] **Pasar a Astro + TypeScript**, con la app como isla de React. La app debe hacer lo mismo que hoy, y los tests unitarios y de Playwright deben seguir pasando.
+- [x] **Pasar a Astro + TypeScript**, con la app como isla de React. La app debe hacer lo mismo que hoy, y los tests unitarios y de Playwright deben seguir pasando.
+  - Hecho (29/11/2026): la portada es HTML estático y la app una isla de React, con las mismas direcciones (`/reps/` y `/reps/app/`). Se comprobó que se conservan los datos guardados y la app instalada, con y sin conexión.
 - [ ] **Dos idiomas:**
   - rutas `/es/` y `/en/`;
   - textos sacados a archivos de traducción;
   - el idioma se elige por el navegador la primera vez y luego se puede cambiar;
   - fechas, números y unidades según el idioma (kg en español, kg o lb a elegir en inglés).
 - [ ] **PWA:** sigue instalándose y funcionando sin conexión.
-- [ ] **Todo al día:** Node LTS más reciente (26), últimas dependencias y Dependabot semanal.
+  - Hecho en parte (29/11/2026): sigue instalándose y funcionando sin conexión con la nueva base en GitHub Pages; falta comprobarlo en Cloudflare Pages.
+- [x] **Todo al día:** Node LTS más reciente (26), últimas dependencias y Dependabot semanal.
+  - Hecho (29/11/2026): Node 26 y dependencias al día salvo TypeScript 7, que aún no admiten typescript-eslint ni @astrojs/check; Dependabot ya era semanal.
 - [ ] **Publicar en Cloudflare Pages** con el dominio nuevo, con vista previa de cada PR y despliegue al mergear en `main`, solo si el CI pasa.
 - [ ] **Construir los cambios de la fase 2.** Las decisiones aprobadas están al final de `docs/ux/revision.md`: todas menos la 6 y la 19.
 - [ ] **Llevarse los datos desde la web vieja.** Esto es importante: los datos de cada usuario están en el navegador asociados a `giansegura.github.io`, y la web nueva no puede leerlos.

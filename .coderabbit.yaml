@@ -16,7 +16,7 @@ reviews:
     title:
       mode: "off"
   path_instructions:
-    - path: "src/**/*.{js,jsx}"
+    - path: "src/**/*.{ts,tsx,astro}"
       instructions: >-
         Convenciones del proyecto: sin comentarios en el código, funciones
         nuevas como const arrow functions, y textos de la interfaz en español
