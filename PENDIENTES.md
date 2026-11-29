@@ -153,16 +153,17 @@ Objetivo: que apuntar una serie sea lo más rápido posible y que alguien que ll
   - un entreno normal: abrir, ver lo de la última vez, apuntar las series y terminar;
   - cambiar un plan a mitad de semana;
   - mirar el progreso de un ejercicio.
-- [ ] **Medir los toques por serie** apuntada: el número clave. Que repetir la serie de la última vez cueste un toque.
-- [ ] **Primera vez:** hoy la app arranca con un único plan por defecto (`src/data/plan.js`). Que la persona elija entre varias rutinas listas (full body, torso-pierna, push-pull-legs…), según los días que entrena, y que la use con un toque. Esto se conecta con las páginas de rutinas de la fase 5.
-- [ ] **Decidir qué entra y qué no:** temporizador de descanso, calculadora de discos y 1RM dentro de la app, unidades kg/lb (imprescindible para el inglés), récords personales. Cada función tiene que ganarse su sitio: la sencillez es el valor de la app.
+- [x] **Medir los toques por serie** apuntada: el número clave. Que repetir la serie de la última vez cueste un toque.
+- [x] **Primera vez:** hoy la app arranca con un único plan por defecto (`src/data/plan.js`). Que la persona elija entre varias rutinas listas (full body, torso-pierna, push-pull-legs…), según los días que entrena, y que la use con un toque. Esto se conecta con las páginas de rutinas de la fase 5.
+- [x] **Decidir qué entra y qué no:** temporizador de descanso, calculadora de discos y 1RM dentro de la app, unidades kg/lb (imprescindible para el inglés), récords personales. Cada función tiene que ganarse su sitio: la sencillez es el valor de la app.
 - [ ] **Instalar en el móvil, aún más fácil:**
   - en Android y en Chrome de escritorio, un botón propio «Instalar la app» que lanza la instalación del navegador directamente;
   - en iPhone, donde no se puede lanzar, un aviso con los dos pasos dibujados («Compartir» y «Añadir a pantalla de inicio»);
   - ofrecerlo en el momento justo (tras el primer entreno, no nada más llegar);
   - icono, nombre y pantalla de arranque cuidados, para que parezca una app de tienda.
-- [ ] **Accesibilidad y móvil:** botones grandes para usar con una mano y sudando, buen contraste en un gimnasio con luz fuerte, y lector de pantalla.
-- [ ] **Resultado:** `docs/ux/revision.md`, con lo encontrado, lo que se cambia y bocetos de las pantallas nuevas, aprobados antes de construir.
+  - Decidido para Android y Chrome de escritorio (decisión 18 de `docs/ux/revision.md`). Falta iPhone: la decisión 19 no se aprobó, así que hay que dibujar el aviso tras el primer entreno y probar en un iPhone si la app instalada conserva lo guardado en Safari.
+- [x] **Accesibilidad y móvil:** botones grandes para usar con una mano y sudando, buen contraste en un gimnasio con luz fuerte, y lector de pantalla.
+- [x] **Resultado:** `docs/ux/revision.md`, con lo encontrado, lo que se cambia y bocetos de las pantallas nuevas, aprobados antes de construir.
 
 **Hecha cuando:** los cambios están decididos y dibujados.
 
@@ -177,7 +178,7 @@ Objetivo: que apuntar una serie sea lo más rápido posible y que alguien que ll
 - [ ] **PWA:** sigue instalándose y funcionando sin conexión.
 - [ ] **Todo al día:** Node LTS más reciente (26), últimas dependencias y Dependabot semanal.
 - [ ] **Publicar en Cloudflare Pages** con el dominio nuevo, con vista previa de cada PR y despliegue al mergear en `main`, solo si el CI pasa.
-- [ ] **Construir los cambios de la fase 2.**
+- [ ] **Construir los cambios de la fase 2.** Las decisiones aprobadas están al final de `docs/ux/revision.md`: todas menos la 6 y la 19.
 - [ ] **Llevarse los datos desde la web vieja.** Esto es importante: los datos de cada usuario están en el navegador asociados a `giansegura.github.io`, y la web nueva no puede leerlos.
   - En la app vieja, un aviso «Nos mudamos» con un botón que abre la nueva y le pasa los datos en la propia dirección (tras `#`, que no viaja a ningún servidor). La nueva los importa.
   - La copia por archivo sigue sirviendo como plan B.
@@ -250,3 +251,4 @@ Las páginas concretas salen de la tabla de la fase 0. Esta es la estructura esp
 ## Historial
 
 - **28/11/2026:** decidido el objetivo (web pública en español e inglés, entrar con Google opcional, SEO a largo plazo) y la base: sin servidor, Drive del usuario, Astro y Cloudflare Pages. Se compra un dominio propio.
+- **29/11/2026:** aprobadas las decisiones de la revisión de uso, menos la 6 (añadir series y cambiar ejercicios durante el entreno) y la 19 (ofrecer la instalación en iPhone nada más llegar).
