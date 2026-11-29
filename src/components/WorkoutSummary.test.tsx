@@ -63,6 +63,13 @@ describe('WorkoutSummary · subidas', () => {
     expect(badge(renderSummary('60.781378', '60.9').container)).toBeNull();
   });
 
+  it.each([
+    ['lb', '60.5', '60.37314445'],
+    ['kg', '60.4', '60.25974635'],
+  ] as const)('en %s no enseña una subida si el peso ha bajado', (unit, last, now) => {
+    expect(badge(renderSummary(last, now, unit).container)).toBeNull();
+  });
+
   it('en español usa la coma', () => {
     expect(badge(renderSummary('60', '62.5', 'kg', 'es').container)).toBe('+2,5 kg');
   });

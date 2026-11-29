@@ -119,6 +119,11 @@ describe('en inglés y en libras', () => {
     expect(formatWeightGain(Number(toStoredWeight('60.9', 'kg')), Number(toStoredWeight('134', 'lb')))).toBeNull();
   });
 
+  it('no dice que ha subido un peso que baja aunque se vea un número mayor', () => {
+    expect(formatWeightGain(Number(toStoredWeight('133.1', 'lb')), 60.5, enLb)).toBeNull();
+    expect(formatWeightGain(Number(toStoredWeight('132.85', 'lb')), 60.4)).toBeNull();
+  });
+
   it('la subida entre dos pesos se calcula en la unidad que se ve', () => {
     expect(formatWeightGain(65, 62.5)).toBe('2,5 kg');
     expect(formatWeightGain(62.6, 62.5)).toBe('0,1 kg');

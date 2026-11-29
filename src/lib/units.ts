@@ -49,7 +49,9 @@ export const isSameWeight = (aKg: number, bKg: number, unit: Unit) =>
   Math.abs(aKg - bKg) < MIN_GAIN_KG - GAIN_TOLERANCE || displayWeight(aKg, unit) === displayWeight(bKg, unit);
 
 export const weightGain = (nowKg: number, beforeKg: number, unit: Unit) =>
-  (isSameWeight(nowKg, beforeKg, unit) ? 0 : Math.max(0, displayWeight(nowKg, unit) - displayWeight(beforeKg, unit)));
+  (nowKg <= beforeKg || isSameWeight(nowKg, beforeKg, unit)
+    ? 0
+    : Math.max(0, displayWeight(nowKg, unit) - displayWeight(beforeKg, unit)));
 
 export const toUnitWeight = (weight: string | undefined, unit: Unit) => {
   const kg = parseNumber(String(weight ?? ''));

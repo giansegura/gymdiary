@@ -274,6 +274,27 @@ describe('margen de 0,1 kg entre pesos', () => {
     expect(weightGain(16, lbTyped('35'), 'lb')).toBe(0);
   });
 
+  it.each([
+    ['lb', '133.1', 60.5],
+    ['kg', '132.85', 60.4],
+  ] as const)('en %s un peso que baja no es una subida aunque se vea un número mayor', (unit, lb, before) => {
+    const now = lbTyped(lb);
+    expect(before - now).toBeGreaterThan(MIN_GAIN_KG);
+    expect(displayWeight(now, unit)).toBeGreaterThan(displayWeight(before, unit));
+    expect(weightGain(now, before, unit)).toBe(0);
+  });
+
+  it.each(['kg', 'lb'] as const)('en %s solo hay subida si el peso sube', (unit) => {
+    const weights = [
+      ...Array.from({ length: 41 }, (_, i) => (590 + i) / 10),
+      ...Array.from({ length: 181 }, (_, i) => lbTyped(String((2600 + i) / 20))),
+    ];
+    const invented = weights.flatMap(before => weights
+      .filter(now => now <= before && weightGain(now, before, unit) !== 0)
+      .map(now => [before, now]));
+    expect(invented).toEqual([]);
+  });
+
   it('da la subida en la unidad en que se enseña y nunca un número negativo', () => {
     expect(weightGain(65, 62.5, 'kg')).toBe(2.5);
     expect(weightGain(lbTyped('145'), 62.5, 'lb')).toBe(7.5);
