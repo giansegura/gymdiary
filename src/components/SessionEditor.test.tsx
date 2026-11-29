@@ -151,6 +151,27 @@ describe('SessionEditor', () => {
     expect(onSave.mock.calls[0][0].exercises.squat[2].weight).toBe('65');
   });
 
+  const description = (field: HTMLElement) => {
+    const id = field.getAttribute('aria-describedby');
+    return id === null ? null : document.getElementById(id)?.textContent;
+  };
+
+  it('el campo que impide guardar queda descrito por el aviso mientras se ve', async () => {
+    const { user } = renderEditor();
+    expect([1, 2, 3].map(n => description(weight(n)))).toEqual([null, null, null]);
+    await pasteInto(user, weight(3), '70,,5');
+    expect(description(weight(3))).toBeNull();
+    await pasteInto(user, weight(2), '12 kg');
+    expect([1, 2, 3].map(n => description(weight(n)))).toEqual([null, NOT_WEIGHT, null]);
+    await user.click(check(3));
+    expect([1, 2, 3].map(n => description(weight(n)))).toEqual([null, NOT_WEIGHT, NOT_WEIGHT]);
+    await user.click(check(2));
+    expect([1, 2, 3].map(n => description(weight(n)))).toEqual([null, null, NOT_WEIGHT]);
+    await user.click(weight(3));
+    await user.keyboard('65');
+    expect([1, 2, 3].map(n => description(weight(n)))).toEqual([null, null, null]);
+  });
+
   it('desmarcar esa serie deja guardar, y solo ella se vacía', async () => {
     const { user, onSave } = renderEditor();
     await pasteInto(user, weight(2), '12 kg');

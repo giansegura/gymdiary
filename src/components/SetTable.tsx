@@ -1,7 +1,7 @@
 import type { Exercise, SetEntry } from '../lib/types.ts';
 import type { LastNote } from '../lib/exerciseHistory.ts';
 import type { Field } from '../lib/logSet.ts';
-import type { MouseEvent, Ref } from 'react';
+import { useId, type MouseEvent, type Ref } from 'react';
 import { useLocale, type LocaleValue } from '../i18n/context.ts';
 import { formatShortDate } from '../lib/format.ts';
 import { Icon } from './Icon.tsx';
@@ -70,6 +70,8 @@ export function SetTable({
   };
   const notice = attemptText() || (setNumbers(exercise).some(isUnreadable) ? t.setTable.notWeight : '');
   const hideLine = !!notice || (superset && !onTurn);
+  const noticeId = useId();
+  const noticeDescribes = (set: number) => notice === t.setTable.notWeight && isUnreadable(set);
 
   return (
     <section className={`exercise${notice ? ' missing' : ''}`} aria-label={exercise.name}>
@@ -92,7 +94,7 @@ export function SetTable({
             ? <>{t.setTable.lastTime} <strong><SetsText sets={lastSets} /></strong></>
             : t.setTable.firstTime}
         </p>
-        <p className="field-message" role="status">{notice}</p>
+        <p id={noticeId} className="field-message" role="status">{notice}</p>
       </div>
       {!superset && previousNote && (
         <p className="note-line">
@@ -128,6 +130,7 @@ export function SetTable({
               rowRef={active ? activeRow : undefined}
               missing={missing(n)}
               unreadable={unreadable(n)}
+              describedBy={noticeDescribes(n) ? noticeId : undefined}
               onMissing={() => onMissing(exercise.id, n)}
               onSaveField={(field, value) => onSaveField(exercise.id, n, field, value)}
               onUnreadable={(text, before) => onUnreadable(exercise.id, n, text, before)}

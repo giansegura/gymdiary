@@ -26,20 +26,27 @@ const isEmpty = (sets: Record<number, SetEntry>) => Object.keys(sets).length ===
 const comparable = (name: unknown) =>
   (typeof name === 'string' ? name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase() : '');
 
-const currentNames = (plans: Plan[], planId: string | undefined) =>
-  new Map([...exercisesFor({ plans }, planId)].reverse().map(exercise => [exercise.id, exercise.name]));
+const currentNames = (plans: Plan[]) =>
+  new Map([...exercisesFor({ plans }, undefined)].reverse().map(exercise => [exercise.id, exercise.name]));
+
+const nameResolver = (plans: Plan[], planId: string | undefined) => {
+  const own = currentNames(plans.filter(p => p.id === planId));
+  const others = currentNames(plans.filter(p => p.id !== planId));
+  return (id: string, saved: string | undefined) =>
+    own.get(id) ?? (planId === undefined ? others.get(id) ?? saved : saved ?? others.get(id));
+};
 
 const hasSets = (session: Session, exerciseId: string) => !!session.exercises?.[exerciseId];
 
 const namedEntries = (sessions: Session[], plans: Plan[], name: string) => {
-  const byPlan = new Map<string | undefined, Map<string, string>>();
-  const namesOf = (planId: string | undefined) => {
-    const names = byPlan.get(planId) ?? currentNames(plans, planId);
-    byPlan.set(planId, names);
-    return names;
+  const byPlan = new Map<string | undefined, ReturnType<typeof nameResolver>>();
+  const resolverFor = (planId: string | undefined) => {
+    const resolve = byPlan.get(planId) ?? nameResolver(plans, planId);
+    byPlan.set(planId, resolve);
+    return resolve;
   };
   return sessions.flatMap(session => Object.keys(session.exercises)
-    .filter(id => hasSets(session, id) && comparable(namesOf(session.planId).get(id) ?? session.names?.[id]) === name)
+    .filter(id => hasSets(session, id) && comparable(resolverFor(session.planId)(id, session.names?.[id])) === name)
     .map(exerciseId => ({ session, exerciseId })));
 };
 

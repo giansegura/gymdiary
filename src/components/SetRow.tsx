@@ -16,6 +16,7 @@ type Props = {
   offerBodyWeight?: boolean;
   missing?: Field[];
   unreadable?: string;
+  describedBy?: string;
   onMissing?: () => void;
   onSaveField: (field: Field, value: string) => void;
   onUnreadable: (text: string, before: string | undefined) => void;
@@ -34,6 +35,7 @@ export const SetRow = ({
   offerBodyWeight = false,
   missing = [],
   unreadable,
+  describedBy,
   onMissing,
   onSaveField,
   onUnreadable,
@@ -69,6 +71,7 @@ export const SetRow = ({
             weight={set.weight}
             marked={!!set.done}
             unreadable={unreadable}
+            describedBy={describedBy}
             onChange={(value) => onSaveField('weight', value)}
             onUnreadable={onUnreadable}
             onLeave={onLeaveWeight}

@@ -1,5 +1,5 @@
 import type { Exercise, Plan, Session, SetEntry } from '../lib/types.ts';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useLocale } from '../i18n/context.ts';
 import { formatShortDate } from '../lib/format.ts';
 import { deletedDay } from '../lib/history.ts';
@@ -42,7 +42,9 @@ export const SessionEditor = ({ plan, session, exercise, color, opener, onSave, 
 
   const change = (n: number, patch: SetEntry) => setDraft(prev => ({ ...prev, [n]: { ...prev[n], ...patch } }));
 
-  const blocked = numbers.some(n => draft[n].done && unreadable[n] !== undefined);
+  const blocks = (n: number) => !!draft[n].done && unreadable[n] !== undefined;
+  const blocked = numbers.some(blocks);
+  const messageId = useId();
 
   const forgetText = (n: number) => setUnreadable(prev =>
     Object.fromEntries(Object.entries(prev).filter(([key]) => Number(key) !== n)));
@@ -135,6 +137,7 @@ export const SessionEditor = ({ plan, session, exercise, color, opener, onSave, 
             set={draft[n]}
             offerBodyWeight={offersBodyWeight(n)}
             unreadable={unreadable[n]}
+            describedBy={blocks(n) ? messageId : undefined}
             onSaveField={(field, value) => saveField(n, field, value)}
             onUnreadable={(text, before) => keepText(n, text, before)}
             onTogglePC={() => togglePC(n)}
@@ -142,7 +145,7 @@ export const SessionEditor = ({ plan, session, exercise, color, opener, onSave, 
           />
         ))}
       </div>
-      <p className="field-message" role="status">{blocked ? t.setTable.notWeight : ''}</p>
+      <p id={messageId} className="field-message" role="status">{blocked ? t.setTable.notWeight : ''}</p>
       <div className="sheet-actions stacked">
         <button className="btn primary" onClick={save}>{t.editSession.save}</button>
         <button className="btn quiet danger-text delete-all" onClick={() => setConfirming(true)}>

@@ -152,6 +152,25 @@ describe('exerciseEntries · por nombre', () => {
     expect(last([logged], { id: 'e1', name: 'Remo' }, 'p1', same)).toBeNull();
   });
 
+  it('borrado de su plan, el nombre guardado gana a otro plan con el mismo id', () => {
+    const shared = [plan('p1', []), plan('p2', [['shared', 'Remo']]), plan('p3', [])];
+    const logged = session(3, { shared: { 1: done('30') } }, { planId: 'p3', names: { shared: 'Sentadilla' } });
+    expect(last([logged], squat, 'p1', shared)!.sets[1].weight).toBe('30');
+    expect(last([logged], { id: 'e1', name: 'Remo' }, 'p1', shared)).toBeNull();
+  });
+
+  it('con el plan del entreno borrado también gana el nombre guardado', () => {
+    const logged = session(3, { x2: { 1: done('30') } }, { planId: 'p9', names: { x2: 'Sentadilla' } });
+    expect(last([logged])!.sets[1].weight).toBe('30');
+    expect(last([logged], { id: 'e1', name: 'Remo' })).toBeNull();
+  });
+
+  it('un entreno sin plan sigue usando antes el nombre de un plan que el guardado', () => {
+    const logged = session(3, { x2: { 1: done('30') } }, { planId: undefined, names: { x2: 'Sentadilla' } });
+    expect(last([logged])).toBeNull();
+    expect(last([logged], { id: 'e1', name: 'Remo' })!.sets[1].weight).toBe('30');
+  });
+
   it('encuentra el ejercicio vuelto a crear en el mismo plan', () => {
     const old = session(3, { old: { 1: done('55') } }, { names: { old: 'Sentadilla' } });
     expect(last([old])!.sets[1].weight).toBe('55');

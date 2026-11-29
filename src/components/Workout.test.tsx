@@ -830,6 +830,37 @@ describe('Workout · un texto que no es un peso', () => {
     expect(section().classList.contains('missing')).toBe(true);
   });
 
+  const description = (field: HTMLElement) => {
+    const id = field.getAttribute('aria-describedby');
+    return id === null ? null : document.getElementById(id)?.textContent;
+  };
+
+  it('el campo queda descrito por el aviso solo mientras el aviso habla de él', async () => {
+    const user = userEvent.setup();
+    render(<Live activeDay={solo} />);
+    expect([description(weight(1)), description(weight(2))]).toEqual([null, null]);
+    await typeOver(user, weight(1), '62,,5');
+    expect([description(weight(1)), description(weight(2))]).toEqual([NOT_WEIGHT, null]);
+    await user.click(check(2));
+    expect([description(weight(1)), description(weight(2))]).toEqual([null, null]);
+    await typeOver(user, weight(2), '7,,');
+    expect([description(weight(1)), description(weight(2))]).toEqual([NOT_WEIGHT, NOT_WEIGHT]);
+    await typeOver(user, weight(1), '60');
+    expect([description(weight(1)), description(weight(2))]).toEqual([null, NOT_WEIGHT]);
+    await typeOver(user, weight(2), '60');
+    expect([description(weight(1)), description(weight(2))]).toEqual([null, null]);
+  });
+
+  it('en un superserie cada campo apunta al aviso de su ejercicio', async () => {
+    const user = userEvent.setup();
+    render(<Live activeDay={dayOf(ex('e1', 'Gemelo', { superset: 'A' }), ex('e2', 'Abdominales', { superset: 'A' }))} />);
+    const fields = ['Gemelo', 'Abdominales']
+      .map(name => screen.getByRole<HTMLInputElement>('textbox', { name: `${name}, serie 1, peso en kilos` }));
+    for (const field of fields) await typeOver(user, field, '7,,');
+    const targets = fields.map(field => document.getElementById(field.getAttribute('aria-describedby')!));
+    expect(targets).toEqual(['Gemelo', 'Abdominales'].map(name => within(screen.getByRole('region', { name })).getByRole('status')));
+  });
+
   it('el peso guardado es el que había al empezar a teclear', async () => {
     const user = userEvent.setup();
     const onSaveField = vi.fn();

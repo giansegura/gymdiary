@@ -21,12 +21,13 @@ type Props = {
   weight: string | undefined;
   marked: boolean;
   unreadable?: string;
+  describedBy?: string;
   onChange: (value: string) => void;
   onUnreadable: (text: string, before: string | undefined) => void;
   onLeave?: () => void;
 };
 
-export const WeightInput = ({ ref, name, set, weight, marked, unreadable, onChange, onUnreadable, onLeave }: Props) => {
+export const WeightInput = ({ ref, name, set, weight, marked, unreadable, describedBy, onChange, onUnreadable, onLeave }: Props) => {
   const { t, lang, unit } = useLocale();
   const [draft, setDraft] = useState<Draft | null>(null);
 
@@ -70,6 +71,7 @@ export const WeightInput = ({ ref, name, set, weight, marked, unreadable, onChan
       autoComplete="off"
       aria-label={t.setTable.weight(name, set, unit)}
       aria-invalid={unreadable !== undefined}
+      aria-describedby={describedBy}
       placeholder="—"
       value={value}
       onInput={(e) => onInput(e.currentTarget.value)}
