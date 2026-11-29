@@ -1,8 +1,9 @@
-import type { Day, Exercise, Session } from '../lib/types.ts';
+import type { Day, Exercise, Plan, Session } from '../lib/types.ts';
 import { useState } from 'react';
 import { useLocale, type LocaleValue } from '../i18n/context.ts';
 import { daysAgo, formatDayAgo, formatLongDate, formatShortDate, formatWeight } from '../lib/format.ts';
-import { latestExerciseEntry, latestSession } from '../lib/session.ts';
+import { exerciseEntries, fillSets, lastTime } from '../lib/exerciseHistory.ts';
+import { latestSession } from '../lib/session.ts';
 import { groupExercises } from '../lib/superset.ts';
 import { suggestDay } from '../lib/today.ts';
 import { Icon } from './Icon.tsx';
@@ -25,12 +26,13 @@ const dayMeta = (sessions: Session[], planId: string | undefined, day: Day, now:
   ].join(' · ');
 };
 
-type ExerciseListProps = { day: Day; planId: string | undefined; sessions: Session[] };
+type ExerciseListProps = { day: Day; plans: Plan[]; planId: string | undefined; sessions: Session[] };
 
-function ExerciseList({ day, planId, sessions }: ExerciseListProps) {
+function ExerciseList({ day, plans, planId, sessions }: ExerciseListProps) {
   const locale = useLocale();
   const row = (ex: Exercise) => {
-    const weight = formatWeight(latestExerciseEntry(sessions, planId, ex.id)?.sets?.[1]?.weight, locale);
+    const last = lastTime(exerciseEntries(sessions, plans, planId, ex));
+    const weight = formatWeight(fillSets(last, 1)[1]?.weight, locale);
     return (
       <li key={ex.id} className="hero-ex">
         <span className="hero-ex-main">
@@ -71,6 +73,7 @@ function OtherDay({ day, text, onPick }: OtherDayProps) {
 
 type Props = {
   plan: Day[];
+  plans: Plan[];
   planId: string | undefined;
   planName: string;
   sessions: Session[];
@@ -80,7 +83,7 @@ type Props = {
   onOpenPlan: () => void;
 };
 
-export function Home({ plan, planId, planName, sessions, now = new Date(), onStartWorkout, onOpenPlans, onOpenPlan }: Props) {
+export function Home({ plan, plans, planId, planName, sessions, now = new Date(), onStartWorkout, onOpenPlans, onOpenPlan }: Props) {
   const locale = useLocale();
   const { t } = locale;
   const [chosenId, setChosenId] = useState<string | null>(null);
@@ -138,7 +141,7 @@ export function Home({ plan, planId, planName, sessions, now = new Date(), onSta
           {!done && (
             <>
               <p className="hero-meta">{dayMeta(sessions, planId, hero, now, locale)}</p>
-              <ExerciseList day={hero} planId={planId} sessions={sessions} />
+              <ExerciseList day={hero} plans={plans} planId={planId} sessions={sessions} />
               <button className="btn primary big" onClick={() => onStartWorkout(hero)}>{t.home.start}</button>
             </>
           )}
@@ -151,7 +154,7 @@ export function Home({ plan, planId, planName, sessions, now = new Date(), onSta
             <span className="dot big" style={{ background: upcoming.color }} />
             {upcoming.label}
           </p>
-          <ExerciseList day={upcoming} planId={planId} sessions={sessions} />
+          <ExerciseList day={upcoming} plans={plans} planId={planId} sessions={sessions} />
           <button className="btn outline" onClick={() => onStartWorkout(upcoming)}>{t.home.startDay(upcoming.label)}</button>
         </section>
       )}

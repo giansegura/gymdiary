@@ -37,8 +37,9 @@ of websites you haven't opened in a while, but installed apps are exempt.
 
 - Several training plans, one active at a time.
 - Plans you can duplicate; days and exercises you can edit and reorder.
-- Each workout is pre-filled from your last session of that day.
-- Notes per exercise, carried over to the next session.
+- Each workout is pre-filled with the sets you did last time, also after
+  duplicating a plan.
+- Notes per exercise, shown with their date the next time you do it.
 - Saved workouts can be corrected or deleted from Progress.
 - Spanish and English, with kg or lb. Each workout keeps the unit it was
   logged in and weights are converted when shown (rounded to real plates), so

@@ -40,7 +40,7 @@ test('progreso desde el inicio', async ({ page }) => {
 test('progreso desde el entreno sin perderlo', async ({ page }) => {
   await page.getByRole('button', { name: /^Día 1/ }).click();
   await page.getByRole('button', { name: 'Empezar entreno' }).click();
-  const weight = page.getByRole('spinbutton', { name: 'Sentadilla, serie 1, peso en kilos' });
+  const weight = page.getByRole('textbox', { name: 'Sentadilla, serie 1, peso en kilos' });
   await weight.fill('40');
   await page.getByRole('button', { name: 'Notas y progreso de Sentadilla' }).click();
   await page.getByRole('button', { name: 'Ver progreso' }).click();

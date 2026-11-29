@@ -37,6 +37,12 @@ const openSummary = async (user: UserEvent) => {
 const markSet = (user: UserEvent, set: number, exercise = 'Sentadilla') =>
   user.click(screen.getByRole('button', { name: `Marcar serie ${set} de ${exercise}` }));
 
+const logSet = async (user: UserEvent, set: number, exercise = 'Sentadilla') => {
+  await user.type(screen.getByRole('textbox', { name: `${exercise}, serie ${set}, peso en kilos` }), '60');
+  await user.type(screen.getByRole('spinbutton', { name: new RegExp(`^${exercise}, serie ${set}, repeticiones`) }), '8');
+  await markSet(user, set, exercise);
+};
+
 const nextUp = () => screen.getByRole('button', { current: 'step' }).getAttribute('aria-label');
 
 const markNext = (user: UserEvent) => user.click(screen.getByRole('button', { current: 'step' }));
@@ -178,7 +184,7 @@ describe('App · versiones', () => {
     const user = userEvent.setup();
     render(<App />);
     await startFirstDay(user);
-    await markNext(user);
+    await logSet(user, 1);
     await openSummary(user);
     const save = screen.getByRole('button', { name: /^Guardar entreno/ });
     await act(async () => {
@@ -199,7 +205,7 @@ describe('App · versiones', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const user = userEvent.setup();
     render(<App />);
-    await startFirstDay(user);
+    await startDay(user, 'Día 1');
     await markNext(user);
     await openSummary(user);
     await user.click(screen.getByRole('button', { name: /^Guardar entreno/ }));
@@ -224,7 +230,7 @@ describe('App · tiempo total del entreno', () => {
     await startFirstDay(user);
     const { startedAt } = storedWip();
     expect(startedAt).toBeGreaterThanOrEqual(before);
-    await user.type(screen.getByRole('spinbutton', { name: /^Sentadilla, serie 1, peso/ }), '60');
+    await user.type(screen.getByRole('textbox', { name: /^Sentadilla, serie 1, peso/ }), '60');
     expect(storedWip().startedAt).toBe(startedAt);
   });
 
@@ -353,7 +359,7 @@ describe('App · fecha del entreno', () => {
     const user = userEvent.setup();
     render(<App />);
     await startFirstDay(user);
-    await markSet(user, 1);
+    await logSet(user, 1);
     vi.setSystemTime(new Date(2026, 10, 29, 10, 15));
     await finishAndSave(user);
     expect(saved().date).toBe(now.toISOString());
@@ -471,8 +477,8 @@ describe('App · corregir y borrar entrenos', () => {
     expect(rows()).toEqual(['lun 16 nov60 kg × 8']);
     await user.click(screen.getByRole('button', { name: 'Hoy' }));
     await startDay(user, 'Día 1');
-    expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Sentadilla, serie 1, peso en kilos' }).value).toBe('60');
-    expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Sentadilla, serie 2, peso en kilos' }).value).toBe('');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Sentadilla, serie 1, peso en kilos' }).value).toBe('60');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Sentadilla, serie 2, peso en kilos' }).value).toBe('60');
   });
 
   const focused = () => (document.activeElement as HTMLElement).textContent;
@@ -606,8 +612,10 @@ describe('App · descanso automático', () => {
   const wait = (ms: number) => {
     void act(() => vi.advanceTimersByTime(ms));
   };
-  const firstSet = (name: string) =>
-    screen.getByRole<HTMLInputElement>('spinbutton', { name: new RegExp(`^Sentadilla, serie 1, ${name}`) });
+  const firstSet = (name: 'peso' | 'repeticiones') => screen.getByRole<HTMLInputElement>(
+    name === 'peso' ? 'textbox' : 'spinbutton',
+    { name: new RegExp(`^Sentadilla, serie 1, ${name}`) },
+  );
 
   const startDay1 = async (user: UserEvent) => {
     render(<App />);
@@ -626,7 +634,7 @@ describe('App · descanso automático', () => {
   it('arranca al marcar una serie como hecha', async () => {
     const user = userEvent.setup();
     await startDay1(user);
-    await markSet(user, 1);
+    await logSet(user, 1);
     wait(4000);
     expect(rest()).toBe('00:04');
   });
@@ -653,7 +661,7 @@ describe('App · descanso automático', () => {
     localStorage.setItem('reps-plans', JSON.stringify(plans));
     const user = userEvent.setup();
     await startDay1(user);
-    await markSet(user, 1);
+    await logSet(user, 1);
     wait(59_000);
     expect(over()).toBeNull();
     wait(1000);
@@ -661,7 +669,7 @@ describe('App · descanso automático', () => {
     await markSet(user, 2);
     await markSet(user, 3);
     expect(screen.getByRole('heading', { level: 1, name: 'Press de banca' })).toBeTruthy();
-    await markSet(user, 1, 'Press de banca');
+    await logSet(user, 1, 'Press de banca');
     wait(61_000);
     expect(over()).toBeNull();
     wait(59_000);
@@ -670,8 +678,10 @@ describe('App · descanso automático', () => {
 });
 
 describe('App · series precargadas del último entreno', () => {
-  const field = (name: string) =>
-    screen.getByRole<HTMLInputElement>('spinbutton', { name: new RegExp(`^Sentadilla, serie 1, ${name}`) });
+  const field = (name: 'peso' | 'repeticiones') => screen.getByRole<HTMLInputElement>(
+    name === 'peso' ? 'textbox' : 'spinbutton',
+    { name: new RegExp(`^Sentadilla, serie 1, ${name}`) },
+  );
   const doneCount = () => screen.getByText(/series hechas$/).textContent;
 
   const startDay1WithHistory = async (user: UserEvent, session: Session = daySession('2026-10-01T10:00:00.000Z', '60')) => {
@@ -696,7 +706,7 @@ describe('App · series precargadas del último entreno', () => {
     const user = userEvent.setup();
     await startDay1WithHistory(user);
     await user.type(field('peso'), '5');
-    expect(field('peso').value).toBe('605');
+    expect(field('peso').value).toBe('5');
     expect(doneCount()).toMatch(/^0 de 15 /);
   });
 
@@ -728,7 +738,7 @@ describe('App · progreso en el entreno', () => {
     const user = userEvent.setup();
     render(<App />);
     await startFirstDay(user);
-    const weight = () => screen.getByRole<HTMLInputElement>('spinbutton', { name: /^Sentadilla, serie 1, peso/ });
+    const weight = () => screen.getByRole<HTMLInputElement>('textbox', { name: /^Sentadilla, serie 1, peso/ });
     await user.type(weight(), '60');
     await user.click(screen.getByRole('button', { name: 'Notas y progreso de Sentadilla' }));
     await user.click(screen.getByRole('button', { name: 'Ver progreso' }));
@@ -810,7 +820,7 @@ describe('App · otra versión más nueva actualiza los datos durante la sesión
     const user = userEvent.setup();
     render(<App />);
     await startFirstDay(user);
-    await markSet(user, 1);
+    await logSet(user, 1);
     localStorage.setItem('reps-version', '4');
     await openSummary(user);
     await user.click(screen.getByRole('button', { name: /^Guardar entreno/ }));
@@ -1085,10 +1095,319 @@ describe('App · editar ejercicio', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Superserie · ronda 1 de 3' })).toBeTruthy();
     expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['Sentadilla', 'Press de banca']);
     expect(nextUp()).toBe('Marcar serie 1 de Sentadilla');
-    await markSet(user, 1);
+    await logSet(user, 1);
     expect(nextUp()).toBe('Marcar serie 1 de Press de banca');
-    await markSet(user, 1, 'Press de banca');
+    await logSet(user, 1, 'Press de banca');
     expect(nextUp()).toBe('Marcar serie 2 de Sentadilla');
     expect(screen.getByRole('heading', { level: 1, name: 'Superserie · ronda 2 de 3' })).toBeTruthy();
+  });
+});
+
+describe('App · copiar, arrastrar y lo que se guarda', () => {
+  const weight = (set: number, exercise = 'Sentadilla') =>
+    screen.getByRole<HTMLInputElement>('textbox', { name: `${exercise}, serie ${set}, peso en kilos` });
+  const reps = (set: number, exercise = 'Sentadilla') =>
+    screen.getByRole<HTMLInputElement>('spinbutton', { name: new RegExp(`^${exercise}, serie ${set}, repeticiones`) });
+  const table = () => [1, 2, 3].map(n => `${weight(n).value}×${reps(n).value}`);
+  const wip = () => JSON.parse(localStorage.getItem('reps-wip')!) as Wip;
+
+  const retype = async (user: UserEvent, field: HTMLInputElement, text: string) => {
+    await user.click(field);
+    await user.keyboard(text);
+  };
+
+  const seed = (sessions: Session[]) => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', JSON.stringify(sessions));
+  };
+
+  it('la primera vez cada serie copia la anterior al marcarla', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await startFirstDay(user);
+    await logSet(user, 1);
+    expect(table()).toEqual(['60×8', '60×8', '×']);
+    await markSet(user, 2);
+    expect(table()).toEqual(['60×8', '60×8', '60×8']);
+    expect(wip().baseline!.squat).toEqual({ 1: { weight: '60' }, 2: { weight: '60' }, 3: { weight: '60' } });
+  });
+
+  it('subir el peso al marcar cambia las pendientes y la sesión guardada no lleva el anterior', async () => {
+    seed([daySession('2026-10-01T10:00:00.000Z', '60')]);
+    const user = userEvent.setup();
+    render(<App />);
+    await startDay(user, 'Día 1');
+    expect(table()).toEqual(['60×8', '60×8', '60×8']);
+    expect(wip().baseline!.squat).toEqual({ 1: { weight: '60' }, 2: { weight: '60' }, 3: { weight: '60' } });
+    await retype(user, weight(1), '62,5');
+    expect(table()).toEqual(['62,5×8', '60×8', '60×8']);
+    await markSet(user, 1);
+    expect(table()).toEqual(['62,5×8', '62,5×8', '62,5×8']);
+    await openSummary(user);
+    await user.click(screen.getByRole('button', { name: /^Guardar entreno/ }));
+    await screen.findByText('✓ Entreno guardado');
+    const saved = (JSON.parse(localStorage.getItem('reps-sessions')!) as Session[]).at(-1)!;
+    expect(Object.keys(saved).sort()).toEqual(['date', 'dayId', 'exercises', 'names', 'notes', 'planId', 'unit']);
+    expect(saved.exercises.squat[3]).toEqual({ weight: '62.5', reps: '8', done: false });
+  });
+
+  it('corregir el peso de una serie marcada cambia las pendientes al salir del campo', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await startFirstDay(user);
+    await retype(user, weight(1), '625');
+    await user.type(reps(1), '8');
+    await markSet(user, 1);
+    expect(table()).toEqual(['625×8', '625×8', '×']);
+    await retype(user, weight(1), '62.5');
+    expect(weight(2).value).toBe('625');
+    await user.tab();
+    expect(table()).toEqual(['62,5×8', '62,5×8', '×']);
+    expect(wip().workout.squat[2].weight).toBe('62.5');
+  });
+
+  it('cambiar de ejercicio sin salir del campo también corrige las pendientes', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await startFirstDay(user);
+    await retype(user, weight(1), '625');
+    await user.type(reps(1), '8');
+    await markSet(user, 1);
+    await retype(user, weight(1), '62.5');
+    expect(weight(2).value).toBe('625');
+    fireEvent.click(screen.getByRole('button', { name: 'Ejercicio siguiente' }));
+    expect(wip().workout.squat[2].weight).toBe('62.5');
+    fireEvent.click(screen.getByRole('button', { name: 'Ejercicio anterior' }));
+    expect(table()).toEqual(['62,5×8', '62,5×8', '×']);
+  });
+
+  it('la nota de hoy empieza vacía y la anterior se ve con su fecha', async () => {
+    seed([{ ...daySession('2026-11-16T10:00:00.000Z', '60'), notes: { squat: 'Bajar más despacio' } }]);
+    const user = userEvent.setup();
+    render(<App />);
+    await startDay(user, 'Día 1');
+    expect(wip().notes).toEqual({});
+    expect(screen.getByText('Nota del lun 16 nov: «Bajar más despacio».')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Notas y progreso de Sentadilla' })).toBeTruthy();
+  });
+
+  it('un entreno a medias sin peso anterior conserva sus notas y arrastra desde lo que tenía', async () => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-wip', JSON.stringify({
+      planId: 'plan1',
+      dayId: 'day1',
+      workout: { squat: { 1: { weight: '60', reps: '8', done: true }, 2: { weight: '60', reps: '8', done: false }, 3: { weight: '', reps: '', done: false } } },
+      notes: { squat: 'copiada' },
+      startedAt: Date.now(),
+    }));
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Retomar' }));
+    expect(screen.getByRole('button', { name: 'Notas y progreso de Sentadilla, con nota de hoy' })).toBeTruthy();
+    await retype(user, weight(1), '65');
+    await user.tab();
+    expect(table()).toEqual(['65×8', '65×8', '×']);
+    await markSet(user, 2);
+    expect(table()).toEqual(['65×8', '65×8', '65×8']);
+  });
+
+  it('tras duplicar el plan el relleno se encuentra por el nombre', async () => {
+    seed([daySession('2026-11-16T10:00:00.000Z', '60')]);
+    const user = userEvent.setup();
+    render(<App />);
+    await openPlans(user);
+    await user.click(screen.getByRole('button', { name: 'Duplicar Full Body' }));
+    await user.click(screen.getByRole('button', { name: 'Activar Full Body (copia)' }));
+    await startFirstDay(user);
+    expect(table()).toEqual(['60×8', '60×8', '60×8']);
+    expect(screen.getByRole('region', { name: 'Sentadilla' }).querySelector('.last-line')!.textContent).toBe('Última vez: 60 kg × 8');
+  });
+});
+
+describe('App · un texto que no es un peso no llega a los datos', () => {
+  const weight = (set = 1, exercise = 'Sentadilla') =>
+    screen.getByRole<HTMLInputElement>('textbox', { name: `${exercise}, serie ${set}, peso en kilos` });
+  const reps = (set = 1, exercise = 'Sentadilla') =>
+    screen.getByRole<HTMLInputElement>('spinbutton', { name: new RegExp(`^${exercise}, serie ${set}, repeticiones`) });
+  const wip = () => JSON.parse(localStorage.getItem('reps-wip')!) as Wip;
+  const sessions = () => JSON.parse(localStorage.getItem('reps-sessions')!) as Session[];
+  const check = (set: number) => screen.getByRole('button', { name: `Marcar serie ${set} de Sentadilla` });
+  const notice = () => within(screen.getByRole('region', { name: 'Sentadilla' })).getByRole('status').textContent;
+  const tap = (name: string | RegExp) => user.click(screen.getByRole('button', { name }));
+  let user: UserEvent;
+
+  const replace = async (field: HTMLInputElement, text: string) => {
+    await user.click(field);
+    await user.paste(text);
+  };
+
+  const typeOver = async (field: HTMLInputElement, text: string) => {
+    await user.click(field);
+    await user.keyboard(text);
+  };
+
+  const seed = (list: Session[], unit?: string) => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', JSON.stringify(list));
+    if (unit) localStorage.setItem('reps-unit', unit);
+  };
+
+  const threeSets = (set: { weight: string; reps: string }): Session => ({
+    ...daySession('2026-11-16T10:00:00.000Z', set.weight),
+    exercises: { squat: Object.fromEntries([1, 2, 3].map(n => [n, { ...set, done: true }])) },
+  });
+
+  const startWithMarked = async () => {
+    seed([threeSets({ weight: '62.5', reps: '8' })]);
+    user = userEvent.setup();
+    const view = render(<App />);
+    await startDay(user, 'Día 1');
+    await markSet(user, 1);
+    return view;
+  };
+
+  const saveAndStartAgain = async () => {
+    await openSummary(user);
+    await tap(/^Guardar entreno/);
+    await screen.findByText('✓ Entreno guardado');
+    expect(sessions().at(-1)!.exercises.squat[1]).toEqual({ weight: '62.5', reps: '8', done: true });
+    await tap('Repetir este día');
+    expect([1, 2, 3].map(n => weight(n).value)).toEqual(['62,5', '62,5', '62,5']);
+  };
+
+  const UNREADABLE = ['62,,5', '65,,5', '12 kg', '1.000,5', ',', '-'];
+
+  it.each(UNREADABLE)('una serie marcada conserva su peso al teclear %s, y así se guarda', async (text) => {
+    await startWithMarked();
+    await typeOver(weight(), text);
+    expect(weight().value).toBe(text);
+    expect(weight().getAttribute('aria-invalid')).toBe('true');
+    expect(notice()).toBe('Ese peso no es un número');
+    expect(wip().workout.squat[1]).toEqual({ weight: '62.5', reps: '8', done: true });
+    await user.tab();
+    expect(wip().workout.squat[1].weight).toBe('62.5');
+    expect(wip().workout.squat[2].weight).toBe('62.5');
+    await saveAndStartAgain();
+  });
+
+  it.each(UNREADABLE)('al pegar %s en una serie marcada tampoco se pierde', async (text) => {
+    await startWithMarked();
+    await replace(weight(), text);
+    expect(weight().value).toBe(text);
+    expect(wip().workout.squat[1].weight).toBe('62.5');
+    await saveAndStartAgain();
+  });
+
+  it('cambiar de ejercicio y volver conserva el peso y el texto', async () => {
+    await startWithMarked();
+    await typeOver(weight(), '65,,5');
+    await tap('Ejercicio siguiente');
+    await tap('Ejercicio anterior');
+    expect(weight().value).toBe('65,,5');
+    expect(notice()).toBe('Ese peso no es un número');
+    expect(wip().workout.squat[1].weight).toBe('62.5');
+    await saveAndStartAgain();
+  });
+
+  it('también desde el índice y al volver del resumen', async () => {
+    await startWithMarked();
+    await typeOver(weight(), '65,,5');
+    await tap(/Ver todos los ejercicios/);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Press de banca/ }));
+    await openSummary(user);
+    await tap('Seguir entrenando');
+    await tap('Ejercicio anterior');
+    expect(weight().value).toBe('65,,5');
+    expect(wip().workout.squat[1].weight).toBe('62.5');
+    await saveAndStartAgain();
+  });
+
+  it('al saltar solo al siguiente ejercicio el peso marcado sigue', async () => {
+    await startWithMarked();
+    await typeOver(weight(), '65,,5');
+    await markSet(user, 2);
+    await markSet(user, 3);
+    expect(screen.getByRole('heading', { level: 1, name: 'Press de banca' })).toBeTruthy();
+    expect(wip().workout.squat[1].weight).toBe('62.5');
+    await saveAndStartAgain();
+  });
+
+  it('al reabrir la app el campo enseña el peso guardado, sin marcarlo como ilegible', async () => {
+    const view = await startWithMarked();
+    await typeOver(weight(), '65,,5');
+    view.unmount();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Retomar' }));
+    expect(weight().value).toBe('62,5');
+    expect(weight().getAttribute('aria-invalid')).toBe('false');
+    expect(notice()).toBe('');
+  });
+
+  it('en lb el peso guardado queda exactamente como estaba', async () => {
+    seed([{ ...threeSets({ weight: '140', reps: '8' }), unit: 'lb' }], 'lb');
+    user = userEvent.setup();
+    render(<App />);
+    await startDay(user, 'Día 1');
+    const field = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Sentadilla, serie 1, peso en libras' });
+    await markSet(user, 1);
+    const before = wip().workout.squat[1];
+    await typeOver(field(), '145,,5');
+    await user.tab();
+    expect(wip().workout.squat[1]).toEqual(before);
+    await openSummary(user);
+    await tap(/^Guardar entreno/);
+    await screen.findByText('✓ Entreno guardado');
+    expect(sessions().at(-1)!.exercises.squat[1]).toEqual({ weight: '140', reps: '8', done: true });
+  });
+
+  it.each([
+    ['marcarla', 1],
+    ['marcarla y desmarcarla', 2],
+  ])('sin salir del campo, un texto así tras %s no deshace el peso con el que se marcó', async (_, taps) => {
+    seed([threeSets({ weight: '60', reps: '8' })]);
+    user = userEvent.setup();
+    render(<App />);
+    await startDay(user, 'Día 1');
+    await typeOver(weight(), '65');
+    for (let i = 0; i < taps; i++) fireEvent.click(check(1));
+    expect(document.activeElement).toBe(weight());
+    await user.keyboard(',,5');
+    expect(weight().value).toBe('65,,5');
+    expect(wip().workout.squat[1].weight).toBe('65');
+    await user.tab();
+    expect([1, 2, 3].map(n => wip().workout.squat[n].weight)).toEqual(['65', '65', '65']);
+  });
+
+  it('sin salir del campo, tras desmarcar una serie y escribir, un texto así vuelve al peso de antes de escribir', async () => {
+    await startWithMarked();
+    await user.click(weight());
+    fireEvent.click(check(1));
+    await user.keyboard('65');
+    fireEvent.click(check(1));
+    await user.keyboard(',,');
+    expect(wip().workout.squat[1]).toEqual({ weight: '65', reps: '8', done: true });
+  });
+
+  it.each([
+    ['la primera vez, al copiar', null, '60'],
+    ['con historial, al arrastrar', { weight: '60', reps: '8' }, '65'],
+    ['sin peso la última vez, al arrastrar', { weight: '', reps: '8' }, '5'],
+  ])('el texto de la serie 2 sigue %s', async (_, last, typed) => {
+    seed(last ? [threeSets(last)] : []);
+    user = userEvent.setup();
+    render(<App />);
+    if (last) await startDay(user, 'Día 1');
+    else await startFirstDay(user);
+    await typeOver(weight(2), '7,,5');
+    await typeOver(weight(1), typed);
+    if (!last) await typeOver(reps(1), '8');
+    await markSet(user, 1);
+    expect(weight(2).value).toBe('7,,5');
+    expect(weight(2).getAttribute('aria-invalid')).toBe('true');
+    expect(check(2).closest('.set-row')!.classList.contains('blank')).toBe(true);
+    await markSet(user, 2);
+    expect(check(2).getAttribute('aria-pressed')).toBe('false');
+    expect(document.activeElement).toBe(weight(2));
+    expect(notice()).toBe('Ese peso no es un número');
   });
 });

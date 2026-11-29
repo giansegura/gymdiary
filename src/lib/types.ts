@@ -56,6 +56,7 @@ export type Wip = {
   notes: Notes;
   startedAt: number;
   unit?: Unit;
+  baseline?: Workout;
 };
 
 export type StoredData = {

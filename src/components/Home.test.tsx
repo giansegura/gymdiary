@@ -16,7 +16,18 @@ const session = (dayId: string, date: Date, exercises: Workout = {}, planId = 'p
 const week = [day('d1', 'Día 1', [ex('e1')]), day('d2', 'Día 2', [ex('e2')]), day('d3', 'Día 3', [ex('e3')])];
 
 const renderHome = (plan: Day[], props: Partial<ComponentProps<typeof Home>> = {}) => render(
-  <Home plan={plan} planId="p1" planName="Full Body" sessions={[]} now={now} onStartWorkout={vi.fn()} onOpenPlans={vi.fn()} onOpenPlan={vi.fn()} {...props} />,
+  <Home
+    plan={plan}
+    plans={[{ id: 'p1', name: 'Full Body', days: plan }]}
+    planId="p1"
+    planName="Full Body"
+    sessions={[]}
+    now={now}
+    onStartWorkout={vi.fn()}
+    onOpenPlans={vi.fn()}
+    onOpenPlan={vi.fn()}
+    {...props}
+  />,
 );
 
 beforeEach(() => {

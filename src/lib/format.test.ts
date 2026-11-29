@@ -13,6 +13,12 @@ import {
 import { toStoredWeight } from './units.ts';
 
 describe('formatWeight', () => {
+  it('lee un peso guardado con coma', () => {
+    expect(formatWeight('62,5')).toBe('62,5 kg');
+    expect(formatWeight('62,5', { lang: 'en', unit: 'kg' })).toBe('62.5 kg');
+    expect(formatWeight('62,5', { lang: 'en', unit: 'lb' })).toBe('137.5 lb');
+  });
+
   it('formatea kilos con coma decimal', () => {
     expect(formatWeight('62.5')).toBe('62,5 kg');
     expect(formatWeight('0')).toBe('0 kg');

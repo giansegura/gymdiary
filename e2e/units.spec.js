@@ -1,6 +1,6 @@
 import { expect, test } from './test.js';
 
-const weight = (page) => page.getByRole('spinbutton', { name: 'Squat, set 1, weight in pounds' });
+const weight = (page) => page.getByRole('textbox', { name: 'Squat, set 1, weight in pounds' });
 
 const storedSessions = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('reps-sessions')));
 

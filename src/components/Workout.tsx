@@ -1,7 +1,9 @@
-import type { Day, Exercise, Notes, Session, Workout as WorkoutData } from '../lib/types.ts';
+import type { Day, Exercise, Notes, Plan, Session, Workout as WorkoutData } from '../lib/types.ts';
 import type { Metric, Period } from '../lib/progress.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '../i18n/context.ts';
+import { exerciseEntries, fillSets, lastNote, lastTime } from '../lib/exerciseHistory.ts';
+import { missingFields, type Field } from '../lib/logSet.ts';
 import { restOf } from '../lib/plan.ts';
 import { groupExercises, restAfterStep } from '../lib/superset.ts';
 import { countDone, formatElapsed, isDone, nextGroupIndex, pendingStep, positionText } from '../lib/workout.ts';
@@ -12,6 +14,7 @@ import { Icon } from './Icon.tsx';
 import { ProgressSheet } from './ProgressSheet.tsx';
 import { SetTable } from './SetTable.tsx';
 import { useBack } from './useBack.ts';
+import { useVisibleTop } from './useVisibleTop.ts';
 import { WorkoutIndex } from './WorkoutIndex.tsx';
 import { WorkoutSummary } from './WorkoutSummary.tsx';
 
@@ -109,6 +112,8 @@ const WorkoutTimer = ({ startedAt }: { startedAt: number }) => {
   );
 };
 
+const setKey = (exerciseId: string, set: number) => `${exerciseId}:${set}`;
+
 type SheetState =
   | { type: 'exit' | 'index'; opener: HTMLElement }
   | { type: 'more' | 'progress' | 'note'; exercise: Exercise; opener: HTMLElement };
@@ -122,12 +127,14 @@ type Props = {
   restAlert?: number | null;
   onRestartRest: (alertSeconds: number | null) => void;
   sessions: Session[];
+  plans: Plan[];
   planId: string | undefined;
   progressPeriod: Period;
   progressMetric: Metric;
   onProgressPeriodChange: (period: Period) => void;
   onProgressMetricChange: (metric: Metric) => void;
-  onSaveField: (exerciseId: string, set: number, field: 'weight' | 'reps', value: string) => void;
+  onSaveField: (exerciseId: string, set: number, field: Field, value: string) => void;
+  onLeaveWeight: (exerciseId: string) => void;
   onSaveNote: (exerciseId: string, text: string) => void;
   onTogglePC: (exerciseId: string, set: number) => void;
   onToggleDone: (exerciseId: string, set: number, rest: number | null) => void;
@@ -144,12 +151,14 @@ export function Workout({
   restAlert = null,
   onRestartRest,
   sessions,
+  plans,
   planId,
   progressPeriod,
   progressMetric,
   onProgressPeriodChange,
   onProgressMetricChange,
   onSaveField,
+  onLeaveWeight,
   onSaveNote,
   onTogglePC,
   onToggleDone,
@@ -163,6 +172,9 @@ export function Workout({
     return first === -1 ? 0 : first;
   });
   const [finishing, setFinishing] = useState(false);
+  const [attempt, setAttempt] = useState<{ exerciseId: string; set: number } | null>(null);
+  const [unreadable, setUnreadable] = useState<Record<string, string>>({});
+  const visibleTop = useVisibleTop();
   const [sheet, setSheet] = useState<SheetState | null>(null);
   const closeSheet = useCallback(() => setSheet(null), []);
   const activeRow = useRef<HTMLDivElement>(null);
@@ -180,6 +192,58 @@ export function Workout({
     };
   }, []);
 
+  const history = useMemo(() => new Map(activeDay.exercises.map(exercise => {
+    const entries = exerciseEntries(sessions, plans, planId, exercise);
+    const last = lastTime(entries);
+    return [exercise.id, {
+      lastSets: Object.values(last?.sets ?? {}),
+      fill: fillSets(last, exercise.sets),
+      note: lastNote(entries),
+    }];
+  })), [activeDay, sessions, plans, planId]);
+
+  const textOf = (exerciseId: string, set: number) => unreadable[setKey(exerciseId, set)];
+
+  const forgetText = (exerciseId: string, set: number) => setUnreadable(prev =>
+    Object.fromEntries(Object.entries(prev).filter(([key]) => key !== setKey(exerciseId, set))));
+
+  const keepText = (exerciseId: string, set: number, text: string, before: string | undefined) => {
+    setUnreadable(prev => ({ ...prev, [setKey(exerciseId, set)]: text }));
+    onSaveField(exerciseId, set, 'weight', before ?? '');
+  };
+
+  const saveField = (exerciseId: string, set: number, field: Field, value: string) => {
+    if (field === 'weight') forgetText(exerciseId, set);
+    onSaveField(exerciseId, set, field, value);
+  };
+
+  const togglePC = (exerciseId: string, set: number) => {
+    const covered = textOf(exerciseId, set) !== undefined && currentWorkout[exerciseId]?.[set]?.weight === 'PC';
+    forgetText(exerciseId, set);
+    if (!covered) onTogglePC(exerciseId, set);
+  };
+
+  const missing = (exercise: Exercise, set: number): Field[] => {
+    const current = currentWorkout[exercise.id]?.[set];
+    if (current?.done) return [];
+    const filled = history.get(exercise.id)!.fill[set];
+    const fields = missingFields(current, !!filled && !filled.weight);
+    return textOf(exercise.id, set) === undefined ? fields : ['weight', ...fields.filter(field => field !== 'weight')];
+  };
+
+  const leaveGroup = () => groups[groupIndex].exercises.forEach(exercise => onLeaveWeight(exercise.id));
+
+  const showGroup = (index: number) => {
+    leaveGroup();
+    setAttempt(null);
+    setGroupIndex(index);
+  };
+
+  const showSummary = () => {
+    leaveGroup();
+    setFinishing(true);
+  };
+
   const exercises = activeDay.exercises;
   const total = exercises.reduce((sum, ex) => sum + ex.sets, 0);
   const completed = exercises.reduce((sum, ex) => sum + countDone(currentWorkout, ex), 0);
@@ -188,6 +252,17 @@ export function Workout({
   const pendingKey = pending ? `${pending.exercise.id}:${pending.set}` : null;
   const idleAlert = restOf(pending?.exercise ?? group.exercises[0]);
   const restart = useCallback(() => onRestartRest(idleAlert), [onRestartRest, idleAlert]);
+
+  const unreadableHere = group.exercises.some(exercise =>
+    Array.from({ length: exercise.sets }, (_, i) => i + 1).some(set => textOf(exercise.id, set) !== undefined));
+
+  useEffect(() => {
+    if (!attempt && !unreadableHere) return undefined;
+    const reveal = () => document.activeElement?.closest('.set-row')?.scrollIntoView?.({ block: 'nearest' });
+    reveal();
+    window.addEventListener('resize', reveal);
+    return () => window.removeEventListener('resize', reveal);
+  }, [attempt, unreadableHere]);
 
   useEffect(() => {
     if (shownGroup.current !== groupIndex) {
@@ -200,6 +275,7 @@ export function Workout({
 
   const toggleDone = (exercise: Exercise, set: number) => {
     const step = { exercise, set };
+    setAttempt(null);
     if (isDone(currentWorkout, step)) {
       onToggleDone(exercise.id, set, null);
       return;
@@ -211,7 +287,7 @@ export function Workout({
     onToggleDone(exercise.id, set, restAfterStep(group, step, after));
     if (pendingStep(group, after)) return;
     const next = nextGroupIndex(groups, after, groupIndex);
-    if (next !== null) setGroupIndex(next);
+    if (next !== null) showGroup(next);
   };
 
   if (finishing) {
@@ -220,6 +296,7 @@ export function Workout({
         day={activeDay}
         workout={currentWorkout}
         sessions={sessions}
+        plans={plans}
         planId={planId}
         startedAt={startedAt}
         completed={completed}
@@ -234,7 +311,7 @@ export function Workout({
   const position = positionText(groups, groupIndex, t);
 
   return (
-    <div className="workout" style={{ '--accent': activeDay.color }}>
+    <div className="workout" style={{ '--accent': activeDay.color, '--visible-top': `${visibleTop}px` }}>
       <header className="workout-top">
         <button
           ref={exitRef}
@@ -248,7 +325,7 @@ export function Workout({
           <RestTimer startedAt={restStartedAt} alertSeconds={restAlert} onRestart={restart} />
           <WorkoutTimer startedAt={startedAt} />
         </div>
-        <button className="pill-btn" onClick={() => setFinishing(true)}>{t.workout.finish}</button>
+        <button className="pill-btn" onClick={showSummary}>{t.workout.finish}</button>
       </header>
       <main className={`workout-main${group.superset ? ' superset' : ''}`}>
         {group.superset && (
@@ -265,8 +342,16 @@ export function Workout({
             activeRow={activeRow}
             level={group.superset ? 2 : 1}
             noted={!!currentNotes[exercise.id]}
-            onSaveField={onSaveField}
-            onTogglePC={onTogglePC}
+            lastSets={history.get(exercise.id)!.lastSets}
+            previousNote={history.get(exercise.id)!.note}
+            attempted={attempt?.exerciseId === exercise.id ? attempt.set : null}
+            missing={(set) => missing(exercise, set)}
+            unreadable={(set) => textOf(exercise.id, set)}
+            onMissing={(exerciseId, set) => setAttempt({ exerciseId, set })}
+            onSaveField={saveField}
+            onUnreadable={keepText}
+            onLeaveWeight={onLeaveWeight}
+            onTogglePC={togglePC}
             onToggleDone={toggleDone}
             onMore={(e) => setSheet({ type: 'more', exercise, opener: e.currentTarget })}
           />
@@ -275,14 +360,14 @@ export function Workout({
       </main>
       <footer className="workout-foot">
         {completed === total && (
-          <button className="btn primary big" onClick={() => setFinishing(true)}>{t.workout.finishWorkout}</button>
+          <button className="btn primary big" onClick={showSummary}>{t.workout.finishWorkout}</button>
         )}
         <nav className="workout-nav" aria-label={t.workout.exercises}>
           <button
             className="nav-btn"
             aria-label={t.workout.previous}
             disabled={groupIndex === 0}
-            onClick={() => setGroupIndex(groupIndex - 1)}
+            onClick={() => showGroup(groupIndex - 1)}
           >
             <Icon name="left" size={24} strokeWidth={2.6} />
           </button>
@@ -297,7 +382,7 @@ export function Workout({
             className="nav-btn"
             aria-label={t.workout.nextExercise}
             disabled={groupIndex === groups.length - 1}
-            onClick={() => setGroupIndex(groupIndex + 1)}
+            onClick={() => showGroup(groupIndex + 1)}
           >
             <Icon name="right" size={24} strokeWidth={2.6} />
           </button>
@@ -322,7 +407,7 @@ export function Workout({
           currentIndex={groupIndex}
           opener={sheet.opener}
           onPick={(index) => {
-            setGroupIndex(index);
+            showGroup(index);
             closeSheet();
           }}
           onClose={closeSheet}
@@ -332,6 +417,7 @@ export function Workout({
         <ExerciseMore
           exercise={sheet.exercise}
           note={currentNotes[sheet.exercise.id] || ''}
+          previousNote={history.get(sheet.exercise.id)!.note}
           opener={sheet.opener}
           onEditNote={() => setSheet({ ...sheet, type: 'note' })}
           onShowProgress={() => setSheet({ ...sheet, type: 'progress' })}
@@ -344,6 +430,7 @@ export function Workout({
           opener={sheet.opener}
           color={activeDay.color}
           sessions={sessions}
+          plans={plans}
           planId={planId}
           period={progressPeriod}
           metric={progressMetric}

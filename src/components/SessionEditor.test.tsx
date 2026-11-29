@@ -1,4 +1,4 @@
-import { act, createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { act, createEvent, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -49,9 +49,10 @@ const renderEditor = ({ lang = 'es', unit = 'kg', ...props }: Options = {}) => {
   return { ...view, ...handlers, user: userEvent.setup() };
 };
 
-const input = (name: RegExp | string) => screen.getByRole<HTMLInputElement>('spinbutton', { name });
+const input = (name: string) => screen.getByRole<HTMLInputElement>('textbox', { name });
 const weight = (n: number) => input(`Sentadilla, serie ${n}, peso en kilos`);
-const reps = (n: number) => input(new RegExp(`^Sentadilla, serie ${n}, repeticiones`));
+const reps = (n: number) =>
+  screen.getByRole<HTMLInputElement>('spinbutton', { name: new RegExp(`^Sentadilla, serie ${n}, repeticiones`) });
 const check = (n: number) => screen.getByRole('button', { name: `Marcar serie ${n} de Sentadilla` });
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
@@ -65,7 +66,7 @@ describe('SessionEditor', () => {
     const dialog = screen.getByRole('dialog', { name: 'Sentadilla' });
     expect(dialog.querySelector('.kicker')!.textContent).toBe('lun 23 nov · Día A');
     expect(screen.getByText('Para quitar una serie, desmárcala.')).toBeTruthy();
-    expect([1, 2, 3].map(n => weight(n).value)).toEqual(['62.5', '62.5', '60']);
+    expect([1, 2, 3].map(n => weight(n).value)).toEqual(['62,5', '62,5', '60']);
     expect([1, 2, 3].map(n => check(n).getAttribute('aria-pressed'))).toEqual(['true', 'true', 'false']);
     expect(button('Borrar todo el entreno (2 ejercicios, 3 series)')).toBeTruthy();
     expect(document.activeElement).toBe(button('Cerrar'));
@@ -109,13 +110,157 @@ describe('SessionEditor', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('volver a escribir el mismo número no es un cambio', async () => {
+  it.each(['62.5', '62,5', '62,50'])('volver a escribir el mismo número como %s no es un cambio', async (typed) => {
     const { user, onSave } = renderEditor();
     await user.clear(weight(1));
-    await user.type(weight(1), '62.5');
+    await user.type(weight(1), typed);
     await user.click(button('Guardar cambios'));
     expect(onSave).not.toHaveBeenCalled();
   });
+
+  it.each(['64,5', '64.5'])('un peso escrito como %s se guarda con punto', async (typed) => {
+    const { user, onSave } = renderEditor();
+    await user.clear(weight(2));
+    await user.type(weight(2), typed);
+    await user.click(button('Guardar cambios'));
+    expect(onSave.mock.calls[0][0].exercises.squat[2].weight).toBe('64.5');
+  });
+
+  const message = () => within(screen.getByRole('dialog')).getByRole('status').textContent;
+  const NOT_WEIGHT = 'Ese peso no es un número';
+
+  const pasteInto = async (user: ReturnType<typeof userEvent.setup>, field: HTMLInputElement, text: string) => {
+    await user.click(field);
+    await user.paste(text);
+  };
+
+  it.each(['1.000,5', '12 kg', 'abc', '62,,5', ',', '-'])('con %s en una serie marcada lo dice y no guarda nada', async (typed) => {
+    const { user, onSave, onClose } = renderEditor();
+    expect(message()).toBe('');
+    await pasteInto(user, weight(2), typed);
+    expect(message()).toBe(NOT_WEIGHT);
+    await user.click(button('Guardar cambios'));
+    expect(weight(2).value).toBe(typed);
+    expect(weight(2).getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(weight(2));
+    expect(onSave).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    await user.keyboard('65');
+    expect([weight(2).getAttribute('aria-invalid'), message()]).toEqual(['false', '']);
+    await user.click(button('Guardar cambios'));
+    expect(onSave.mock.calls[0][0].exercises.squat[2].weight).toBe('65');
+  });
+
+  const description = (field: HTMLElement) => {
+    const id = field.getAttribute('aria-describedby');
+    return id === null ? null : document.getElementById(id)?.textContent;
+  };
+
+  it('el campo que impide guardar queda descrito por el aviso mientras se ve', async () => {
+    const { user } = renderEditor();
+    expect([1, 2, 3].map(n => description(weight(n)))).toEqual([null, null, null]);
+    await pasteInto(user, weight(3), '70,,5');
+    expect(description(weight(3))).toBeNull();
+    await pasteInto(user, weight(2), '12 kg');
+    expect([1, 2, 3].map(n => description(weight(n)))).toEqual([null, NOT_WEIGHT, null]);
+    await user.click(check(3));
+    expect([1, 2, 3].map(n => description(weight(n)))).toEqual([null, NOT_WEIGHT, NOT_WEIGHT]);
+    await user.click(check(2));
+    expect([1, 2, 3].map(n => description(weight(n)))).toEqual([null, null, NOT_WEIGHT]);
+    await user.click(weight(3));
+    await user.keyboard('65');
+    expect([1, 2, 3].map(n => description(weight(n)))).toEqual([null, null, null]);
+  });
+
+  it('desmarcar esa serie deja guardar, y solo ella se vacía', async () => {
+    const { user, onSave } = renderEditor();
+    await pasteInto(user, weight(2), '12 kg');
+    await user.click(check(2));
+    expect(message()).toBe('');
+    await user.click(button('Guardar cambios'));
+    expect(onSave.mock.calls[0][0].exercises.squat).toEqual({
+      ...session.exercises.squat,
+      2: { weight: '', reps: '', done: false },
+    });
+  });
+
+  it('una serie sin marcar con un texto así conserva su peso guardado', async () => {
+    const { user, onSave } = renderEditor();
+    await typeOver(user, weight(3), '70,,5');
+    expect(message()).toBe('');
+    await user.clear(reps(1));
+    await user.type(reps(1), '5');
+    await user.click(button('Guardar cambios'));
+    expect(onSave.mock.calls[0][0].exercises.squat[3]).toEqual(session.exercises.squat[3]);
+  });
+
+  it('una serie guardada sin peso queda idéntica', async () => {
+    const bare = { squat: { 1: { weight: '60', reps: '8', done: true }, 2: { reps: '8', done: false } } };
+    const { user, onSave } = renderEditor({ session: { ...session, exercises: bare } });
+    await typeOver(user, weight(2), '70,,5');
+    await user.clear(reps(1));
+    await user.type(reps(1), '5');
+    await user.click(button('Guardar cambios'));
+    expect(JSON.stringify(onSave.mock.calls[0][0].exercises.squat[2])).toBe(JSON.stringify(bare.squat[2]));
+  });
+
+  it('«Borrar todo el entreno» y «Cancelar» conservan el texto y el bloqueo', async () => {
+    const { user, onSave } = renderEditor();
+    await typeOver(user, weight(2), '62,,5');
+    await user.click(button(/^Borrar todo el entreno/));
+    await user.click(button('Cancelar'));
+    expect(weight(2).value).toBe('62,,5');
+    expect(message()).toBe(NOT_WEIGHT);
+    await user.click(button('Guardar cambios'));
+    expect(onSave).not.toHaveBeenCalled();
+    await user.click(check(2));
+    await user.click(check(2));
+    await user.click(button('Guardar cambios'));
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('el peso corporal quita el texto', async () => {
+    const { user, onSave } = renderEditor({ exercise: { ...squat, allowBW: true } });
+    await typeOver(user, weight(2), '62,,5');
+    await user.click(button('Serie 2: usar peso corporal'));
+    expect(message()).toBe('');
+    await user.click(button('Guardar cambios'));
+    expect(onSave.mock.calls[0][0].exercises.squat[2].weight).toBe('PC');
+  });
+
+  it.each(['1e21', 'Infinity', '12 kg'])('un peso guardado como %s que nadie toca no impide guardar', async (stored) => {
+    const odd = { squat: { 1: { weight: stored, reps: '8', done: true }, 2: { weight: '60', reps: '8', done: true } } };
+    const { user, onSave } = renderEditor({ session: { ...session, exercises: odd } });
+    expect(weight(1).getAttribute('aria-invalid')).toBe('false');
+    expect(message()).toBe('');
+    await user.clear(reps(2));
+    await user.type(reps(2), '5');
+    await user.click(button('Guardar cambios'));
+    expect(onSave.mock.calls[0][0].exercises.squat[1]).toEqual(odd.squat[1]);
+  });
+
+  it('un peso pegado con espacios alrededor se entiende', async () => {
+    const { user, onSave } = renderEditor();
+    await pasteInto(user, weight(2), ' 64,5 ');
+    await user.click(button('Guardar cambios'));
+    expect(onSave.mock.calls[0][0].exercises.squat[2].weight).toBe('64.5');
+  });
+
+  it('con un texto así se puede cerrar sin guardar y borrar el entreno', async () => {
+    const { user, onSave, onDelete, onClose } = renderEditor();
+    await typeOver(user, weight(2), 'x');
+    await user.click(button('Cerrar'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await user.click(button(/^Borrar todo el entreno/));
+    await user.click(button('Borrar entreno'));
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  const typeOver = async (user: ReturnType<typeof userEvent.setup>, field: HTMLInputElement, text: string) => {
+    await user.click(field);
+    await user.keyboard(text);
+  };
 
   it.each([
     ['el botón ✕', (user: ReturnType<typeof userEvent.setup>) => user.click(button('Cerrar'))],
@@ -297,10 +442,19 @@ describe('SessionEditor', () => {
     expect(onSave.mock.calls[0][0].exercises.squat[1].weight).toBe('');
   });
 
+  it('un peso guardado con espacios se enseña sin ellos y no se reescribe', async () => {
+    const spaced = { squat: { 1: { weight: ' 62.5 ', reps: '8', done: true } } };
+    const { user, onSave, onClose } = renderEditor({ session: { ...session, exercises: spaced } });
+    expect(weight(1).value).toBe('62,5');
+    await user.click(button('Guardar cambios'));
+    expect(onSave).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('con un peso guardado como número abre y no lo reescribe', async () => {
     const numeric = { squat: { 1: { weight: 62.5, reps: 8, done: true } } } as unknown as Session['exercises'];
     const { user, onSave } = renderEditor({ session: { ...session, exercises: numeric } });
-    expect(weight(1).value).toBe('62.5');
+    expect(weight(1).value).toBe('62,5');
     await user.clear(reps(1));
     await user.type(reps(1), '5');
     await user.click(button('Guardar cambios'));

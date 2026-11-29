@@ -43,7 +43,17 @@ export const displayWeight = (kg: number, unit: Unit) => {
     : roundTo(lb, LB_PLATE_STEP);
 };
 
-const parseNumber = (text: string) => parseFloat(text.replace(',', '.'));
+type RawWeight = string | number | null | undefined;
+
+export const parseWeight = (value: RawWeight) => parseFloat(String(value ?? '').trim().replace(',', '.'));
+
+export const isWeight = (value: RawWeight) => value === 'PC' || !Number.isNaN(parseWeight(value));
+
+export const sameShownWeight = (a: RawWeight, b: RawWeight, unit: Unit) => {
+  if (a === 'PC' || b === 'PC') return a === b;
+  const shownA = displayWeight(parseWeight(a), unit);
+  return shownA === displayWeight(parseWeight(b), unit);
+};
 
 export const isSameWeight = (aKg: number, bKg: number, unit: Unit) =>
   Math.abs(aKg - bKg) < MIN_GAIN_KG - GAIN_TOLERANCE || displayWeight(aKg, unit) === displayWeight(bKg, unit);
@@ -54,7 +64,7 @@ export const weightGain = (nowKg: number, beforeKg: number, unit: Unit) =>
     : Math.max(0, displayWeight(nowKg, unit) - displayWeight(beforeKg, unit)));
 
 export const toUnitWeight = (weight: string | undefined, unit: Unit) => {
-  const kg = parseNumber(String(weight ?? ''));
+  const kg = parseWeight(weight);
   if (unit === 'kg' || Number.isNaN(kg)) return weight;
   const lb = kgToLb(kg);
   const exact = LB_STORED_SCALES.map(scale => Math.round(lb * scale) / scale).find(rounded => lbToKg(rounded) === kg);
@@ -62,19 +72,19 @@ export const toUnitWeight = (weight: string | undefined, unit: Unit) => {
 };
 
 export const toKgWeight = (weight: string | undefined, unit: Unit) => {
-  const value = parseNumber(String(weight ?? ''));
+  const value = parseWeight(weight);
   return unit === 'kg' || Number.isNaN(value) ? weight : String(lbToKg(value));
 };
 
 export const toStoredWeight = (typed: string, unit: Unit) => {
-  if (unit === 'kg') return typed;
-  const lb = parseNumber(typed);
-  return Number.isNaN(lb) ? '' : String(lbToKg(lb));
+  const value = parseWeight(typed);
+  if (Number.isNaN(value)) return '';
+  return String(unit === 'kg' ? value : lbToKg(value));
 };
 
-export const toFieldWeight = (stored: string | undefined, unit: Unit) => {
-  const raw = stored ?? '';
-  const kg = parseNumber(raw);
+export const toFieldWeight = (stored: string | number | undefined, unit: Unit) => {
+  const raw = String(stored ?? '').replace(',', '.');
+  const kg = parseWeight(raw);
   if (unit === 'kg') {
     if (Number.isNaN(kg)) return raw;
     const shown = displayWeight(kg, 'kg');

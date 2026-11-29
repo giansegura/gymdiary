@@ -25,7 +25,7 @@ const pickUnit = async (user: UserEvent, name: 'Kilograms (kg)' | 'Pounds (lb)')
   await user.click(await screen.findByRole('button', { name }));
 };
 
-const weightField = () => screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Squat, set 1, weight in pounds' });
+const weightField = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Squat, set 1, weight in pounds' });
 
 beforeEach(() => {
   localStorage.clear();
@@ -150,7 +150,7 @@ describe('App en inglés · entreno en lb', () => {
     await user.click(screen.getByRole('button', { name: /^Save workout/ }));
     await chooseInPlans(user, 'kg');
     await user.click(await screen.findByRole('button', { name: 'Repeat this day' }));
-    const field = screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Squat, set 1, weight in kilograms' });
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Squat, set 1, weight in kilograms' });
     expect(field.value).toBe('62.5');
     await user.click(screen.getByRole('button', { name: 'Mark set 1 of Squat' }));
     await user.click(screen.getByRole('button', { name: 'Finish' }));
@@ -169,7 +169,7 @@ describe('App en inglés · entreno en lb', () => {
     await user.click(await screen.findByRole('button', { name: /^Day 1/ }));
     expect(screen.getByText('63.5 kg')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Start workout' }));
-    expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Squat, set 1, weight in kilograms' }).value).toBe('63.5');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Squat, set 1, weight in kilograms' }).value).toBe('63.5');
     await markAndSave(user);
     const saved = storedSessions().at(-1)!;
     expect(saved.exercises.squat[1].weight).toBe('63.5029318');
@@ -183,7 +183,7 @@ describe('App en inglés · entreno en lb', () => {
     render(<App lang="en" />);
     await user.click(await screen.findByRole('button', { name: /^Day 1/ }));
     await user.click(screen.getByRole('button', { name: 'Start workout' }));
-    const field = screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Squat, set 1, weight in kilograms' });
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Squat, set 1, weight in kilograms' });
     expect(field.value).toBe('63.5');
     await user.click(screen.getByRole('button', { name: 'Mark set 1 of Squat' }));
     await user.click(screen.getByRole('button', { name: 'Finish' }));
@@ -255,7 +255,7 @@ describe('App · entreno sin terminar y unidad', () => {
     seedWip('140', { unit: 'lb' });
     render(<App lang="en" />);
     await resume(user);
-    expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Squat, set 1, weight in kilograms' }).value).toBe('63.5');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Squat, set 1, weight in kilograms' }).value).toBe('63.5');
     expect(storedWip().workout.squat[1].weight).toBe('140');
     await user.click(screen.getByRole('button', { name: 'Mark set 1 of Squat' }));
     expect(storedWip()).toMatchObject({ unit: 'kg', workout: { squat: { 1: { weight: '63.5029318' } } } });
@@ -385,7 +385,7 @@ describe('App en inglés · corregir un entreno en kg viéndolo en lb', () => {
   it('guarda en kg lo cambiado y deja lo demás con su texto', async () => {
     const user = userEvent.setup();
     await openNewest(user);
-    const field = screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Squat, set 2, weight in pounds' });
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Squat, set 2, weight in pounds' });
     expect(field.value).toBe('137.5');
     await user.clear(field);
     await user.type(field, '140');

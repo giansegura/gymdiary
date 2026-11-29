@@ -78,7 +78,7 @@ test('retoma el entreno sin terminar que dejó la versión anterior', async ({ p
   await expect(dialog).toContainText('Torso / Pierna · Pierna');
   expect(await snapshot(page)).toEqual(withLang(migrated));
   await page.getByRole('button', { name: 'Retomar' }).click();
-  await expect(page.getByRole('spinbutton', { name: 'Prensa, serie 1, peso en kilos' })).toHaveValue('120');
+  await expect(page.getByRole('textbox', { name: 'Prensa, serie 1, peso en kilos' })).toHaveValue('120');
   await expect(page.getByRole('spinbutton', { name: /^Prensa, serie 1, repeticiones/ })).toHaveValue('10');
   await expect(page.getByRole('button', { name: 'Marcar serie 1 de Prensa' })).toHaveAttribute('aria-pressed', 'true');
   expect(await snapshot(page)).toEqual(withLang(migrated));
@@ -92,7 +92,7 @@ test('migra a quien usaba lb, ve sus pesos en lb y su entreno a medias se guarda
   await expect(dialog).toContainText('Full Body · Day 2');
   expect(await snapshot(page)).toEqual(migrated);
   await page.getByRole('button', { name: 'Resume' }).click();
-  await expect(page.getByRole('spinbutton', { name: 'Romanian deadlift, set 1, weight in pounds' })).toHaveValue('155');
+  await expect(page.getByRole('textbox', { name: 'Romanian deadlift, set 1, weight in pounds' })).toHaveValue('155');
   await expect(page.getByRole('button', { name: 'Mark set 1 of Romanian deadlift' })).toHaveAttribute('aria-pressed', 'true');
   expect(await snapshot(page)).toEqual(migrated);
   await page.getByRole('button', { name: 'Finish', exact: true }).click();
@@ -123,7 +123,7 @@ test('después de migrar sigue funcionando sin conexión', async ({ page, contex
   await context.setOffline(true);
   await page.reload();
   await page.getByRole('button', { name: 'Start workout' }).click();
-  await page.getByRole('spinbutton', { name: 'Romanian deadlift, set 1, weight in pounds' }).fill('165');
+  await page.getByRole('textbox', { name: 'Romanian deadlift, set 1, weight in pounds' }).fill('165');
   await page.getByRole('spinbutton', { name: /^Romanian deadlift, set 1, reps/ }).fill('6');
   await page.getByRole('button', { name: 'Mark set 1 of Romanian deadlift' }).click();
   await page.getByRole('button', { name: 'Finish', exact: true }).click();

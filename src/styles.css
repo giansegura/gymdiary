@@ -267,6 +267,25 @@ ol, ul { list-style: none; }
 .superset .exercise-target { margin-top: 0; font-size: 22px; line-height: 26px; }
 .superset .exercise + .exercise .sets-head { display: none; }
 
+.exercise-line { display: grid; margin-top: -10px; }
+.exercise-line > * { grid-area: 1 / 1; min-width: 0; line-height: 22px; }
+.exercise-line > .off, .exercise .bw.off { visibility: hidden; }
+.last-line { font-size: 17px; color: var(--fg-2); }
+.last-line strong { color: var(--fg); }
+.field-message { font-size: 17px; font-weight: 600; }
+.note-line { margin-top: -14px; font-size: 15px; color: var(--fg-2); white-space: pre-line; overflow-wrap: break-word; }
+.superset .exercise-line > * { line-height: 20px; }
+.superset .last-line { overflow: hidden; font-size: 15px; white-space: nowrap; text-overflow: ellipsis; }
+.exercise .bw { align-self: flex-start; }
+.exercise .bw[aria-pressed='true'] { border-color: var(--fg); background: var(--fg); color: var(--on-accent); }
+.exercise.missing .exercise-line {
+  position: sticky; top: max(82px, calc(var(--visible-top) + 8px)); z-index: 9; pointer-events: none;
+}
+.exercise.missing .field-message {
+  align-self: start; background: var(--bg); box-shadow: 0 0 0 4px var(--bg); pointer-events: auto;
+}
+.exercise.missing .set-row { scroll-margin-top: max(124px, calc(var(--visible-top) + 50px)); }
+
 .sets { display: flex; flex-direction: column; gap: 8px; }
 .sets-head, .set-row {
   display: grid; grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 56px; column-gap: 10px; align-items: center;
@@ -293,6 +312,7 @@ ol, ul { list-style: none; }
 .set-row.active .set-input {
   border-color: var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--fg);
 }
+.set-row .set-input[aria-invalid='true'] { border-color: var(--danger); }
 .set-input::-webkit-outer-spin-button, .set-input::-webkit-inner-spin-button,
 .mini-stepper-input::-webkit-outer-spin-button, .mini-stepper-input::-webkit-inner-spin-button { appearance: none; margin: 0; }
 .set-input[type='number'], .mini-stepper-input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
@@ -308,6 +328,7 @@ ol, ul { list-style: none; }
 .set-row.active .set-check {
   border-color: var(--accent); border-radius: var(--radius); background: var(--accent); color: var(--on-accent);
 }
+.set-row.active.blank .set-check { border-color: var(--line-strong); background: none; color: var(--fg-3); }
 
 .workout-foot {
   position: sticky; bottom: 0; z-index: 10; display: flex; flex-direction: column; gap: 12px;
@@ -376,6 +397,7 @@ ol, ul { list-style: none; }
 .sheet .edit-sets .set-input { background: var(--bg); }
 .sheet .edit-sets .set-row.done .set-input { color: var(--fg); }
 .sheet .edit-sets .pc-btn { width: 44px; }
+.sheet .field-message:not(:empty) { margin-top: 16px; }
 .edit-sets.with-bw .sets-head, .edit-sets.with-bw .set-row {
   grid-template-columns: 20px minmax(0, 1.6fr) minmax(0, 1fr) 48px; column-gap: 8px;
 }

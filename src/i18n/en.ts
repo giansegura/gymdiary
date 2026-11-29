@@ -89,7 +89,16 @@ export const en: Messages = {
   },
   setTable: {
     reps: 'reps',
-    notes: (name, noted) => `Notes and progress for ${name}${noted ? ", with today's note" : ''}`,
+    notes: (name, noted, superset = false) =>
+      `Notes and progress for ${name}${noted ? (superset ? ', with a note' : ", with today's note") : ''}`,
+    lastTime: 'Last time:',
+    firstTime: 'First time doing this exercise',
+    previousNote: (date, text) => `Note from ${date}: “${text}”`,
+    missingBoth: 'Weight and reps missing',
+    missingWeight: 'Weight missing',
+    missingReps: 'Reps missing',
+    notWeight: "That weight isn't a number",
+    bodyWeight: 'Body weight',
     useBodyWeight: n => `Set ${n}: use body weight`,
     weight: (name, n, unit) => `${name}, set ${n}, weight in ${unit === 'kg' ? 'kilograms' : 'pounds'}`,
     repsLabel: (name, n, target) => `${name}, set ${n}, reps${target ? `, target ${target}` : ''}`,
@@ -98,6 +107,7 @@ export const en: Messages = {
   more: {
     planNotes: 'Plan notes',
     todayNote: "Today's note",
+    noteFrom: date => `Note from ${date}`,
     editNote: 'Edit note',
     addNote: 'Add note',
     showProgress: 'See progress',
@@ -107,7 +117,7 @@ export const en: Messages = {
     kicker: "Today's note",
     textarea: name => `Note for ${name}`,
     placeholder: 'How it went, how it felt, any pain, what to change next time…',
-    hint: "It's saved with the workout, and you'll see it here next time you do this exercise.",
+    hint: "It's saved with the workout, and you'll see it, with its date, next time you do this exercise.",
     save: 'Save note',
   },
   progress: {

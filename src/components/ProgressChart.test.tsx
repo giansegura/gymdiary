@@ -27,6 +27,7 @@ const twoWeeks = [
 const renderChart = (props: Partial<ComponentProps<typeof ProgressChart>> = {}) => render(
   <ProgressChart
     sessions={twoWeeks}
+    plans={[]}
     planId="p1"
     exercise={exercise}
     color="#22c55e"
@@ -55,6 +56,7 @@ describe('ProgressChart', () => {
     rerender(
       <ProgressChart
         sessions={twoWeeks}
+        plans={[]}
         planId="p1"
         exercise={exercise}
         color="#22c55e"
@@ -113,7 +115,7 @@ describe('ProgressChart', () => {
     expect(document.querySelectorAll('.recent-row')).toHaveLength(1);
     const row = screen.getByRole('button', { name: /^lun 19 oct/ });
     await userEvent.setup().click(row);
-    expect(onOpenSession).toHaveBeenCalledWith(unfilled, row);
+    expect(onOpenSession).toHaveBeenCalledWith(unfilled, 'e1', row);
   });
 
   it('sin repeticiones y sin forma de abrirla la sesión se enseña igual', () => {
@@ -142,7 +144,7 @@ describe('ProgressChart', () => {
     expect(screen.getByText('Toca una para corregirla.')).toBeTruthy();
     const row = screen.getByRole('button', { name: /^jue 15 oct/ });
     await userEvent.setup().click(row);
-    expect(onOpenSession).toHaveBeenCalledWith(twoWeeks[1], row);
+    expect(onOpenSession).toHaveBeenCalledWith(twoWeeks[1], 'e1', row);
   });
 
   it('lista dos entrenos con la misma fecha', () => {
@@ -171,6 +173,7 @@ describe('ProgressChart · en libras', () => {
     <LocaleContext.Provider value={{ lang: 'en', unit: 'lb', t: en }}>
       <ProgressChart
         sessions={[]}
+        plans={[]}
         planId="p1"
         exercise={exercise}
         color="#22c55e"

@@ -1,6 +1,6 @@
 import type { PlansState, Session } from './types.ts';
 import { DEFAULT_PLANS } from '../data/plan.ts';
-import { findPlanByDay, getActivePlan } from './plans.ts';
+import { exercisesFor, findPlanByDay, getActivePlan } from './plans.ts';
 import { exerciseNames } from './session.ts';
 import { isUnit } from './units.ts';
 
@@ -37,11 +37,6 @@ const migrate1to2 = <P extends PlansState | null>({ plans, sessions }: Migratabl
   plans,
   sessions: normalizeSessions(plans, sessions),
 });
-
-const exercisesFor = ({ plans }: PlansState, planId: string | undefined) => [
-  ...plans.filter(p => p.id === planId),
-  ...plans.filter(p => p.id !== planId),
-].flatMap(p => p.days.flatMap(d => d.exercises));
 
 const migrate2to3 = <P extends PlansState | null>({ plans, sessions }: Migratable<P>, fallback: PlansState): Migratable<P> => ({
   plans,

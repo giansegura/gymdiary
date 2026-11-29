@@ -29,6 +29,7 @@ const renderSummary = (last: string, now: string, unit: Unit = 'kg', lang: 'es' 
         day={day}
         workout={{ squat: { 1: { weight: now, reps: '8', done: true } } }}
         sessions={before(last)}
+        plans={[]}
         planId="p1"
         startedAt={startedAt}
         completed={1}

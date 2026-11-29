@@ -1,21 +1,22 @@
-import type { Day, Session, SetEntry, Workout } from '../lib/types.ts';
+import type { Day, Plan, Session, SetEntry, Workout } from '../lib/types.ts';
 import { useEffect, useState } from 'react';
 import { useLocale, type LocaleValue } from '../i18n/context.ts';
 import { formatLongDate, formatWeightGain } from '../lib/format.ts';
 import { doneSets } from '../lib/history.ts';
-import { latestExerciseEntry } from '../lib/session.ts';
+import { exerciseEntries, lastTime, type LastTime } from '../lib/exerciseHistory.ts';
+import { parseWeight } from '../lib/units.ts';
 import { formatElapsed, isLongWorkout } from '../lib/workout.ts';
 import { Icon } from './Icon.tsx';
 import { SetsText } from './SetsText.tsx';
 
 const maxWeight = (sets: SetEntry[]) => {
-  const weights = sets.map(set => parseFloat(String(set.weight ?? '').replace(',', '.'))).filter(w => !Number.isNaN(w));
+  const weights = sets.map(set => parseWeight(set.weight)).filter(w => !Number.isNaN(w));
   return weights.length > 0 ? Math.max(...weights) : null;
 };
 
-const gain = (sets: SetEntry[], last: { sets: Record<number, SetEntry> } | null, locale: LocaleValue) => {
+const gain = (sets: SetEntry[], last: LastTime | null, locale: LocaleValue) => {
   const now = maxWeight(sets);
-  const before = last ? maxWeight(doneSets(last.sets)) : null;
+  const before = last ? maxWeight(Object.values(last.sets)) : null;
   const text = now !== null && before !== null ? formatWeightGain(now, before, locale) : null;
   return text ? `+${text}` : null;
 };
@@ -35,6 +36,7 @@ type Props = {
   day: Day;
   workout: Workout;
   sessions: Session[];
+  plans: Plan[];
   planId: string | undefined;
   startedAt: number;
   completed: number;
@@ -43,7 +45,7 @@ type Props = {
   onSave: () => void;
 };
 
-export function WorkoutSummary({ day, workout, sessions, planId, startedAt, completed, total, onBack, onSave }: Props) {
+export function WorkoutSummary({ day, workout, sessions, plans, planId, startedAt, completed, total, onBack, onSave }: Props) {
   const locale = useLocale();
   const { t } = locale;
   const elapsed = useElapsed(startedAt);
@@ -87,7 +89,7 @@ export function WorkoutSummary({ day, workout, sessions, planId, startedAt, comp
           <section className="summary-list">
             <h2 className="kicker">{t.summary.done}</h2>
             {rows.map(({ exercise, sets }) => {
-              const up = gain(sets, latestExerciseEntry(sessions, planId, exercise.id, { onlyDone: true }), locale);
+              const up = gain(sets, lastTime(exerciseEntries(sessions, plans, planId, exercise)), locale);
               return (
                 <div key={exercise.id} className="summary-row">
                   <span className="summary-head">

@@ -1,14 +1,14 @@
 import type { SetEntry } from './types.ts';
 import { LOCALE_TAG } from '../i18n/langs.ts';
 import { DEFAULT_LOCALE, textsOf, type Locale } from '../i18n/locale.ts';
-import { displayWeight, weightGain } from './units.ts';
+import { displayWeight, parseWeight, weightGain } from './units.ts';
 
 const weightNumber = (value: number, { lang }: Locale) =>
   new Intl.NumberFormat(LOCALE_TAG[lang], { maximumFractionDigits: 2 }).format(value);
 
 export const formatWeight = (value: string | number | undefined, locale: Locale = DEFAULT_LOCALE) => {
   if (value === 'PC') return textsOf(locale).common.bodyWeight;
-  const kg = parseFloat(String(value ?? ''));
+  const kg = parseWeight(value);
   return Number.isNaN(kg) ? null : `${weightNumber(displayWeight(kg, locale.unit), locale)} ${locale.unit}`;
 };
 

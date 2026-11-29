@@ -31,6 +31,7 @@ const session = (exId: string, weight: string) => ({
 const renderProgress = (props = {}) => render(
   <Progress
     plan={plan}
+    plans={[plan]}
     sessions={[session('e1', '60'), session('e2', '40')]}
     period="week"
     metric="volume"
@@ -85,6 +86,54 @@ describe('Progress', () => {
     await user.click(screen.getByRole('button', { name: 'Borrar entreno' }));
     expect(onDelete).toHaveBeenCalledWith(sessions[0]);
     expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  describe('con un ejercicio del mismo nombre en otro plan', () => {
+    const other = {
+      id: 'p2',
+      name: 'Torso',
+      days: [{ id: 'x', label: 'Torso A', color: '#f97316', exercises: [{ id: 'x1', name: ' sentadilla', sets: 3, reps: '5' }] }],
+    };
+    const elsewhere = { ...session('x1', '80'), planId: 'p2', dayId: 'x' };
+
+    it('la fila abre sus propias series y guarda solo ese entreno', async () => {
+      const user = userEvent.setup();
+      const onCorrect = vi.fn().mockResolvedValue(true);
+      renderProgress({ plans: [plan, other], sessions: [elsewhere, session('e2', '40')], onCorrect });
+      await user.click(screen.getByRole('button', { name: /80 kg × 10/ }));
+      const dialog = screen.getByRole('dialog', { name: ' sentadilla'.trim() });
+      expect(dialog.querySelector('.kicker')!.textContent).toContain('Torso A');
+      const reps = within(dialog).getByRole('spinbutton', { name: /repeticiones, objetivo 5/ });
+      await user.clear(reps);
+      await user.type(reps, '9');
+      await user.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
+      expect(onCorrect).toHaveBeenCalledTimes(1);
+      expect(onCorrect).toHaveBeenCalledWith(elsewhere, {
+        ...elsewhere,
+        exercises: { x1: { 1: { weight: '80', reps: '9', done: true } } },
+      });
+    });
+
+    it('un registro dañado del mismo nombre en otro plan no rompe la pantalla', () => {
+      const broken = { ...elsewhere, exercises: { x1: null } } as unknown as typeof elsewhere;
+      renderProgress({ plans: [plan, other], sessions: [broken, session('e2', '40')] });
+      expect(screen.getByRole('heading', { level: 1, name: 'Progreso' })).toBeTruthy();
+      expect(screen.getByText('Aún no hay entrenos guardados de este ejercicio')).toBeTruthy();
+    });
+
+    it('de un plan borrado abre las series con el nombre del ejercicio elegido', async () => {
+      const user = userEvent.setup();
+      const onDelete = vi.fn().mockResolvedValue(true);
+      const gone = { ...session('gone', '75'), planId: 'p9', dayId: 'z', names: { gone: 'Sentadilla' } };
+      renderProgress({ sessions: [gone], onDelete });
+      await user.click(screen.getByRole('button', { name: /75 kg × 10/ }));
+      const dialog = screen.getByRole('dialog', { name: 'Sentadilla' });
+      expect(dialog.querySelector('.kicker')!.textContent).toContain('Día eliminado');
+      expect(within(dialog).getByRole<HTMLInputElement>('textbox', { name: /peso en kilos/ }).value).toBe('75');
+      await user.click(screen.getByRole('button', { name: /^Borrar todo el entreno/ }));
+      await user.click(screen.getByRole('button', { name: 'Borrar entreno' }));
+      expect(onDelete).toHaveBeenCalledWith(gone);
+    });
   });
 
   it('sin ejercicios en el plan lo dice en vez de romperse', () => {

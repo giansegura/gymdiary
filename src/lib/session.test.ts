@@ -6,14 +6,13 @@ import {
   countSessions,
   editableSets,
   exerciseNames,
-  latestExerciseEntry,
   latestSession,
   setsInKg,
   workoutInKg,
   workoutInUnit,
   workoutTotals,
 } from './session.ts';
-import type { Notes, Session, SetEntry, Workout } from './types.ts';
+import type { Session, SetEntry, Workout } from './types.ts';
 
 const s = (planId: string, dayId: string, date: string): Session => ({ planId, dayId, date, exercises: {}, notes: {} });
 
@@ -52,50 +51,6 @@ describe('countSessions', () => {
     expect(countSessions(history, { dayId: 'd1' })).toBe(4);
     expect(countSessions(history, { planId: 'p1', dayId: 'd1' })).toBe(3);
     expect(countSessions(history, { planId: 'p3' })).toBe(0);
-  });
-});
-
-describe('latestExerciseEntry', () => {
-  const withSets = (
-    planId: string,
-    dayId: string,
-    date: string,
-    exercises: Workout,
-    notes: Notes = {},
-  ): Session => ({ planId, dayId, date, exercises, notes });
-  const set = (weight: string, reps: string): SetEntry => ({ weight, reps, done: true });
-
-  const log = [
-    withSets('p1', 'd1', '2026-10-01T10:00:00.000Z', { e1: { 1: set('60', '8') } }, { e1: 'lento' }),
-    withSets('p1', 'd2', '2026-10-05T10:00:00.000Z', { e1: { 1: set('65', '8') } }),
-    withSets('p1', 'd1', '2026-10-07T10:00:00.000Z', { e1: { 1: { weight: '', reps: '', done: false } }, e2: { 1: set('20', '10') } }),
-    withSets('p2', 'd1', '2026-10-09T10:00:00.000Z', { e1: { 1: set('99', '8') } }),
-  ];
-
-  it('busca el ejercicio en cualquier día del plan', () => {
-    const entry = latestExerciseEntry(log, 'p1', 'e1');
-    expect(entry!.date).toBe('2026-10-05T10:00:00.000Z');
-    expect(entry!.sets[1].weight).toBe('65');
-  });
-
-  it('trae la nota de ese entreno', () => {
-    expect(latestExerciseEntry(log.slice(0, 1), 'p1', 'e1')!.note).toBe('lento');
-  });
-
-  it('salta los entrenos donde el ejercicio quedó vacío', () => {
-    expect(latestExerciseEntry(log, 'p1', 'e2')!.sets[1].weight).toBe('20');
-    expect(latestExerciseEntry([log[2]], 'p1', 'e1')).toBeNull();
-  });
-
-  it('puede pedir solo entrenos donde el ejercicio se hizo de verdad', () => {
-    const skipped = withSets('p1', 'd1', '2026-10-10T10:00:00.000Z', { e1: { 1: { weight: '65', reps: '8', done: false } } });
-    expect(latestExerciseEntry([...log, skipped], 'p1', 'e1')!.date).toBe(skipped.date);
-    expect(latestExerciseEntry([...log, skipped], 'p1', 'e1', { onlyDone: true })!.date).toBe('2026-10-05T10:00:00.000Z');
-  });
-
-  it('devuelve null si nunca se ha hecho', () => {
-    expect(latestExerciseEntry(log, 'p1', 'zz')).toBeNull();
-    expect(latestExerciseEntry([], 'p1', 'e1')).toBeNull();
   });
 });
 
@@ -146,10 +101,6 @@ describe('pesos según la unidad del entreno', () => {
 
   it('un ejercicio que no está en el entreno no existe', () => {
     expect(setsInKg(lbSession, 'zz')).toBeUndefined();
-  });
-
-  it('latestExerciseEntry da en kg lo guardado en lb', () => {
-    expect(latestExerciseEntry([lbSession], 'p1', 'e1')!.sets).toEqual(inKg.e1);
   });
 });
 
