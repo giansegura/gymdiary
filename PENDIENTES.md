@@ -4,9 +4,13 @@ El plan para convertir reps en una web pública seria, en español e inglés, qu
 
 **Cómo se usa este archivo**
 
-- Las fases van en orden; dentro de cada fase, las tareas también.
-- Cada tarea dice qué hay que hacer, por qué y cuándo está hecha.
-- Al terminar una tarea se marca `[x]` en la misma PR que la hace. Al cerrar una fase, se borra su sección y se apunta en el historial.
+- Cada tarea pendiente es una incidencia de GitHub en `giansegura/reps`, con qué hay que hacer, por qué y «Hecha cuando». Aquí solo se enlaza.
+- Las fases van en orden, y dentro de cada fase las incidencias van en el orden de su lista. Los títulos no llevan número.
+- Etiquetas: una por fase (`fase-0` a `fase-7`); `decide-el-dueño` si necesita al dueño (aprobar, comprar, probar en su móvil); `bloqueada` si espera a otra incidencia, con el motivo en la descripción; `en-curso` si alguien la está haciendo, con la rama en la descripción. Cada fase tiene su hito.
+- La PR que hace una tarea cierra su incidencia («Closes #N») y no quita ni marca nada en las listas de este archivo; solo cambia el plan cuando su «Hecha cuando» lo pide. Al cerrarse una incidencia, se quita `bloqueada` a las que solo esperaban por ella.
+- Las incidencias cerradas se quedan en su lista hasta que se cierra su fase.
+- Una tarea nueva: se abre su incidencia, con su etiqueta y su hito, y se añade aquí en su sitio.
+- Cuando se cierra una fase entera, se borra su sección y se apunta en el historial de abajo.
 - «Reps» es el nombre provisional: se cambia en la fase 1.
 
 ---
@@ -99,6 +103,7 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
    - No hace falta: la marca la da el dominio propio, y la web no depende de GitHub (va en Cloudflare Pages).
    - A favor de crearla: es gratis y el repo quedaría con el nombre del producto (`<nombre>/<nombre>`), como `dojicharts/doji`.
    - Recomendación: crearla cuando esté elegido el nombre, por coherencia, pero mover el repo en la fase 6 (ver fase 1).
+   - Incidencia: [#44](https://github.com/giansegura/reps/issues/44).
 
 ---
 
@@ -106,148 +111,110 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 
 Objetivo: saber qué escribe en Google, en español y en inglés, la persona que debería acabar en la web. Todo lo demás (nombre, páginas, textos) sale de aquí.
 
-- [x] **Lista semilla** de búsquedas posibles. Hipótesis a comprobar, no conclusiones:
-  - **La herramienta:** «app para apuntar series gimnasio», «registro de entrenamiento online», «workout log online», «gym tracker without app».
-  - **Calculadoras:** «calculadora 1RM», «one rep max calculator», «calculadora de discos barra», «plate calculator», «calculadora RPE», «RIR».
-  - **Rutinas:** «rutina full body 3 días», «rutina torso pierna», «push pull legs», «5x5».
-  - **Progresión:** «sobrecarga progresiva», «cuánto peso subir cada semana».
-  - **Ejercicios:** «cómo hacer press banca». Tiene muchísima competencia, así que va al final.
-- [ ] **Ampliar la lista con herramientas gratuitas:**
-  - el autocompletado de Google y las «Otras preguntas de los usuarios»;
-  - Google Trends, para comparar y ver la estacionalidad (enero y septiembre suben);
-  - el Planificador de palabras clave de Google Ads, que es gratis con una cuenta de Ads sin gastar nada y da volúmenes aproximados.
-  - Hecho en parte (29/11/2026): el autocompletado de Google. Falta: las «Otras preguntas» (Google pide un captcha), Google Trends (responde 429; sin estacionalidad) y el Planificador (necesita la cuenta de Ads del dueño). Las búsquedas para pegar están al final de `docs/seo/palabras-clave.md`.
-- [x] **Estudiar a la competencia:** qué páginas les traen visitas y qué no cubren.
-  - StrengthLog: buen ejemplo de calculadoras y guías que traen tráfico;
-  - Hevy, Strong y FitNotes;
-  - las webs de calculadoras de 1RM y de discos;
-  - en español, los artículos tipo «mejores apps para registrar el gimnasio».
-  - Lo que ya se ve: casi todas son apps que hay que instalar, piden cuenta y esconden la calculadora de discos o el 1RM detrás de pago. Ahí está nuestro hueco: web, gratis, sin cuenta y con todo incluido.
-  - Hecho (29/11/2026) sin datos de visitas, que no hay en fuentes gratuitas: se ha mirado qué páginas responden cada búsqueda. Lo que se confirma de la frase anterior está en «Hipótesis» de `docs/seo/palabras-clave.md`. El hueco queda en duda: en inglés, RackMath ya junta calculadoras y un registro web que se puede usar sin cuenta, aunque pide crear una (probado con una serie).
-- [ ] **Resultado:** `docs/seo/palabras-clave.md`, una tabla por idioma con cada búsqueda, su volumen aproximado, lo difícil que es, qué busca la persona (aprender, calcular, una herramienta) y qué página nuestra la responde. Agrupada en temas, con prioridad: primero mucho volumen y poca competencia.
-  - Hecho en parte (29/11/2026): están las dos tablas, con el volumen en niveles relativos estimados, a confirmar con el Planificador. Falta la dificultad de las filas «Sin dato» y «No mirada»; en español, 18 de las 29 búsquedas de volumen Alta o Media. Además, las fuentes usadas solo muestran poca competencia en una búsqueda, de volumen Baja, así que la prioridad sale del volumen y de apartar las claramente difíciles.
+1. [#37](https://github.com/giansegura/reps/issues/37) Pegar las búsquedas en el Planificador de palabras clave
+2. [#38](https://github.com/giansegura/reps/issues/38) Mirar a mano Google Trends y «Otras preguntas de los usuarios»
+3. [#39](https://github.com/giansegura/reps/issues/39) Medir la dificultad de las búsquedas que no la tienen
+4. [#40](https://github.com/giansegura/reps/issues/40) Pasar al estudio las cifras del Planificador
 
 **Hecha cuando:** está la tabla, y de ella sale la lista de páginas de la fase 5 y los criterios para el nombre.
 
 ## Fase 1: nombre, dominio y marca
 
-- [ ] **Criterios del nombre:**
-  - funciona en español y en inglés;
-  - es corto y fácil de escribir y de decir;
-  - tiene el dominio libre;
-  - no choca con otra app de fitness;
-  - si encaja de forma natural, recuerda a lo que hace (series, levantar, progresar).
-- [ ] **Proponer 10 nombres** con su dominio comprobado. Ya se miró uno de ejemplo: `liftnote.app` estaba libre el 28/11/2026, y casi todos los evidentes (`liftlog`, `repbook`, `gymnote`…) están cogidos.
-- [ ] **Elegir el nombre y comprar el dominio**, con renovación automática para que no caduque y lo coja otro.
-- [ ] **No renombrar ni mover el repo todavía.** GitHub redirige el código, pero no las direcciones de GitHub Pages: `giansegura.github.io/reps/app/` dejaría de abrir y la gente no llegaría a sus datos. El repo se renombra en la fase 6, cuando la mudanza de la fase 3 esté funcionando.
-- [ ] **Identidad:** logo e icono, colores y tipografía. Ojo: hoy la app carga cuatro tipografías (Barlow, Barlow Condensed, Barlow Semi Condensed y Big Shoulders Display), y quizá sobran.
+1. [#41](https://github.com/giansegura/reps/issues/41) Fijar los criterios del nombre
+2. [#42](https://github.com/giansegura/reps/issues/42) Proponer 10 nombres con su dominio comprobado
+3. [#43](https://github.com/giansegura/reps/issues/43) Elegir el nombre y comprar el dominio
+4. [#44](https://github.com/giansegura/reps/issues/44) Decidir si se crea una organización de GitHub con el nombre nuevo
+5. [#45](https://github.com/giansegura/reps/issues/45) Identidad: logo, icono, colores y tipografía
 
-**Hecha cuando:** hay nombre, dominio comprado y repo renombrado.
+**No se renombra ni se mueve el repo todavía.** GitHub redirige el código, pero no las direcciones de GitHub Pages: `giansegura.github.io/reps/app/` dejaría de abrir y la gente no llegaría a sus datos. El repo se renombra en la fase 6 ([#92](https://github.com/giansegura/reps/issues/92)), cuando la mudanza de la fase 3 esté funcionando.
+
+**Hecha cuando:** hay nombre y dominio comprado.
 
 ## Fase 2: revisar a fondo la experiencia de uso
 
 Objetivo: que apuntar una serie sea lo más rápido posible y que alguien que llega desde Google entienda la app en segundos.
 
-- [x] **Recorrer la app como un usuario nuevo y como uno habitual**, con tareas reales, y anotar cada fricción:
-  - primera vez: llegar, entender, crear o elegir un plan y apuntar el primer entreno;
-  - un entreno normal: abrir, ver lo de la última vez, apuntar las series y terminar;
-  - cambiar un plan a mitad de semana;
-  - mirar el progreso de un ejercicio.
-- [x] **Medir los toques por serie** apuntada: el número clave. Que repetir la serie de la última vez cueste un toque.
-- [x] **Primera vez:** hoy la app arranca con un único plan por defecto (`src/data/plan.js`). Que la persona elija entre varias rutinas listas (full body, torso-pierna, push-pull-legs…), según los días que entrena, y que la use con un toque. Esto se conecta con las páginas de rutinas de la fase 5.
-- [x] **Decidir qué entra y qué no:** temporizador de descanso, calculadora de discos y 1RM dentro de la app, unidades kg/lb (imprescindible para el inglés), récords personales. Cada función tiene que ganarse su sitio: la sencillez es el valor de la app.
-- [ ] **Instalar en el móvil, aún más fácil:**
-  - en Android y en Chrome de escritorio, un botón propio «Instalar la app» que lanza la instalación del navegador directamente;
-  - en iPhone, donde no se puede lanzar, un aviso con los dos pasos dibujados («Compartir» y «Añadir a pantalla de inicio»);
-  - ofrecerlo en el momento justo (tras el primer entreno, no nada más llegar);
-  - icono, nombre y pantalla de arranque cuidados, para que parezca una app de tienda.
-  - Decidido para Android y Chrome de escritorio (decisión 18 de `docs/ux/revision.md`). Falta iPhone: la decisión 19 no se aprobó, así que hay que dibujar el aviso tras el primer entreno y probar en un iPhone si la app instalada conserva lo guardado en Safari.
-- [x] **Accesibilidad y móvil:** botones grandes para usar con una mano y sudando, buen contraste en un gimnasio con luz fuerte, y lector de pantalla.
-- [x] **Resultado:** `docs/ux/revision.md`, con lo encontrado, lo que se cambia y bocetos de las pantallas nuevas, aprobados antes de construir.
+1. [#46](https://github.com/giansegura/reps/issues/46) Probar en un iPhone si la app instalada conserva lo guardado en Safari
+2. [#47](https://github.com/giansegura/reps/issues/47) Dibujar el aviso de instalar en iPhone tras el primer entreno
 
 **Hecha cuando:** los cambios están decididos y dibujados.
 
 ## Fase 3: la nueva base
 
-- [x] **Pasar a Astro + TypeScript**, con la app como isla de React. La app debe hacer lo mismo que hoy, y los tests unitarios y de Playwright deben seguir pasando.
-  - Hecho (29/11/2026): la portada es HTML estático y la app una isla de React, con las mismas direcciones (`/reps/` y `/reps/app/`). Se comprobó que se conservan los datos guardados y la app instalada, con y sin conexión.
-- [ ] **Dos idiomas:**
-  - rutas `/es/` y `/en/`;
-  - textos sacados a archivos de traducción;
-  - el idioma se elige por el navegador la primera vez y luego se puede cambiar;
-  - fechas, números y unidades según el idioma (kg en español, kg o lb a elegir en inglés).
-- [ ] **PWA:** sigue instalándose y funcionando sin conexión.
-  - Hecho en parte (29/11/2026): sigue instalándose y funcionando sin conexión con la nueva base en GitHub Pages; falta comprobarlo en Cloudflare Pages.
-- [x] **Todo al día:** Node LTS más reciente (26), últimas dependencias y Dependabot semanal.
-  - Hecho (29/11/2026): Node 26 y dependencias al día salvo TypeScript 7, que aún no admiten typescript-eslint ni @astrojs/check; Dependabot ya era semanal.
-- [ ] **Publicar en Cloudflare Pages** con el dominio nuevo, con vista previa de cada PR y despliegue al mergear en `main`, solo si el CI pasa.
-- [ ] **Construir los cambios de la fase 2.** Las decisiones aprobadas están al final de `docs/ux/revision.md`: todas menos la 6 y la 19.
-- [ ] **Llevarse los datos desde la web vieja.** Esto es importante: los datos de cada usuario están en el navegador asociados a `giansegura.github.io`, y la web nueva no puede leerlos.
-  - En la app vieja, un aviso «Nos mudamos» con un botón que abre la nueva y le pasa los datos en la propia dirección (tras `#`, que no viaja a ningún servidor). La nueva los importa.
-  - La copia por archivo sigue sirviendo como plan B.
-  - Mantener la app vieja con ese aviso unos meses.
+1. [#48](https://github.com/giansegura/reps/issues/48) Web en español e inglés
+2. [#49](https://github.com/giansegura/reps/issues/49) Probar en un móvil real la app instalada tras pasar a Astro
+3. [#50](https://github.com/giansegura/reps/issues/50) Pasar a TypeScript 7 cuando lo admitan typescript-eslint y @astrojs/check
+4. [#51](https://github.com/giansegura/reps/issues/51) Crear la cuenta gratuita de Cloudflare
+5. [#52](https://github.com/giansegura/reps/issues/52) Publicar en Cloudflare Pages con el dominio nuevo
+6. [#53](https://github.com/giansegura/reps/issues/53) Comprobar en Cloudflare Pages que la PWA se instala y funciona sin conexión
+7. Construir los cambios de la fase 2. Las decisiones aprobadas están al final de `docs/ux/revision.md`: todas menos la 6 y la 19.
+   - [#54](https://github.com/giansegura/reps/issues/54) Apuntar una serie con menos teclas y sin datos falsos
+   - [#55](https://github.com/giansegura/reps/issues/55) Pantalla de primera vez con tres rutinas listas
+   - [#56](https://github.com/giansegura/reps/issues/56) No perder datos ni arrastrar errores
+   - [#57](https://github.com/giansegura/reps/issues/57) Descanso con vibración y que sobreviva a recargar
+   - [#58](https://github.com/giansegura/reps/issues/58) Etiqueta «Récord» en el resumen y en Progreso
+   - [#59](https://github.com/giansegura/reps/issues/59) Unidades kg y lb, convirtiendo al mostrar
+   - [#60](https://github.com/giansegura/reps/issues/60) Progreso abre en peso máximo y en el último ejercicio mirado
+   - [#61](https://github.com/giansegura/reps/issues/61) Ofrecer la instalación tras guardar un entreno en Android y Chrome de escritorio
+   - [#62](https://github.com/giansegura/reps/issues/62) Accesibilidad: 48 px, contraste, 14 px, rem y lector de pantalla
+   - [#63](https://github.com/giansegura/reps/issues/63) Construir el aviso de instalar en iPhone
+8. [#64](https://github.com/giansegura/reps/issues/64) Llevarse los datos desde la web vieja
 
 **Hecha cuando:** la app nueva está en el dominio nuevo, en dos idiomas, y un usuario de la vieja se pasa con un toque sin perder nada.
 
 ## Fase 4: entrar con Google y sincronizar
 
-- [ ] **Proyecto de Google Cloud propio de la app**, con la pantalla de consentimiento publicada, la portada y la privacidad en el dominio nuevo, y un cliente de tipo «Aplicación web» con el dominio autorizado. Son los mismos pasos que en doji.
-- [ ] **«Entrar con Google» opcional**, en Ajustes y tras el primer entreno: «Guarda tus marcas para no perderlas».
-- [ ] **Sincronización:**
-  - los datos se guardan primero en el dispositivo y se suben al poco de cada cambio;
-  - al abrir la app, trae lo nuevo.
-  - Mezclar es más fácil que en doji, porque los entrenos casi solo se añaden: se juntan por identificador, sin pisar nada. Los planes, que sí se editan, se resuelven por fecha de cambio.
-- [ ] **Sin conexión o si Google falla:** todo sigue funcionando y se sincroniza al volver. La app lo dice sin alarmar.
-- [ ] **Cerrar sesión** deja los datos en el dispositivo; el archivo de Drive es del usuario.
-- [ ] **Política de privacidad** en los dos idiomas, explicando exactamente qué se guarda y dónde.
+1. [#65](https://github.com/giansegura/reps/issues/65) Política de privacidad en los dos idiomas
+2. [#66](https://github.com/giansegura/reps/issues/66) Proyecto de Google Cloud propio de la app
+3. [#67](https://github.com/giansegura/reps/issues/67) «Entrar con Google» opcional
+4. [#68](https://github.com/giansegura/reps/issues/68) Sincronizar con el Drive del usuario
+5. [#69](https://github.com/giansegura/reps/issues/69) Sin conexión o si Google falla, todo sigue funcionando
+6. [#70](https://github.com/giansegura/reps/issues/70) Cerrar sesión deja los datos en el dispositivo
 
 **Hecha cuando:** apuntas en el móvil, abres en el ordenador con la misma cuenta y ahí está.
 
 ## Fase 5: páginas para Google
 
-Las páginas concretas salen de la tabla de la fase 0. Esta es la estructura esperada.
+Las páginas salen de la tabla de la fase 0, en el orden de «Páginas de la fase 5, en orden» de `docs/seo/palabras-clave.md`.
 
-- [ ] **Portada** por idioma, centrada en la búsqueda principal de la herramienta: qué es, captura, «Empezar sin cuenta».
-- [ ] **Página «Instalar en el móvil»** por idioma (iPhone y Android, con capturas). Responde a búsquedas como «app gimnasio sin descargar de la tienda» y sirve de enlace para compartir.
-- [ ] **Calculadoras**, una página cada una y en los dos idiomas: 1RM (varias fórmulas), discos de la barra, porcentajes del 1RM y RPE/RIR. Cada una explica cómo funciona y enlaza a la app («Apunta tus series y la app lo calcula sola»).
-- [ ] **Rutinas listas para usar:** una página por rutina, con qué es, para quién y la tabla de días y ejercicios. Un botón «Usar esta rutina» la carga en la app, conectado con la fase 2.
-- [ ] **Guías cortas** que respondan preguntas reales de la fase 0 (sobrecarga progresiva, cuánto subir, cómo apuntar el entreno). Pocas y muy buenas, mejor que muchas flojas.
-- [ ] **SEO técnico, en todas las páginas:**
-  - título y descripción únicos;
-  - `hreflang` entre `/es/` y `/en/`, y `canonical`;
-  - `sitemap.xml` y `robots.txt`;
-  - datos estructurados (`SoftwareApplication` en la portada, `BreadcrumbList`);
-  - imagen para compartir propia de cada página;
-  - enlaces internos entre calculadoras, rutinas y app;
-  - una página 404 útil.
-- [ ] **Velocidad:** cumplir de sobra las Core Web Vitals (LCP < 2,5 s, INP < 200 ms, CLS < 0,1) en el móvil, y comprobarlo con Lighthouse en el CI.
+1. [#71](https://github.com/giansegura/reps/issues/71) SEO técnico en todas las páginas
+2. [#72](https://github.com/giansegura/reps/issues/72) Velocidad: Core Web Vitals y Lighthouse en el CI
+3. [#73](https://github.com/giansegura/reps/issues/73) Página: calculadora de 1RM
+4. [#74](https://github.com/giansegura/reps/issues/74) Página: cuánto peso levantar y cuándo subirlo
+5. [#75](https://github.com/giansegura/reps/issues/75) Página: plantilla de registro de entrenamiento
+6. [#76](https://github.com/giansegura/reps/issues/76) Página: rutina torso-pierna de 4 días
+7. [#77](https://github.com/giansegura/reps/issues/77) Página: rutina de gimnasio para mujer
+8. [#78](https://github.com/giansegura/reps/issues/78) Página: rutina para principiantes
+9. [#79](https://github.com/giansegura/reps/issues/79) Página: portada por idioma
+10. [#80](https://github.com/giansegura/reps/issues/80) Página: calculadora de RPE y RIR
+11. [#81](https://github.com/giansegura/reps/issues/81) Página: rutina 5x5
+12. [#82](https://github.com/giansegura/reps/issues/82) Página: rutina full body de 3 días
+13. [#83](https://github.com/giansegura/reps/issues/83) Página: guía de sobrecarga progresiva
+14. [#84](https://github.com/giansegura/reps/issues/84) Página: porcentajes del 1RM
+15. [#85](https://github.com/giansegura/reps/issues/85) Página: alternativa a Hevy y Strong, en inglés
+16. [#86](https://github.com/giansegura/reps/issues/86) Página: rutina push pull legs
+17. [#87](https://github.com/giansegura/reps/issues/87) Página: calculadora de discos con el peso de la barra
+18. [#88](https://github.com/giansegura/reps/issues/88) Página: cómo apuntar los entrenos
+19. [#89](https://github.com/giansegura/reps/issues/89) Página: instalar en el móvil
+20. [#90](https://github.com/giansegura/reps/issues/90) Páginas: guías de ejercicios
 
 **Hecha cuando:** las páginas prioritarias de la tabla están publicadas en los dos idiomas y pasan Lighthouse.
 
 ## Fase 6: lanzamiento y que la gente llegue
 
-- [ ] **Search Console y Bing Webmaster Tools** con el dominio nuevo y el sitemap enviado.
-- [ ] **Renombrar el repo** (o moverlo a la organización con el nombre nuevo) y crear otro pequeño llamado `reps` que siga publicando en `giansegura.github.io/reps/` el aviso de mudanza y el botón que lleva los datos a la web nueva.
-- [ ] **Redirigir la web vieja:** `giansegura.github.io/reps` apunta a la nueva con `canonical` y redirección. GitHub Pages no permite 301, así que se hace con meta refresh y el aviso de la fase 3.
-- [ ] **Enlaces desde otros sitios**, que es lo que más pesa en Google después del contenido:
-  - AlternativeTo, como alternativa gratuita a Strong y Hevy;
-  - Product Hunt;
-  - listas de apps libres y gratuitas;
-  - el README del repo;
-  - comunidades de Reddit y foros de gimnasio en español e inglés, respetando sus normas sobre autopromoción y aportando algo útil, no solo el enlace;
-  - un artículo contando cómo está hecha, en dev.to o Medium.
-- [ ] **Prensa de apps:** los artículos tipo «mejores apps para registrar el gimnasio» aceptan sugerencias. Escribirles cuando la app esté pulida.
+1. [#91](https://github.com/giansegura/reps/issues/91) Search Console y Bing Webmaster Tools con el dominio nuevo
+2. [#92](https://github.com/giansegura/reps/issues/92) Renombrar el repo y dejar `reps` con el aviso de mudanza
+3. [#93](https://github.com/giansegura/reps/issues/93) Redirigir la web vieja a la nueva
+4. [#94](https://github.com/giansegura/reps/issues/94) Conseguir enlaces desde otros sitios
+5. [#95](https://github.com/giansegura/reps/issues/95) Proponer la app a los artículos de «mejores apps»
 
 **Hecha cuando:** la web está en Google en los dos idiomas y hay al menos 10 enlaces de sitios reales.
 
 ## Fase 7: medir y crecer
 
-- [ ] **Revisión mensual en Search Console:**
-  - búsquedas por las que se aparece en la página 2 y se podría subir (mejorar esa página);
-  - búsquedas nuevas que se podrían responder (una página nueva);
-  - páginas que pierden clics.
-- [ ] **Calendario:** preparar o mejorar contenido antes de enero y septiembre, cuando más gente empieza a entrenar.
-- [ ] **Escuchar a los usuarios:** un enlace «¿Echas algo en falta?» que lleve a las incidencias de GitHub.
+1. [#96](https://github.com/giansegura/reps/issues/96) Revisión mensual en Search Console
+2. [#97](https://github.com/giansegura/reps/issues/97) Preparar contenido antes de enero y septiembre
+3. [#98](https://github.com/giansegura/reps/issues/98) Enlace «¿Echas algo en falta?» a las incidencias de GitHub
 
 ---
 
@@ -255,3 +222,7 @@ Las páginas concretas salen de la tabla de la fase 0. Esta es la estructura esp
 
 - **28/11/2026:** decidido el objetivo (web pública en español e inglés, entrar con Google opcional, SEO a largo plazo) y la base: sin servidor, Drive del usuario, Astro y Cloudflare Pages. Se compra un dominio propio.
 - **29/11/2026:** aprobadas las decisiones de la revisión de uso, menos la 6 (añadir series y cambiar ejercicios durante el entreno) y la 19 (ofrecer la instalación en iPhone nada más llegar).
+- **29/11/2026, fase 2 casi entera (PRs #32 y #33):** recorrida la app como usuario nuevo y como habitual; medidos los toques por serie (repetir una serie rellena ya cuesta 1 toque y el primer entreno de 15 series bajaría de 45 toques y 45 teclas a 25 y 15); decididas la primera vez con rutinas listas, qué entra y qué no (descanso, récords, kg y lb; la calculadora de discos y el 1RM, fuera de la app) y la accesibilidad, con bocetos, en `docs/ux/revision.md`; decidida la instalación en Android y Chrome de escritorio (decisión 18).
+- **29/11/2026, fase 0 en parte (PR #34):** la lista semilla, comprobada (sus búsquedas llevan «Semilla» en las tablas de `docs/seo/palabras-clave.md`); ampliada con el autocompletado de Google; la competencia, estudiada sin datos de visitas (lo confirmado, en «Hipótesis»; el hueco queda en duda en inglés por RackMath); las dos tablas por idioma, con el volumen en niveles estimados, y de ellas el orden de las páginas de la fase 5 y los criterios para el nombre.
+- **29/11/2026, fase 3, la base nueva (PR #36):** la portada es HTML estático hecho con Astro y la app una isla de React en TypeScript estricto, con las mismas direcciones (`/reps/` y `/reps/app/`); se comprobó en Chromium que se conservan los datos guardados y la app instalada, con y sin conexión, también publicada en GitHub Pages; Node 26 y dependencias al día salvo TypeScript 7, que sigue en 6.0.3 hasta que lo admitan typescript-eslint y @astrojs/check; Dependabot ya revisaba npm cada semana (GitHub Actions, cada mes).
+- **29/11/2026:** decidido el método: este archivo es el plan y cada tarea pendiente es una incidencia de GitHub, con una etiqueta y un hito por fase.
