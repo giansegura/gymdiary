@@ -109,7 +109,7 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 
 Objetivo: saber qué escribe en Google, en español y en inglés, la persona que debería acabar en la web. Todo lo demás (nombre, páginas, textos) sale de aquí.
 
-- [ ] **Lista semilla** de búsquedas posibles. Hipótesis a comprobar, no conclusiones:
+- [x] **Lista semilla** de búsquedas posibles. Hipótesis a comprobar, no conclusiones:
   - **La herramienta:** «app para apuntar series gimnasio», «registro de entrenamiento online», «workout log online», «gym tracker without app».
   - **Calculadoras:** «calculadora 1RM», «one rep max calculator», «calculadora de discos barra», «plate calculator», «calculadora RPE», «RIR».
   - **Rutinas:** «rutina full body 3 días», «rutina torso pierna», «push pull legs», «5x5».
@@ -119,13 +119,16 @@ Objetivo: saber qué escribe en Google, en español y en inglés, la persona que
   - el autocompletado de Google y las «Otras preguntas de los usuarios»;
   - Google Trends, para comparar y ver la estacionalidad (enero y septiembre suben);
   - el Planificador de palabras clave de Google Ads, que es gratis con una cuenta de Ads sin gastar nada y da volúmenes aproximados.
-- [ ] **Estudiar a la competencia:** qué páginas les traen visitas y qué no cubren.
+  - Hecho en parte (29/11/2026): el autocompletado de Google. Falta: las «Otras preguntas» (Google pide un captcha), Google Trends (responde 429; sin estacionalidad) y el Planificador (necesita la cuenta de Ads del dueño). Las búsquedas para pegar están al final de `docs/seo/palabras-clave.md`.
+- [x] **Estudiar a la competencia:** qué páginas les traen visitas y qué no cubren.
   - StrengthLog: buen ejemplo de calculadoras y guías que traen tráfico;
   - Hevy, Strong y FitNotes;
   - las webs de calculadoras de 1RM y de discos;
   - en español, los artículos tipo «mejores apps para registrar el gimnasio».
   - Lo que ya se ve: casi todas son apps que hay que instalar, piden cuenta y esconden la calculadora de discos o el 1RM detrás de pago. Ahí está nuestro hueco: web, gratis, sin cuenta y con todo incluido.
+  - Hecho (29/11/2026) sin datos de visitas, que no hay en fuentes gratuitas: se ha mirado qué páginas responden cada búsqueda. Lo que se confirma de la frase anterior está en «Hipótesis» de `docs/seo/palabras-clave.md`. El hueco queda en duda: en inglés, RackMath ya junta calculadoras y un registro web que se puede usar sin cuenta, aunque pide crear una (probado con una serie).
 - [ ] **Resultado:** `docs/seo/palabras-clave.md`, una tabla por idioma con cada búsqueda, su volumen aproximado, lo difícil que es, qué busca la persona (aprender, calcular, una herramienta) y qué página nuestra la responde. Agrupada en temas, con prioridad: primero mucho volumen y poca competencia.
+  - Hecho en parte (29/11/2026): están las dos tablas, con el volumen en niveles relativos estimados, a confirmar con el Planificador. Falta la dificultad de las filas «Sin dato» y «No mirada»; en español, 18 de las 29 búsquedas de volumen Alta o Media. Además, las fuentes usadas solo muestran poca competencia en una búsqueda, de volumen Baja, así que la prioridad sale del volumen y de apartar las claramente difíciles.
 
 **Hecha cuando:** está la tabla, y de ella sale la lista de páginas de la fase 5 y los criterios para el nombre.
 
