@@ -10,6 +10,7 @@ import {
   progressUnitLabel,
   recentSessions,
 } from './progress.ts';
+import { exerciseEntries } from './exerciseHistory.ts';
 import type { Exercise, Session, SetEntry } from './types.ts';
 
 const now = new Date(2026, 9, 21, 12);
@@ -25,12 +26,14 @@ const session = (date: Date, sets: SetEntry[], { planId = 'p1', exId = 'e1' } = 
   notes: {},
 });
 
+const entries = (sessions: Session[], id = 'e1') => exerciseEntries(sessions, [], 'p1', { id, name: 'Sentadilla' });
+
 const series = (
   sessions: Session[],
-  options: Partial<Parameters<typeof progressSeries>[3]> = {},
-  ex: Pick<Exercise, 'id' | 'reps'> = exercise,
+  options: Partial<Parameters<typeof progressSeries>[2]> = {},
+  ex: Pick<Exercise, 'reps'> = exercise,
 ) =>
-  progressSeries(sessions, 'p1', ex, { period: 'week', metric: 'volume', now, ...options });
+  progressSeries(entries(sessions), ex, { period: 'week', metric: 'volume', now, ...options });
 
 describe('progressSeries · periodos', () => {
   it('agrupa por semanas de lunes a domingo', () => {
@@ -68,28 +71,24 @@ describe('progressSeries · cambio', () => {
   });
 
   it('mes anterior más corto', () => {
-    const result = progressSeries(
+    const result = series(
       [
         session(new Date(2026, 1, 27, 10), [set('50', '8')]),
         session(new Date(2026, 2, 2, 10), [set('60', '8')]),
       ],
-      'p1',
-      exercise,
-      { period: 'month', metric: 'volume', now: new Date(2026, 2, 31, 12) },
+      { period: 'month', now: new Date(2026, 2, 31, 12) },
     );
     expect(result.previous).toBe(400);
     expect(result.change).toBe(20);
   });
 
   it('el último día del mes anterior más corto cuenta entero', () => {
-    const result = progressSeries(
+    const result = series(
       [
         session(new Date(2026, 1, 28, 20), [set('50', '8')]),
         session(new Date(2026, 2, 2, 10), [set('60', '8')]),
       ],
-      'p1',
-      exercise,
-      { period: 'month', metric: 'volume', now: new Date(2026, 2, 31, 12) },
+      { period: 'month', now: new Date(2026, 2, 31, 12) },
     );
     expect(result.previous).toBe(400);
     expect(result.change).toBe(20);
@@ -118,13 +117,13 @@ describe('progressSeries · series y unidades', () => {
 
   it('PC no suma en kilos', () => {
     const sessions = [session(new Date(2026, 9, 19, 10), [set('60', '8'), set('PC', '10')])];
-    expect(exerciseUnit(sessions, 'p1', exercise)).toBe('kg');
+    expect(exerciseUnit(entries(sessions), exercise)).toBe('kg');
     expect(series(sessions).current).toBe(480);
   });
 
   it('solo peso corporal cuenta repeticiones', () => {
     const sessions = [session(new Date(2026, 9, 19, 10), [set('PC', '10'), set('PC', '8')])];
-    expect(exerciseUnit(sessions, 'p1', exercise)).toBe('reps');
+    expect(exerciseUnit(entries(sessions), exercise)).toBe('reps');
     expect(series(sessions).current).toBe(18);
     expect(series(sessions, { metric: 'max' }).current).toBe(10);
   });
@@ -132,7 +131,7 @@ describe('progressSeries · series y unidades', () => {
   it('objetivo en segundos cuenta segundos', () => {
     const plank = { id: 'e1', reps: '30-45s' };
     const sessions = [session(new Date(2026, 9, 19, 10), [set('PC', '40')])];
-    expect(exerciseUnit(sessions, 'p1', plank)).toBe('s');
+    expect(exerciseUnit(entries(sessions), plank)).toBe('s');
     expect(series(sessions, {}, plank)).toMatchObject({ unit: 's', current: 40 });
   });
 
@@ -192,19 +191,19 @@ describe('recentSessions', () => {
   ];
 
   it('devuelve las últimas del plan, la más reciente primero, solo con series hechas', () => {
-    const recent = recentSessions(log, 'p1', 'e1');
+    const recent = recentSessions(entries(log));
     expect(recent.map(r => r.sets[0].weight)).toEqual(['60', '55', '50']);
     expect(recent[2].sets).toHaveLength(1);
   });
 
   it('respeta el límite', () => {
-    expect(recentSessions(log, 'p1', 'e1', 2)).toHaveLength(2);
-    expect(recentSessions(log, 'p1', 'zz')).toEqual([]);
+    expect(recentSessions(entries(log), 2)).toHaveLength(2);
+    expect(recentSessions(entries(log, 'zz'))).toEqual([]);
   });
 
   it('devuelve hasta 10 y con cada una su entreno', () => {
     const many = Array.from({ length: 12 }, (_, i) => session(new Date(2026, 8, i + 1, 10), [set(String(i), '8')]));
-    const recent = recentSessions(many, 'p1', 'e1');
+    const recent = recentSessions(entries(many));
     expect(recent).toHaveLength(10);
     expect(recent[0].session).toBe(many[11]);
     expect(recent[9].session).toBe(many[2]);
@@ -270,7 +269,7 @@ describe('progreso con entrenos en kg y en lb', () => {
   });
 
   it('las sesiones recientes salen en kg desde cualquier unidad', () => {
-    expect(recentSessions(log, 'p1', 'e1').map(r => r.sets[0].weight)).toEqual(['63.5029318', '62.5']);
+    expect(recentSessions(entries(log)).map(r => r.sets[0].weight)).toEqual(['63.5029318', '62.5']);
   });
 
   const topChange = (previous: Session, current: Session, displayUnit: 'kg' | 'lb') =>

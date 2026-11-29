@@ -90,7 +90,17 @@ export const es = {
   },
   setTable: {
     reps: 'reps',
-    notes: (name: string, noted: boolean) => `Notas y progreso de ${name}${noted ? ', con nota de hoy' : ''}`,
+    notes: (name: string, noted: boolean, superset = false) =>
+      `Notas y progreso de ${name}${noted ? (superset ? ', con una nota' : ', con nota de hoy') : ''}`,
+    lastTime: 'Última vez:',
+    firstTime: 'Primera vez con este ejercicio',
+    previousNote: (date: string, text: string) =>
+      `Nota del ${date}: «${text.endsWith('.') && !text.endsWith('..') ? text.slice(0, -1) : text}».`,
+    missingBoth: 'Faltan el peso y las repeticiones',
+    missingWeight: 'Falta el peso',
+    missingReps: 'Faltan las repeticiones',
+    notWeight: 'Ese peso no es un número',
+    bodyWeight: 'Peso corporal',
     useBodyWeight: (n: number) => `Serie ${n}: usar peso corporal`,
     weight: (name: string, n: number, unit: Unit) => `${name}, serie ${n}, peso en ${unit === 'kg' ? 'kilos' : 'libras'}`,
     repsLabel: (name: string, n: number, target: string) =>
@@ -100,6 +110,7 @@ export const es = {
   more: {
     planNotes: 'Notas del plan',
     todayNote: 'Nota de hoy',
+    noteFrom: (date: string) => `Nota del ${date}`,
     editNote: 'Editar nota',
     addNote: 'Añadir nota',
     showProgress: 'Ver progreso',
@@ -109,7 +120,7 @@ export const es = {
     kicker: 'Nota de hoy',
     textarea: (name: string) => `Nota de ${name}`,
     placeholder: 'Cómo ha ido, sensaciones, molestias, qué cambiar la próxima vez…',
-    hint: 'Se guarda con el entreno y la encontrarás aquí la próxima vez que hagas este ejercicio.',
+    hint: 'Se guarda con el entreno y la verás, con su fecha, la próxima vez que hagas este ejercicio.',
     save: 'Guardar nota',
   },
   progress: {

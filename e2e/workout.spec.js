@@ -1,6 +1,6 @@
 import { expect, test } from './test.js';
 
-const weight = (page, set = 1) => page.getByRole('spinbutton', { name: `Sentadilla, serie ${set}, peso en kilos` });
+const weight = (page, set = 1) => page.getByRole('textbox', { name: `Sentadilla, serie ${set}, peso en kilos` });
 const reps = (page, set = 1) => page.getByRole('spinbutton', { name: new RegExp(`^Sentadilla, serie ${set}, repeticiones`) });
 const check = (page, set, exercise = 'Sentadilla') =>
   page.getByRole('button', { name: `Marcar serie ${set} de ${exercise}` });
@@ -14,6 +14,14 @@ const startFirstDay = async (page) => {
   await expect(check(page, 1)).toBeVisible();
 };
 
+const logSet = async (page, set = 1, exercise = 'Sentadilla') => {
+  const section = page.getByRole('region', { name: exercise });
+  const fields = section.locator('.set-row').nth(set - 1).locator('input');
+  await fields.first().fill('60');
+  await fields.last().fill('8');
+  await check(page, set, exercise).click();
+};
+
 test('retoma el entreno en curso tras recargar y lo guarda', async ({ page }) => {
   await startFirstDay(page);
   await weight(page).fill('42.5');
@@ -21,7 +29,7 @@ test('retoma el entreno en curso tras recargar y lo guarda', async ({ page }) =>
   await page.reload();
   await expect(page.getByRole('alertdialog', { name: 'Tienes un entreno sin terminar' })).toContainText('Full Body · Día 1');
   await page.getByRole('button', { name: 'Retomar' }).click();
-  await expect(weight(page)).toHaveValue('42.5');
+  await expect(weight(page)).toHaveValue('42,5');
   await check(page, 1).click();
   await page.getByRole('button', { name: 'Terminar', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Te quedan 14 series' })).toBeVisible();
@@ -55,11 +63,13 @@ test('las series del último entreno llegan rellenas pero sin marcar', async ({ 
   await expect(doneCount(page)).toHaveText('0 de 15 series hechas');
   await weight(page).fill('62.5');
   await expect(doneCount(page)).toHaveText('0 de 15 series hechas');
+  await expect(weight(page, 2)).toHaveValue('60');
   await check(page, 1).click();
   await expect(doneCount(page)).toHaveText('1 de 15 series hechas');
   await expect(check(page, 1)).toHaveAttribute('aria-pressed', 'true');
   await expect(nextUp(page)).toHaveAccessibleName('Marcar serie 2 de Sentadilla');
-  await expect(weight(page)).toHaveValue('62.5');
+  await expect(weight(page)).toHaveValue('62,5');
+  await expect(weight(page, 2)).toHaveValue('62,5');
   await page.getByRole('button', { name: 'Terminar', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Guardar entreno, 1 de 15 series' })).toBeEnabled();
 });
@@ -127,14 +137,14 @@ test('la superserie enseña los dos ejercicios y va alternando la serie que toca
   await expect(page.getByRole('button', { name: 'Ejercicio 1 y 2 de 5. Ver todos los ejercicios' })).toBeVisible();
   await expect(nextUp(page)).toHaveAccessibleName('Marcar serie 1 de Sentadilla');
   await page.setViewportSize({ width: 390, height: 560 });
-  await check(page, 1).click();
+  await logSet(page);
   await expect(nextUp(page)).toHaveAccessibleName('Marcar serie 1 de Press de banca');
   const nav = await page.locator('.workout-foot').boundingBox();
   await expect.poll(async () => {
     const row = await nextUp(page).boundingBox();
     return row.y + row.height;
   }).toBeLessThanOrEqual(nav.y);
-  await check(page, 1, 'Press de banca').click();
+  await logSet(page, 1, 'Press de banca');
   await expect(nextUp(page)).toHaveAccessibleName('Marcar serie 2 de Sentadilla');
   await expect(page.getByRole('heading', { level: 1, name: 'Superserie · ronda 2 de 3' })).toBeVisible();
 });
@@ -192,7 +202,7 @@ test('en un móvil estrecho la cabecera cabe sin desbordar la página', async ({
 
 test('descartar el entreno sin terminar pregunta y dice cuántas series se pierden', async ({ page }) => {
   await startFirstDay(page);
-  await check(page, 1).click();
+  await logSet(page);
   await check(page, 2).click();
   await page.reload();
   const unfinished = page.getByRole('alertdialog', { name: 'Tienes un entreno sin terminar' });
@@ -220,7 +230,7 @@ test.describe('fecha del entreno', () => {
   const startAt = async (page, time) => {
     await page.clock.setFixedTime(new Date(time));
     await startFirstDay(page);
-    await check(page, 1).click();
+    await logSet(page);
   };
 
   const save = async (page) => {

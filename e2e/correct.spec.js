@@ -53,6 +53,13 @@ const reps = (page, set) => sheet(page).getByRole('spinbutton', { name: new RegE
 
 const check = (page, set) => sheet(page).getByRole('button', { name: new RegExp(`^Marcar serie ${set} de `) });
 
+const logCurrentSet = async (page) => {
+  const fields = page.locator('.set-row.active input');
+  await fields.first().fill('60');
+  await fields.last().fill('8');
+  await page.locator('[aria-current="step"]').click();
+};
+
 const deleteWorkout = async (page, link = /^Borrar todo el entreno/, confirm = 'Borrar entreno') => {
   await sheet(page).getByRole('button', { name: link }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: confirm }).click();
@@ -121,7 +128,7 @@ test('en inglés y en lb corrige un entreno guardado en kg', async ({ page }) =>
   await openProgress(page, 'Progress');
   await expect(page.getByText('Tap one to correct it.')).toBeVisible();
   await rows(page).first().click();
-  const weight = (set) => sheet(page).getByRole('spinbutton', { name: new RegExp(`set ${set}, weight in pounds$`) });
+  const weight = (set) => sheet(page).getByRole('textbox', { name: new RegExp(`set ${set}, weight in pounds$`) });
   await expect(weight(2)).toHaveValue('142.5');
   await weight(2).fill('145');
   await weight(1).fill('140');
@@ -175,7 +182,7 @@ test('corrige y borra entrenos de la versión 2 de quien usaba lb', async ({ pag
   expect(await stored(page)).toEqual(migrated.map(text));
   await openProgress(page, 'Progress');
   await rows(page).nth(1).click();
-  await sheet(page).getByRole('spinbutton', { name: /set 2, weight in pounds$/ }).fill('150');
+  await sheet(page).getByRole('textbox', { name: /set 2, weight in pounds$/ }).fill('150');
   await sheet(page).getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Workout updated')).toBeVisible();
   const edited = structuredClone(migrated[1]);
@@ -226,7 +233,7 @@ test('con dos ventanas abiertas no se pierde lo que guarda la otra', async ({ pa
   await other.clock.setFixedTime(NOW);
   await other.goto('./app/es/');
   await other.getByRole('button', { name: 'Empezar entreno' }).click();
-  await other.locator('[aria-current="step"]').click();
+  await logCurrentSet(other);
   await other.getByRole('button', { name: 'Terminar', exact: true }).click();
   await other.getByRole('button', { name: /^Guardar entreno/ }).click();
   await expect(other.getByText('Entreno guardado')).toBeVisible();
@@ -411,7 +418,7 @@ for (const t of FAILURES) {
         await open(page, storedData(history, { 'reps-unit': 'kg' }), t.lang);
         await openProgress(page, t.progress);
         await rows(page).first().click();
-        await sheet(page).getByRole('spinbutton').nth(1).fill('3');
+        await sheet(page).getByRole('spinbutton').nth(0).fill('3');
         await fail(page);
         const save = sheet(page).getByRole('button', { name: t.save });
         const link = sheet(page).getByRole('button', { name: t.link });
@@ -433,7 +440,7 @@ for (const t of FAILURES) {
     await open(page, storedData(history, { 'reps-unit': 'kg' }), t.lang);
     await openProgress(page, t.progress);
     await rows(page).first().click();
-    await sheet(page).getByRole('spinbutton').nth(1).fill('3');
+    await sheet(page).getByRole('spinbutton').nth(0).fill('3');
     await sheet(page).getByRole('button', { name: t.save }).click();
     await expect(page.getByText(t.updated)).toBeVisible();
     await expect(sheet(page)).toHaveCount(0);
@@ -504,7 +511,7 @@ for (const t of LANGS) {
 
     test('un entreno marcado sin datos se puede rellenar', async ({ page }) => {
       await openUnfilled(page);
-      await sheet(page).getByRole('spinbutton', { name: t.weight }).fill(t.typed);
+      await sheet(page).getByRole('textbox', { name: t.weight }).fill(t.typed);
       await sheet(page).getByRole('spinbutton', { name: t.reps(1) }).fill('8');
       await sheet(page).getByRole('button', { name: t.saveChanges }).click();
       await expect(page.getByText(t.updated)).toBeVisible();
@@ -543,7 +550,7 @@ for (const t of LANGS) {
       await other.clock.setFixedTime(NOW);
       await other.goto(`./app/${t.lang}/`);
       await other.getByRole('button', { name: t.start }).click();
-      await other.locator('[aria-current="step"]').click();
+      await logCurrentSet(other);
       await openProgress(page, t.progress);
       await rows(page).first().click();
       await sheet(page).getByRole('spinbutton', { name: t.reps(1) }).fill('4');
@@ -555,7 +562,7 @@ for (const t of LANGS) {
       await page.getByRole('button', { name: t.today, exact: true }).click();
       await page.clock.setFixedTime(new Date(NOW.getTime() + 300_000));
       await page.getByRole('button', { name: t.start }).click();
-      await page.locator('[aria-current="step"]').click();
+      await logCurrentSet(page);
       await page.getByRole('button', { name: t.finish, exact: true }).click();
       await page.getByRole('button', { name: t.save }).click();
       await expect(page.getByText(t.saved)).toBeVisible();

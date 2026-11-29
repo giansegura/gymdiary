@@ -17,10 +17,6 @@ const matches = (session: Session, { planId, dayId }: SessionFilter) =>
 
 export const countSessions = (sessions: Session[], filter: SessionFilter) => sessions.filter(s => matches(s, filter)).length;
 
-const hasValues = (sets: Record<number, SetEntry> | undefined) => !!sets && Object.values(sets).some(set => set && (set.weight || set.reps));
-
-const hasDone = (sets: Record<number, SetEntry> | undefined) => !!sets && Object.values(sets).some(set => set?.done);
-
 type ConvertWeight = (weight: string | undefined, unit: Unit) => string | undefined;
 
 const mapEntries = <T>(value: T, convert: (entry: unknown) => unknown) =>
@@ -54,7 +50,7 @@ export const workoutTotals = (workout: unknown) => {
 const withDotWeight = (set: SetEntry) =>
   (set.weight === undefined ? set : { ...set, weight: String(set.weight ?? '').replace(',', '.') });
 
-const isSetKey = (key: string) => String(Number(key)) === key;
+export const isSetKey = (key: string) => String(Number(key)) === key;
 
 export const editableSets = (session: Pick<Session, 'exercises' | 'unit'>, exerciseId: string): Record<number, SetEntry> => {
   const sets: unknown = setsInKg(session, exerciseId);
@@ -92,20 +88,3 @@ export const exerciseNames = (exercises: Pick<Exercise, 'id' | 'name'>[], workou
     const name = exercises.find(ex => ex.id === id)?.name;
     return name?.trim() ? [[id, name]] : [];
   }));
-
-export const latestExerciseEntry = (
-  sessions: Session[],
-  planId: string | undefined,
-  exerciseId: string,
-  { onlyDone = false }: { onlyDone?: boolean } = {},
-) => {
-  const counts = onlyDone ? hasDone : hasValues;
-  const session = sessions.reduce<Session | undefined>(
-    (latest, s) => (
-      s.planId === planId && counts(s.exercises?.[exerciseId]) && (!latest || s.date > latest.date) ? s : latest
-    ),
-    undefined,
-  );
-  if (!session) return null;
-  return { date: session.date, sets: setsInKg(session, exerciseId), note: session.notes?.[exerciseId] };
-};

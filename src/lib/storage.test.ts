@@ -524,6 +524,30 @@ describe('entreno en curso y unidad', () => {
     expect(loadWIP()!.workout).toEqual(inKg);
   });
 
+  const baseline: Workout = { e1: { 1: { weight: '62.5' }, 2: { weight: 'PC' }, 3: { weight: '' } } };
+
+  it('sin peso anterior no escribe la clave ni la inventa al leer', () => {
+    saveWIP('p1', 'd1', inKg, {}, 1, 'lb');
+    expect(stored()).not.toHaveProperty('baseline');
+    expect(loadWIP()).not.toHaveProperty('baseline');
+  });
+
+  it('en kg guarda el peso anterior tal cual y lo recupera', () => {
+    saveWIP('p1', 'd1', inKg, {}, 1, 'kg', baseline);
+    expect(stored().baseline).toEqual(baseline);
+    expect(loadWIP()!.baseline).toEqual(baseline);
+  });
+
+  it('en lb guarda el peso anterior en lb y lo recupera igual en kg, sin cambiar al repetir', () => {
+    saveWIP('p1', 'd1', inKg, {}, 1, 'lb', baseline);
+    expect(stored().baseline).toEqual({ e1: { 1: { weight: '137.7889138655485' }, 2: { weight: 'PC' }, 3: { weight: '' } } });
+    const raw = stored();
+    const wip = loadWIP()!;
+    expect(wip.baseline).toEqual(baseline);
+    saveWIP('p1', 'd1', wip.workout, {}, 1, 'lb', wip.baseline);
+    expect(stored()).toEqual(raw);
+  });
+
   it('una unidad desconocida se lee como kg', () => {
     keep(inKg, 'st');
     expect(loadWIP()!.workout).toEqual(inKg);

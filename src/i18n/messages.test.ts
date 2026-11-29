@@ -58,6 +58,24 @@ describe('textos', () => {
     expect(messages.en.landing.heroTitle).not.toBe(messages.es.landing.heroTitle);
   });
 
+  it.each([
+    ['Bajar más despacio', '«Bajar más despacio».', '“Bajar más despacio”'],
+    ['Subir peso.', '«Subir peso».', '“Subir peso.”'],
+    ['Casi...', '«Casi...».', '“Casi...”'],
+    ['Casi…', '«Casi…».', '“Casi…”'],
+    ['¿Subo?', '«¿Subo?».', '“¿Subo?”'],
+    ['.', '«».', '“.”'],
+    ['..', '«..».', '“..”'],
+  ])('la nota anterior %j no repite el punto final', (text, spanish, english) => {
+    expect(messages.es.setTable.previousNote('lun 16 nov', text)).toBe(`Nota del lun 16 nov: ${spanish}`);
+    expect(messages.en.setTable.previousNote('Mon, Nov 16', text)).toBe(`Note from Mon, Nov 16: ${english}`);
+  });
+
+  it('hay un texto para un peso que no es un número', () => {
+    expect([messages.es.setTable.notWeight, messages.en.setTable.notWeight])
+      .toEqual(['Ese peso no es un número', "That weight isn't a number"]);
+  });
+
   it('el título inglés de la portada usa las búsquedas del estudio', () => {
     expect(messages.en.meta.landingTitle).toMatch(/workout log/i);
     expect(messages.en.meta.landingDescription).toMatch(/workout log/i);

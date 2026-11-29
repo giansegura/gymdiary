@@ -1,10 +1,10 @@
 import type { Exercise, Plan, Session, SetEntry } from '../lib/types.ts';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocale } from '../i18n/context.ts';
 import { formatShortDate } from '../lib/format.ts';
 import { deletedDay } from '../lib/history.ts';
 import { correctSession, editableSets, workoutTotals } from '../lib/session.ts';
-import { toFieldWeight } from '../lib/units.ts';
+import { sameShownWeight } from '../lib/units.ts';
 import { ConfirmSheet } from './ConfirmSheet.tsx';
 import { Icon } from './Icon.tsx';
 import { SetRow } from './SetRow.tsx';
@@ -29,6 +29,8 @@ export const SessionEditor = ({ plan, session, exercise, color, opener, onSave, 
   const [draft, setDraft] = useState(original);
   const [confirming, setConfirming] = useState(false);
   const [returning, guardReturn] = useTapGuard(false);
+  const setsRef = useRef<HTMLDivElement>(null);
+  const [unreadable, setUnreadable] = useState<Record<number, string>>({});
   const day = plan.days.find(d => d.id === session.dayId);
   const dayLabel = day?.label ?? deletedDay(locale).label;
   const when = formatShortDate(new Date(session.date), locale);
@@ -40,17 +42,32 @@ export const SessionEditor = ({ plan, session, exercise, color, opener, onSave, 
 
   const change = (n: number, patch: SetEntry) => setDraft(prev => ({ ...prev, [n]: { ...prev[n], ...patch } }));
 
-  const looksUnchanged = (typed: string, stored: string | undefined) => {
-    const shown = toFieldWeight(stored, unit);
-    return stored !== 'PC' && shown !== '' && toFieldWeight(typed, unit) === shown;
+  const blocked = numbers.some(n => draft[n].done && unreadable[n] !== undefined);
+
+  const forgetText = (n: number) => setUnreadable(prev =>
+    Object.fromEntries(Object.entries(prev).filter(([key]) => Number(key) !== n)));
+
+  const keepText = (n: number, text: string, before: string | undefined) => {
+    setUnreadable(prev => ({ ...prev, [n]: text }));
+    change(n, { weight: before });
   };
 
   const saveField = (n: number, field: 'weight' | 'reps', value: string) => {
+    if (field === 'weight') forgetText(n);
     const stored = original[n].weight;
-    change(n, { [field]: field === 'weight' && looksUnchanged(value, stored) ? stored : value });
+    change(n, { [field]: field === 'weight' && sameShownWeight(value, stored, unit) ? stored : value });
+  };
+
+  const togglePC = (n: number) => {
+    forgetText(n);
+    change(n, { weight: draft[n].weight === 'PC' ? '' : 'PC' });
   };
 
   const save = async () => {
+    if (blocked) {
+      setsRef.current!.querySelector<HTMLInputElement>('.set-row.done [aria-invalid="true"]')!.focus();
+      return;
+    }
     const next = correctSession(session, exercise.id, draft);
     if (next === session) {
       onClose();
@@ -99,6 +116,7 @@ export const SessionEditor = ({ plan, session, exercise, color, opener, onSave, 
       </div>
       <p className="sheet-hint">{t.editSession.hint}</p>
       <div
+        ref={setsRef}
         className={`sets edit-sets${numbers.some(offersBodyWeight) ? ' with-bw' : ''}`}
         style={{ '--accent': day?.color ?? color }}
       >
@@ -116,12 +134,15 @@ export const SessionEditor = ({ plan, session, exercise, color, opener, onSave, 
             n={n}
             set={draft[n]}
             offerBodyWeight={offersBodyWeight(n)}
+            unreadable={unreadable[n]}
             onSaveField={(field, value) => saveField(n, field, value)}
-            onTogglePC={() => change(n, { weight: draft[n].weight === 'PC' ? '' : 'PC' })}
+            onUnreadable={(text, before) => keepText(n, text, before)}
+            onTogglePC={() => togglePC(n)}
             onToggleDone={() => change(n, { done: !draft[n].done })}
           />
         ))}
       </div>
+      <p className="field-message" role="status">{blocked ? t.setTable.notWeight : ''}</p>
       <div className="sheet-actions stacked">
         <button className="btn primary" onClick={save}>{t.editSession.save}</button>
         <button className="btn quiet danger-text delete-all" onClick={() => setConfirming(true)}>

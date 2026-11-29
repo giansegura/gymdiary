@@ -1,4 +1,4 @@
-import type { Exercise, Session } from '../lib/types.ts';
+import type { Exercise, Plan, Session } from '../lib/types.ts';
 import type { Metric, Period } from '../lib/progress.ts';
 import { useLocale } from '../i18n/context.ts';
 import { ProgressChart } from './ProgressChart.tsx';
@@ -8,6 +8,7 @@ type Props = {
   exercise: Exercise;
   color: string;
   sessions: Session[];
+  plans: Plan[];
   planId: string | undefined;
   period: Period;
   metric: Metric;
@@ -21,6 +22,7 @@ export const ProgressSheet = ({
   exercise,
   color,
   sessions,
+  plans,
   planId,
   period,
   metric,
@@ -39,6 +41,7 @@ export const ProgressSheet = ({
       </div>
       <ProgressChart
         sessions={sessions}
+        plans={plans}
         planId={planId}
         exercise={exercise}
         color={color}

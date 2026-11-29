@@ -123,7 +123,7 @@ for (const [pointer, { options, tap }] of Object.entries(POINTERS)) {
           await page.getByRole('button', { name: t.progress, exact: true }).click();
           await page.locator('button.recent-row').click();
           const before = await read(page, 'reps-sessions');
-          const reps = page.getByRole('dialog').getByRole('spinbutton').nth(1);
+          const reps = page.getByRole('dialog').getByRole('spinbutton').nth(0);
           await reps.fill('3');
           await tap(page, await centre(page.getByRole('button', { name: t.removeLink })));
           await expect(confirmation(page, t.removeTitle)).toBeVisible();
@@ -171,7 +171,7 @@ for (const [pointer, { options, tap }] of Object.entries(POINTERS)) {
         await page.locator('button.recent-row').click();
         const before = await read(page, 'reps-sessions');
         const sheet = page.getByRole('dialog');
-        const reps = sheet.getByRole('spinbutton').nth(1);
+        const reps = sheet.getByRole('spinbutton').nth(0);
         await reps.fill('3');
         await tap(page, await centre(page.getByRole('button', { name: t.removeLink })));
         const confirm = confirmation(page, t.removeTitle);

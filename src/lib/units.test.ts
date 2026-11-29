@@ -11,6 +11,9 @@ import {
   toFieldWeight,
   toKgWeight,
   toStoredWeight,
+  isWeight,
+  parseWeight,
+  sameShownWeight,
   toUnitWeight,
   weightGain,
 } from './units.ts';
@@ -98,14 +101,24 @@ describe('displayWeight', () => {
 });
 
 describe('toStoredWeight', () => {
-  it('en kg guarda lo escrito tal cual', () => {
-    expect(toStoredWeight('62.5', 'kg')).toBe('62.5');
-    expect(toStoredWeight('', 'kg')).toBe('');
-    expect(toStoredWeight('abc', 'kg')).toBe('abc');
+  it.each([
+    ['62.5', '62.5'],
+    ['62,5', '62.5'],
+    ['62,50', '62.5'],
+    ['62.', '62'],
+    [',5', '0.5'],
+    ['0', '0'],
+  ])('en kg guarda %j como %j', (typed, stored) => {
+    expect(toStoredWeight(typed, 'kg')).toBe(stored);
+  });
+
+  it.each(['', '-', ',', '.', 'abc'])('en kg deja vacío %j, que no es un número', (typed) => {
+    expect(toStoredWeight(typed, 'kg')).toBe('');
   });
 
   it('en lb guarda los kg con ocho decimales', () => {
     expect(toStoredWeight('140', 'lb')).toBe('63.5029318');
+    expect(toStoredWeight('140,5', 'lb')).toBe(toStoredWeight('140.5', 'lb'));
     expect(toStoredWeight('1', 'lb')).toBe('0.45359237');
     expect(toStoredWeight('0', 'lb')).toBe('0');
   });
@@ -119,8 +132,15 @@ describe('toStoredWeight', () => {
 describe('toFieldWeight', () => {
   it('en kg enseña lo guardado sin tocarlo', () => {
     expect(toFieldWeight('62.5', 'kg')).toBe('62.5');
-    expect(toFieldWeight('62,5', 'kg')).toBe('62,5');
+    expect(toFieldWeight('PC', 'kg')).toBe('PC');
     expect(toFieldWeight(undefined, 'kg')).toBe('');
+  });
+
+  it('lee la coma y el número guardado como número, y responde con punto', () => {
+    expect(toFieldWeight('62,5', 'kg')).toBe('62.5');
+    expect(toFieldWeight('62,5', 'lb')).toBe('137.5');
+    expect(toFieldWeight(62.5, 'kg')).toBe('62.5');
+    expect(toFieldWeight('63,5029318', 'kg')).toBe('63.5');
   });
 
   it('en kg redondea lo que vino de lb y deja lo escrito en kg', () => {
@@ -136,6 +156,51 @@ describe('toFieldWeight', () => {
     expect(toFieldWeight('', 'lb')).toBe('');
     expect(toFieldWeight(undefined, 'lb')).toBe('');
     expect(toFieldWeight('abc', 'lb')).toBe('');
+  });
+});
+
+describe('parseWeight', () => {
+  it.each([
+    ['64.5', 64.5],
+    ['64,5', 64.5],
+    [' 64,5 ', 64.5],
+    ['62.50', 62.5],
+    [60, 60],
+    ['0', 0],
+  ])('lee %j como %d', (value, number) => {
+    expect(parseWeight(value)).toBe(number);
+  });
+
+  it.each(['', '-', 'PC', 'abc', undefined, null])('no lee un número en %j', (value) => {
+    expect(parseWeight(value)).toBeNaN();
+  });
+
+  it('isWeight acepta un número o PC', () => {
+    expect(['PC', '60', '64,5', '0'].map(isWeight)).toEqual([true, true, true, true]);
+    expect(['', 'abc', undefined, null].map(isWeight)).toEqual([false, false, false, false]);
+  });
+});
+
+describe('sameShownWeight', () => {
+  it('compara lo que se ve, no cómo está escrito', () => {
+    expect(sameShownWeight('62,5', '62.5', 'kg')).toBe(true);
+    expect(sameShownWeight('62.50', '62.5', 'kg')).toBe(true);
+    expect(sameShownWeight('62.5', '65', 'kg')).toBe(false);
+    expect(sameShownWeight(toStoredWeight('137.5', 'lb'), '62.5', 'lb')).toBe(true);
+    expect(sameShownWeight(toStoredWeight('140', 'lb'), '62.5', 'lb')).toBe(false);
+    expect(sameShownWeight('63.5029318', '63.5', 'kg')).toBe(true);
+  });
+
+  it('el peso corporal solo es igual a sí mismo', () => {
+    expect(sameShownWeight('PC', 'PC', 'kg')).toBe(true);
+    expect(sameShownWeight('PC', '0', 'kg')).toBe(false);
+    expect(sameShownWeight('60', 'PC', 'kg')).toBe(false);
+  });
+
+  it('sin número no es igual a nada', () => {
+    expect(sameShownWeight('', '', 'kg')).toBe(false);
+    expect(sameShownWeight(undefined, undefined, 'kg')).toBe(false);
+    expect(sameShownWeight('', '0', 'lb')).toBe(false);
   });
 });
 

@@ -2,38 +2,35 @@ import type { Exercise, Session } from './types.ts';
 import { LOCALE_TAG } from '../i18n/langs.ts';
 import { DEFAULT_LOCALE, textsOf, type Locale } from '../i18n/locale.ts';
 import { doneSets } from './history.ts';
-import { displayWeight, fromKg, isSameWeight, type Unit } from './units.ts';
+import { displayWeight, fromKg, isSameWeight, parseWeight, type Unit } from './units.ts';
 import { setsInKg } from './session.ts';
+import { countedSets, type ExerciseEntry } from './exerciseHistory.ts';
 
-export type ProgressExercise = Pick<Exercise, 'id' | 'reps'>;
+export type ProgressExercise = Pick<Exercise, 'id' | 'name' | 'reps'>;
 
 export type Period = 'week' | 'month';
 export type Metric = 'max' | 'volume';
 
-type CountedSet = { date: Date; weight: number; reps: number };
+type Point = { date: Date; weight: number; reps: number };
 
 const PERIOD_COUNT: Record<Period, number> = { week: 8, month: 6 };
 
 const numberFormat = (lang: Locale['lang']) =>
   new Intl.NumberFormat(LOCALE_TAG[lang], { useGrouping: 'always', maximumFractionDigits: 1 });
 
-const parseWeight = (weight: string | undefined) => parseFloat(String(weight ?? '').replace(',', '.'));
-
 const parseReps = (reps: string | undefined) => parseInt(reps ?? '', 10);
 
-const countedSets = (sessions: Session[], planId: string | undefined, exerciseId: string): CountedSet[] => sessions
-  .filter(s => s.planId === planId && s.exercises?.[exerciseId])
-  .flatMap(s => Object.values(setsInKg(s, exerciseId))
-    .filter(set => set?.done && parseReps(set.reps) > 0)
-    .map(set => ({ date: new Date(s.date), weight: parseWeight(set.weight), reps: parseReps(set.reps) })));
+const points = (entries: ExerciseEntry[]): Point[] => entries
+  .flatMap(({ session, exerciseId }) => Object.values(countedSets(session, exerciseId))
+    .map(set => ({ date: new Date(session.date), weight: parseWeight(set.weight), reps: parseReps(set.reps) })));
 
-const unitFor = (sets: CountedSet[], exercise: Pick<Exercise, 'reps'>) => {
+const unitFor = (sets: Point[], exercise: Pick<Exercise, 'reps'>) => {
   if (sets.some(s => s.weight > 0)) return 'kg';
   return /\d\s*s$/i.test(exercise.reps ?? '') ? 's' : 'reps';
 };
 
-export const exerciseUnit = (sessions: Session[], planId: string | undefined, exercise: ProgressExercise) =>
-  unitFor(countedSets(sessions, planId, exercise.id), exercise);
+export const exerciseUnit = (entries: ExerciseEntry[], exercise: Pick<Exercise, 'reps'>) =>
+  unitFor(points(entries), exercise);
 
 const startOfWeek = (date: Date) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 6) % 7));
@@ -63,7 +60,7 @@ const sameStretchEnd = (now: Date, period: Period) => {
   );
 };
 
-const measure = (sets: CountedSet[], unit: string, metric: Metric) => {
+const measure = (sets: Point[], unit: string, metric: Metric) => {
   const values = sets
     .filter(s => unit !== 'kg' || s.weight > 0)
     .map(s => {
@@ -77,12 +74,11 @@ const measure = (sets: CountedSet[], unit: string, metric: Metric) => {
 type SeriesOptions = { period: Period; metric: Metric; now: Date; displayUnit?: Unit };
 
 export const progressSeries = (
-  sessions: Session[],
-  planId: string | undefined,
-  exercise: ProgressExercise,
+  entries: ExerciseEntry[],
+  exercise: Pick<Exercise, 'reps'>,
   { period, metric, now, displayUnit = 'kg' }: SeriesOptions,
 ) => {
-  const sets = countedSets(sessions, planId, exercise.id);
+  const sets = points(entries);
   const unit = unitFor(sets, exercise);
   const between = (from: Date, to: Date) => sets.filter(s => s.date >= from && s.date < to);
   const currentStart = period === 'week' ? startOfWeek(now) : startOfMonth(now);
@@ -133,8 +129,8 @@ export const periodAriaLabel = (start: Date, period: Period, locale: Locale = DE
 
 const newestFirst = (a: Pick<Session, 'date'>, b: Pick<Session, 'date'>) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
 
-export const recentSessions = (sessions: Session[], planId: string | undefined, exerciseId: string, limit = 10) => sessions
-  .filter(s => s.planId === planId && doneSets(s.exercises?.[exerciseId]).length > 0)
-  .sort(newestFirst)
+export const recentSessions = (entries: ExerciseEntry[], limit = 10) => entries
+  .filter(({ session, exerciseId }) => doneSets(session.exercises[exerciseId]).length > 0)
+  .sort((a, b) => newestFirst(a.session, b.session))
   .slice(0, limit)
-  .map(s => ({ session: s, date: s.date, sets: doneSets(setsInKg(s, exerciseId)) }));
+  .map(({ session, exerciseId }) => ({ session, exerciseId, date: session.date, sets: doneSets(setsInKg(session, exerciseId)) }));

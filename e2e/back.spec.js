@@ -25,6 +25,7 @@ const TEXTS = {
     discard: 'Descartar',
     discardTitle: '¿Descartar el entreno?',
     sets: 'Marcar serie 1 de Sentadilla',
+    weight: 'Sentadilla, serie 1, peso en kilos',
     removeWorkout: /^Borrar todo el entreno/,
     removeTitle: '¿Borrar todo el entreno?',
     reps: /serie 1, repeticiones/,
@@ -54,6 +55,7 @@ const TEXTS = {
     discard: 'Discard',
     discardTitle: 'Discard the workout?',
     sets: 'Mark set 1 of Squat',
+    weight: 'Squat, set 1, weight in kilograms',
     removeWorkout: /^Delete the whole workout/,
     removeTitle: 'Delete the whole workout?',
     reps: /set 1, reps/,
@@ -96,6 +98,12 @@ for (const [lang, t] of Object.entries(TEXTS)) {
     };
 
     const back = (page) => page.goBack();
+
+    const logFirstSet = async (page) => {
+      await page.getByRole('textbox', { name: t.weight }).fill('60');
+      await page.getByRole('spinbutton', { name: t.reps }).fill('8');
+      await page.getByRole('button', { name: t.sets }).click();
+    };
 
     test('en Hoy sale de la app', async ({ page }) => {
       await back(page);
@@ -237,7 +245,7 @@ for (const [lang, t] of Object.entries(TEXTS)) {
 
     test('en el resumen vuelve al entreno', async ({ page }) => {
       await startWorkout(page);
-      await page.getByRole('button', { name: t.sets }).click();
+      await logFirstSet(page);
       await page.getByRole('button', { name: t.finish, exact: true }).click();
       await expect(page.getByRole('button', { name: t.save })).toBeVisible();
       await back(page);
@@ -250,7 +258,7 @@ for (const [lang, t] of Object.entries(TEXTS)) {
 
     test('tras recargar en el entreno la pregunta del inicio sigue igual y después Atrás pregunta', async ({ page }) => {
       await startWorkout(page);
-      await page.getByRole('button', { name: t.sets }).click();
+      await logFirstSet(page);
       await page.reload();
       await expect(question(page, t.unfinished)).toBeVisible();
       await onBase(page);

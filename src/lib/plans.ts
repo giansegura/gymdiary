@@ -61,6 +61,11 @@ export const getActivePlan = (state: PlansState) =>
 export const findPlanByDay = (state: PlansState, dayId: string) =>
   state.plans.find(p => p.days.some(d => d.id === dayId));
 
+export const exercisesFor = ({ plans }: Pick<PlansState, 'plans'>, planId: string | undefined) => [
+  ...plans.filter(p => p.id === planId),
+  ...plans.filter(p => p.id !== planId),
+].flatMap(p => p.days.flatMap(d => d.exercises));
+
 export const isValidPlansState = (data: unknown): data is { activePlanId: string; plans: unknown[] } =>
   !!data
   && typeof data === 'object'

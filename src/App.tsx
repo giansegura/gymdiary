@@ -19,7 +19,10 @@ import {
   changeSession,
 } from './lib/storage.ts';
 import type { Unit } from './lib/units.ts';
-import { exerciseNames, latestExerciseEntry, workoutInUnit, workoutTotals } from './lib/session.ts';
+import { exerciseNames, workoutInUnit, workoutTotals } from './lib/session.ts';
+import { exerciseEntries, fillSets, lastTime } from './lib/exerciseHistory.ts';
+import { baselineOf, markSet, settleWeights, unmarkSet, type Logged } from './lib/logSet.ts';
+import { isObject } from './lib/schema.ts';
 import { backStack } from './lib/back.ts';
 import { startTime } from './lib/workout.ts';
 import { backupFileName, createBackup, readBackupFile } from './lib/backup.ts';
@@ -51,7 +54,7 @@ import {
   getActivePlan,
   findPlanByDay,
 } from './lib/plans.ts';
-import type { Day, Exercise, Notes, Plan, PlansState, Session, SetEntry, Workout as WorkoutData } from './lib/types.ts';
+import type { Day, Exercise, Notes, Plan, PlansState, Session, SetEntry } from './lib/types.ts';
 import type { PlanDiff } from './lib/planImport.ts';
 import type { Metric, Period } from './lib/progress.ts';
 import { ConfirmSheet, type ConfirmOptions } from './components/ConfirmSheet.tsx';
@@ -78,6 +81,8 @@ const isTab = (view: ViewName): view is View => TABS.includes(view);
 type Rest = { startedAt: number | null; alertSeconds: number | null };
 
 const NO_REST: Rest = { startedAt: null, alertSeconds: null };
+
+const NOTHING_LOGGED: Logged = { workout: {}, baseline: {} };
 
 type Ask = (options: ConfirmOptions) => Promise<boolean>;
 
@@ -111,7 +116,8 @@ export default function App({ lang = 'es' }: Props) {
   const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
   const [view, setView] = useState<ViewName>('home');
   const [activeDay, setActiveDay] = useState<Day | null>(null);
-  const [currentWorkout, setCurrentWorkout] = useState<WorkoutData>({});
+  const [logged, setLogged] = useState(NOTHING_LOGGED);
+  const currentWorkout = logged.workout;
   const [currentNotes, setCurrentNotes] = useState<Notes>({});
   const [workoutStartedAt, setWorkoutStartedAt] = useState<number | null>(null);
   const [rest, setRest] = useState(NO_REST);
@@ -455,7 +461,10 @@ export default function App({ lang = 'es' }: Props) {
           savePlans(activeState).catch(console.error);
         }
         setActiveDay(wipDay);
-        setCurrentWorkout(wip!.workout);
+        setLogged({
+          workout: wip!.workout,
+          baseline: isObject(wip!.baseline) ? wip!.baseline : baselineOf(wip!.workout),
+        });
         setCurrentNotes(wip!.notes || {});
         setWorkoutStartedAt(startTime(wip!.startedAt, Date.now()));
         setView('workout');
@@ -469,41 +478,47 @@ export default function App({ lang = 'es' }: Props) {
   }, [lang, t, unit]);
 
   const startWorkout = (day: Day) => {
-    const next: WorkoutData = {};
-    const notes: Notes = {};
+    const next: Logged = { workout: {}, baseline: {} };
     day.exercises.forEach(ex => {
-      const last = latestExerciseEntry(sessions, activePlan.id, ex.id);
-      if (last?.note) notes[ex.id] = last.note;
-      next[ex.id] = {};
+      const fill = fillSets(lastTime(exerciseEntries(sessions, plansState.plans, activePlan.id, ex)), ex.sets);
+      next.workout[ex.id] = {};
+      next.baseline[ex.id] = {};
       for (let i = 1; i <= ex.sets; i++) {
-        next[ex.id][i] = {
-          weight: last?.sets?.[i]?.weight || '',
-          reps: last?.sets?.[i]?.reps || '',
-          done: false,
-        };
+        next.workout[ex.id][i] = { weight: fill[i]?.weight ?? '', reps: fill[i]?.reps ?? '', done: false };
+        if (fill[i]) next.baseline[ex.id][i] = { weight: fill[i].weight };
       }
     });
     setActiveDay(day);
-    setCurrentWorkout(next);
+    setLogged(next);
     const startedAt = Date.now();
-    setCurrentNotes(notes);
+    setCurrentNotes({});
     setWorkoutStartedAt(startedAt);
     setRest(NO_REST);
     setView('workout');
-    saveWIP(activePlan.id, day.id, next, notes, startedAt, locale.unit);
+    saveWIP(activePlan.id, day.id, next.workout, {}, startedAt, locale.unit, next.baseline);
   };
 
   const restartRest = (alertSeconds: number | null) => setRest({ startedAt: Date.now(), alertSeconds });
 
-  const updateSet = (exId: string, setNum: number, patch: SetEntry) => {
-    setCurrentWorkout(prev => {
-      const next = {
-        ...prev,
-        [exId]: { ...prev[exId], [setNum]: { ...prev[exId]?.[setNum], ...patch } },
-      };
-      saveWIP(activePlan.id, activeDay!.id, next, currentNotes, workoutStartedAt!, locale.unit);
+  const saveProgress = ({ workout, baseline }: Logged, notes: Notes) =>
+    saveWIP(activePlan.id, activeDay!.id, workout, notes, workoutStartedAt!, locale.unit, baseline);
+
+  const changeLogged = (change: (prev: Logged) => Logged) => {
+    setLogged(prev => {
+      const next = change(prev);
+      if (next !== prev) saveProgress(next, currentNotes);
       return next;
     });
+  };
+
+  const updateSet = (exId: string, setNum: number, patch: SetEntry) => {
+    changeLogged(prev => ({
+      ...prev,
+      workout: {
+        ...prev.workout,
+        [exId]: { ...prev.workout[exId], [setNum]: { ...prev.workout[exId]?.[setNum], ...patch } },
+      },
+    }));
   };
 
   const saveNote = (exId: string, text: string) => {
@@ -512,10 +527,12 @@ export default function App({ lang = 'es' }: Props) {
     if (trimmed) next[exId] = trimmed;
     else delete next[exId];
     setCurrentNotes(next);
-    saveWIP(activePlan.id, activeDay!.id, currentWorkout, next, workoutStartedAt!, locale.unit);
+    saveProgress(logged, next);
   };
 
   const saveField = (exId: string, setNum: number, field: 'weight' | 'reps', value: string) => updateSet(exId, setNum, { [field]: value });
+
+  const settleExercise = (exId: string) => changeLogged(prev => settleWeights(prev, exId, locale.unit));
 
   const togglePC = (exId: string, setNum: number) =>
     updateSet(exId, setNum, { weight: currentWorkout[exId]?.[setNum]?.weight === 'PC' ? '' : 'PC' });
@@ -523,7 +540,8 @@ export default function App({ lang = 'es' }: Props) {
   const toggleDone = (exId: string, setNum: number, alertSeconds: number | null) => {
     const done = !currentWorkout[exId]?.[setNum]?.done;
     if (done) restartRest(alertSeconds);
-    updateSet(exId, setNum, { done });
+    const exercise = activeDay!.exercises.find(e => e.id === exId)!;
+    changeLogged(prev => (done ? markSet(prev, exercise, setNum, locale.unit) : unmarkSet(prev, exId, setNum)));
   };
 
   const finishWorkout = async () => {
@@ -553,7 +571,7 @@ export default function App({ lang = 'es' }: Props) {
     clearWIP();
     setView('home');
     setActiveDay(null);
-    setCurrentWorkout({});
+    setLogged(NOTHING_LOGGED);
     setCurrentNotes({});
     setWorkoutStartedAt(null);
     setRest(NO_REST);
@@ -593,6 +611,7 @@ export default function App({ lang = 'es' }: Props) {
         {view === 'home' && (
           <Home
             plan={plan}
+            plans={plansState.plans}
             planName={activePlan.name}
             planId={activePlan.id}
             sessions={sessions}
@@ -604,6 +623,7 @@ export default function App({ lang = 'es' }: Props) {
         {view === 'progress' && (
           <Progress
             plan={activePlan}
+            plans={plansState.plans}
             sessions={sessions}
             period={progressPeriod}
             metric={progressMetric}
@@ -623,12 +643,14 @@ export default function App({ lang = 'es' }: Props) {
             restAlert={rest.alertSeconds}
             onRestartRest={restartRest}
             sessions={sessions}
+            plans={plansState.plans}
             planId={activePlan.id}
             progressPeriod={progressPeriod}
             progressMetric={progressMetric}
             onProgressPeriodChange={setProgressPeriod}
             onProgressMetricChange={setProgressMetric}
             onSaveField={saveField}
+            onLeaveWeight={settleExercise}
             onSaveNote={saveNote}
             onTogglePC={togglePC}
             onToggleDone={toggleDone}

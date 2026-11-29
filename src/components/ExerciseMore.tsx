@@ -1,19 +1,23 @@
 import type { Exercise } from '../lib/types.ts';
+import type { LastNote } from '../lib/exerciseHistory.ts';
 import { useLocale } from '../i18n/context.ts';
+import { formatShortDate } from '../lib/format.ts';
 import { Icon } from './Icon.tsx';
 import { Sheet } from './Sheet.tsx';
 
 type Props = {
   exercise: Exercise;
   note?: string;
+  previousNote?: LastNote | null;
   opener?: HTMLElement | null;
   onEditNote: () => void;
   onShowProgress: () => void;
   onClose: () => void;
 };
 
-export function ExerciseMore({ exercise, note, opener, onEditNote, onShowProgress, onClose }: Props) {
-  const { t } = useLocale();
+export function ExerciseMore({ exercise, note, previousNote, opener, onEditNote, onShowProgress, onClose }: Props) {
+  const locale = useLocale();
+  const { t } = locale;
   const planNotes = exercise.notes?.trim();
 
   return (
@@ -28,6 +32,12 @@ export function ExerciseMore({ exercise, note, opener, onEditNote, onShowProgres
         <div className="more-block">
           <span className="kicker">{t.more.planNotes}</span>
           <p className="more-text">{planNotes}</p>
+        </div>
+      )}
+      {previousNote && (
+        <div className="more-block">
+          <span className="kicker">{t.more.noteFrom(formatShortDate(new Date(previousNote.date), locale))}</span>
+          <p className="more-text">{previousNote.text}</p>
         </div>
       )}
       {note && (

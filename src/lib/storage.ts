@@ -193,7 +193,13 @@ export const loadData = async ({ onCorrupt, fallback }: OnCorrupt & { fallback?:
 
 export const loadWIP = () => {
   const wip = readJSON(WIP_KEY) as Wip | null;
-  return isObject(wip) ? { ...wip, workout: workoutInKg(wip.workout, isUnit(wip.unit) ? wip.unit : 'kg') } : wip;
+  if (!isObject(wip)) return wip;
+  const unit = isUnit(wip.unit) ? wip.unit : 'kg';
+  return {
+    ...wip,
+    workout: workoutInKg(wip.workout, unit),
+    ...(wip.baseline ? { baseline: workoutInKg(wip.baseline, unit) } : {}),
+  };
 };
 
 export const saveWIP = (
@@ -203,10 +209,19 @@ export const saveWIP = (
   notes: Notes = {},
   startedAt = Date.now(),
   unit: Unit = 'kg',
+  baseline?: Workout,
 ) => {
   try {
     if (isReadOnly()) return;
-    const wip: Wip = { planId, dayId, workout: workoutInUnit(workout, unit), notes, startedAt, unit };
+    const wip: Wip = {
+      planId,
+      dayId,
+      workout: workoutInUnit(workout, unit),
+      notes,
+      startedAt,
+      unit,
+      ...(baseline ? { baseline: workoutInUnit(baseline, unit) } : {}),
+    };
     localStorage.setItem(WIP_KEY, JSON.stringify(wip));
   } catch {
     return;

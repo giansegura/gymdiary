@@ -1,7 +1,8 @@
-import type { Session } from '../lib/types.ts';
+import type { Plan, Session } from '../lib/types.ts';
 import { LOCALE_TAG } from '../i18n/langs.ts';
 import { useLocale } from '../i18n/context.ts';
 import { formatShortDate } from '../lib/format.ts';
+import { exerciseEntries } from '../lib/exerciseHistory.ts';
 import {
   formatChange,
   formatProgressValue,
@@ -33,6 +34,7 @@ const changeClass = (change: number) => {
 
 type Props = {
   sessions: Session[];
+  plans: Plan[];
   planId: string | undefined;
   exercise: ProgressExercise;
   color: string;
@@ -40,12 +42,13 @@ type Props = {
   metric: Metric;
   onPeriodChange: (period: Period) => void;
   onMetricChange: (metric: Metric) => void;
-  onOpenSession?: (session: Session, opener: HTMLElement) => void;
+  onOpenSession?: (session: Session, exerciseId: string, opener: HTMLElement) => void;
   now?: Date;
 };
 
 export const ProgressChart = ({
   sessions,
+  plans,
   planId,
   exercise,
   color,
@@ -59,12 +62,13 @@ export const ProgressChart = ({
   const locale = useLocale();
   const { t } = locale;
   const options = { period, metric, now, displayUnit: locale.unit };
-  const { unit, empty, periods, current, change } = progressSeries(sessions, planId, exercise, options);
+  const entries = exerciseEntries(sessions, plans, planId, exercise);
+  const { unit, empty, periods, current, change } = progressSeries(entries, exercise, options);
   const peak = Math.max(...periods.map(p => p.value));
   const text = period === 'week'
     ? { label: t.progress.thisWeek, empty: t.progress.noWorkoutsWeek }
     : { label: t.progress.thisMonth, empty: t.progress.noWorkoutsMonth };
-  const recent = recentSessions(sessions, planId, exercise.id);
+  const recent = recentSessions(entries);
   const tag = LOCALE_TAG[locale.lang];
   const barValue = (value: number) => progressDisplayValue(value, unit, locale, metric);
 
@@ -137,7 +141,11 @@ export const ProgressChart = ({
             );
             if (!onOpenSession) return <div key={key} className="recent-row">{text}</div>;
             return (
-              <button key={key} className="recent-row tappable" onClick={(e) => onOpenSession(entry.session, e.currentTarget)}>
+              <button
+                key={key}
+                className="recent-row tappable"
+                onClick={(e) => onOpenSession(entry.session, entry.exerciseId, e.currentTarget)}
+              >
                 {text}
                 <Icon name="right" size={18} />
               </button>

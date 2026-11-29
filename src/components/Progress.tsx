@@ -10,6 +10,7 @@ const optionValue = (day: Day, exercise: Exercise) => `${day.id}:${exercise.id}`
 
 type Props = {
   plan: Plan;
+  plans: Plan[];
   sessions: Session[];
   period: Period;
   metric: Metric;
@@ -21,6 +22,7 @@ type Props = {
 
 export const Progress = ({
   plan,
+  plans,
   sessions,
   period,
   metric,
@@ -32,15 +34,15 @@ export const Progress = ({
   const { t } = useLocale();
   const days = plan.days.filter(d => d.exercises.length > 0);
   const [selected, setSelected] = useState<string | null>(() => (days[0] ? optionValue(days[0], days[0].exercises[0]) : null));
-  const [editing, setEditing] = useState<{ session: Session; opener: HTMLElement } | null>(null);
+  const [editing, setEditing] = useState<{ session: Session; exerciseId: string; opener: HTMLElement } | null>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
   const chartRef = useRef<HTMLDivElement>(null);
   const openedRow = useRef<number | null>(null);
   const recentRows = () => [...chartRef.current!.querySelectorAll<HTMLElement>('button.recent-row')];
 
-  const openSession = (session: Session, opener: HTMLElement) => {
+  const openSession = (session: Session, exerciseId: string, opener: HTMLElement) => {
     openedRow.current = recentRows().indexOf(opener);
-    setEditing({ session, opener });
+    setEditing({ session, exerciseId, opener });
   };
 
   useEffect(() => {
@@ -70,6 +72,24 @@ export const Progress = ({
   const day = days.find(d => d.exercises.some(ex => optionValue(d, ex) === selected)) ?? days[0];
   const exercise = day.exercises.find(ex => optionValue(day, ex) === selected) ?? day.exercises[0];
 
+  const editor = () => {
+    const { session, exerciseId, opener } = editing!;
+    const sessionPlan = plans.find(p => p.id === session.planId) ?? { id: session.planId ?? '', name: '', days: [] };
+    const logged = sessionPlan.days.flatMap(d => d.exercises).find(ex => ex.id === exerciseId);
+    return (
+      <SessionEditor
+        plan={sessionPlan}
+        session={session}
+        exercise={logged ?? { ...exercise, id: exerciseId }}
+        color={day.color}
+        opener={opener}
+        onSave={(next) => onCorrect(session, next)}
+        onDelete={() => onDelete(session)}
+        onClose={() => setEditing(null)}
+      />
+    );
+  };
+
   return (
     <>
       {header}
@@ -98,6 +118,7 @@ export const Progress = ({
       <div ref={chartRef}>
         <ProgressChart
           sessions={sessions}
+          plans={plans}
           planId={plan.id}
           exercise={exercise}
           color={day.color}
@@ -108,18 +129,7 @@ export const Progress = ({
           onOpenSession={openSession}
         />
       </div>
-      {editing && (
-        <SessionEditor
-          plan={plan}
-          session={editing.session}
-          exercise={exercise}
-          color={day.color}
-          opener={editing.opener}
-          onSave={(next) => onCorrect(editing.session, next)}
-          onDelete={() => onDelete(editing.session)}
-          onClose={() => setEditing(null)}
-        />
-      )}
+      {editing && editor()}
     </>
   );
 };
