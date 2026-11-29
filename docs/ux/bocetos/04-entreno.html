@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Boceto: entreno con última vez y series arrastradas</title>
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-400.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-500.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-600.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-700.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow-condensed/latin-700.css">
+    <link rel="stylesheet" href="../../../src/styles.css">
+    <link rel="stylesheet" href="bocetos.css">
+  </head>
+  <body>
+    <div class="app app-workout">
+      <div class="workout" style="--accent: #22c55e">
+        <header class="workout-top">
+          <button class="round-btn" aria-label="Salir sin guardar"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <div class="workout-clock">
+            <div class="rest">
+              <span class="rest-time">00:42</span>
+              <button class="rest-restart" aria-label="Reiniciar descanso"><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button>
+            </div>
+            <span class="workout-total"><span>Descanso · </span>total <span class="workout-timer">04:10</span></span>
+          </div>
+          <button class="pill-btn">Terminar</button>
+        </header>
+        <main class="workout-main">
+          <section class="exercise" aria-label="Sentadilla">
+            <div class="exercise-head">
+              <div class="exercise-heading">
+                <h1 class="exercise-title">Sentadilla</h1>
+                <p class="exercise-target">3 × 8</p>
+                <p class="last-line">Última vez: <strong>60 kg × 8 · 8 · 8</strong></p>
+                <p class="note-line">Nota del lun 16 nov: «Bajar más despacio».</p>
+              </div>
+              <button class="icon-btn" aria-label="Cambios, notas y progreso de Sentadilla"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+            </div>
+            <div class="sets">
+              <div class="sets-head">
+                <span></span>
+                <span>kg</span>
+                <span>reps</span>
+                <span></span>
+              </div>
+              <div class="set-row done">
+                <span class="set-num">1</span>
+                <div class="set-cell">
+                  <input class="set-input" inputmode="decimal" aria-label="Sentadilla, serie 1, peso en kilos" placeholder="—" value="62,5" readonly>
+                </div>
+                <input class="set-input" inputmode="decimal" aria-label="Sentadilla, serie 1, repeticiones, objetivo 8" placeholder="—" value="8" readonly>
+                <button class="set-check" aria-label="Marcar serie 1 de Sentadilla" aria-pressed="true"><svg class="icon" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+              </div>
+              <div class="set-row active">
+                <span class="set-num">2</span>
+                <div class="set-cell">
+                  <input class="set-input" inputmode="decimal" aria-label="Sentadilla, serie 2, peso en kilos" placeholder="—" value="62,5" readonly>
+                </div>
+                <input class="set-input" inputmode="decimal" aria-label="Sentadilla, serie 2, repeticiones, objetivo 8" placeholder="—" value="8" readonly>
+                <button class="set-check" aria-label="Marcar serie 2 de Sentadilla" aria-pressed="false"><svg class="icon" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+              </div>
+              <div class="set-row">
+                <span class="set-num">3</span>
+                <div class="set-cell">
+                  <input class="set-input" inputmode="decimal" aria-label="Sentadilla, serie 3, peso en kilos" placeholder="—" value="62,5" readonly>
+                </div>
+                <input class="set-input" inputmode="decimal" aria-label="Sentadilla, serie 3, repeticiones, objetivo 8" placeholder="—" value="8" readonly>
+                <button class="set-check" aria-label="Marcar serie 3 de Sentadilla" aria-pressed="false"><svg class="icon" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+              </div>
+            </div>
+          </section>
+        </main>
+        <footer class="workout-foot">
+          <nav class="workout-nav" aria-label="Ejercicios">
+            <button class="nav-btn" aria-label="Ejercicio anterior" disabled><svg class="icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="nav-position">1 de 5</button>
+            <button class="nav-btn" aria-label="Ejercicio siguiente"><svg class="icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          </nav>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>

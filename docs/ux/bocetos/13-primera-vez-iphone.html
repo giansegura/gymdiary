@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Boceto: primera vez en iPhone</title>
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-400.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-500.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-600.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-700.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow-condensed/latin-700.css">
+    <link rel="stylesheet" href="../../../src/styles.css">
+    <link rel="stylesheet" href="bocetos.css">
+  </head>
+  <body>
+    <div class="app first">
+      <header class="home-top">
+        <p class="brand" translate="no">Reps</p>
+      </header>
+      <p class="intro-line">Apunta tus series. La próxima vez verás lo que levantaste.</p>
+      <h1 class="sheet-title">¿Cuántos días entrenas?</h1>
+      <p class="page-hint">A la semana. Podrás cambiarlo todo después.</p>
+      <div class="days-row">
+        <div class="seg" role="group" aria-label="Días a la semana">
+          <button class="seg-btn" aria-pressed="false">2</button>
+          <button class="seg-btn" aria-pressed="false">3</button>
+          <button class="seg-btn on" aria-pressed="true">4</button>
+          <button class="seg-btn" aria-pressed="false">5</button>
+          <button class="seg-btn" aria-pressed="false">6</button>
+        </div>
+      </div>
+      <div class="plan-cards">
+        <section class="plan-card active" aria-label="Torso-Pierna">
+          <div class="plan-card-head">
+            <div class="plan-card-text">
+              <h2 class="plan-card-name">Torso-Pierna</h2>
+              <p class="plan-card-meta">4 entrenos que rotan</p>
+              <p class="routine-days">Torso y pierna, dos veces</p>
+            </div>
+            <span class="badge">Recomendada</span>
+          </div>
+          <div class="plan-card-actions">
+            <button class="btn small solid">Usar esta rutina</button>
+            <button class="btn small routine-more">Ver</button>
+          </div>
+        </section>
+        <aside class="install-hint">
+          <p class="install-hint-text">Antes de empezar, añade Reps a tu pantalla de inicio: lo que apuntes en Safari puede no pasar a la app.</p>
+          <button class="btn small">Cómo</button>
+        </aside>
+        <section class="plan-card" aria-label="Full Body">
+          <div class="plan-card-head">
+            <div class="plan-card-text">
+              <h2 class="plan-card-name">Full Body</h2>
+              <p class="plan-card-meta">3 entrenos que rotan</p>
+              <p class="routine-days">Todo el cuerpo cada vez</p>
+            </div>
+          </div>
+          <div class="plan-card-actions">
+            <button class="btn small ">Usar esta rutina</button>
+            <button class="btn small routine-more">Ver</button>
+          </div>
+        </section>
+        <section class="plan-card" aria-label="Push-Pull-Legs">
+          <div class="plan-card-head">
+            <div class="plan-card-text">
+              <h2 class="plan-card-name">Push-Pull-Legs</h2>
+              <p class="plan-card-meta">3 entrenos que rotan</p>
+              <p class="routine-days">Empuje · Tirón · Pierna</p>
+            </div>
+          </div>
+          <div class="plan-card-actions">
+            <button class="btn small ">Usar esta rutina</button>
+            <button class="btn small routine-more">Ver</button>
+          </div>
+        </section>
+      </div>
+      <div class="first-actions">
+        <button class="btn small">Crear la mía</button>
+        <button class="btn small">Tengo una copia</button>
+      </div>
+    </div>
+  </body>
+</html>

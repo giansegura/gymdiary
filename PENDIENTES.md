@@ -148,7 +148,7 @@ Objetivo: saber qué escribe en Google, en español y en inglés, la persona que
 
 Objetivo: que apuntar una serie sea lo más rápido posible y que alguien que llega desde Google entienda la app en segundos.
 
-- [ ] **Recorrer la app como un usuario nuevo y como uno habitual**, con tareas reales, y anotar cada fricción:
+- [x] **Recorrer la app como un usuario nuevo y como uno habitual**, con tareas reales, y anotar cada fricción:
   - primera vez: llegar, entender, crear o elegir un plan y apuntar el primer entreno;
   - un entreno normal: abrir, ver lo de la última vez, apuntar las series y terminar;
   - cambiar un plan a mitad de semana;

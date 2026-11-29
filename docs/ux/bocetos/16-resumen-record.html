@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Boceto: resumen antes de guardar, con récord</title>
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-400.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-500.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-600.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-700.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow-condensed/latin-700.css">
+    <link rel="stylesheet" href="../../../src/styles.css">
+    <link rel="stylesheet" href="bocetos.css">
+  </head>
+  <body>
+    <div class="app app-workout">
+      <div class="workout summary" style="--accent: #22c55e">
+        <header class="page-top">
+          <button class="back-btn"><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Seguir entrenando</button>
+        </header>
+        <main class="workout-main">
+          <div>
+            <p class="kicker accent">Día A · domingo 29 nov</p>
+            <h1 class="summary-title">Entreno completo</h1>
+          </div>
+          <div class="tiles">
+            <div class="tile">
+              <span class="tile-value">15/15</span>
+              <span class="tile-label">series hechas</span>
+            </div>
+            <div class="tile">
+              <span class="tile-value long">1:05:00</span>
+              <span class="tile-label">tiempo total</span>
+            </div>
+          </div>
+          <section class="summary-list">
+            <h2 class="kicker">Lo que has hecho</h2>
+            <div class="summary-row">
+              <span class="summary-head"><span class="summary-name">Sentadilla</span><span class="badges"><span class="badge">Récord</span><span class="badge outline">+2,5 kg</span></span></span>
+              <span class="summary-sets">65 kg × 8 · 8 · 8</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-head"><span class="summary-name">Press de banca</span></span>
+              <span class="summary-sets">45 kg × 8 · 8 · 7</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-head"><span class="summary-name">Dominadas</span></span>
+              <span class="summary-sets">PC × 7 · 6 · 6</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-head"><span class="summary-name">Curl de bíceps</span></span>
+              <span class="summary-sets">14 kg × 12 · 12 · 10</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-head"><span class="summary-name">Extensión de tríceps</span></span>
+              <span class="summary-sets">25 kg × 12 · 12 · 12</span>
+            </div>
+          </section>
+        </main>
+        <footer class="workout-foot">
+          <button class="btn primary big">Guardar entreno</button>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>
