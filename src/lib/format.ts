@@ -1,7 +1,7 @@
 import type { SetEntry } from './types.ts';
 import { LOCALE_TAG } from '../i18n/langs.ts';
 import { DEFAULT_LOCALE, textsOf, type Locale } from '../i18n/locale.ts';
-import { MIN_GAIN_KG, displayWeight } from './units.ts';
+import { displayWeight, weightGain } from './units.ts';
 
 const weightNumber = (value: number, { lang }: Locale) =>
   new Intl.NumberFormat(LOCALE_TAG[lang], { maximumFractionDigits: 2 }).format(value);
@@ -12,12 +12,9 @@ export const formatWeight = (value: string | number | undefined, locale: Locale 
   return Number.isNaN(kg) ? null : `${weightNumber(displayWeight(kg, locale.unit), locale)} ${locale.unit}`;
 };
 
-const GAIN_TOLERANCE = 1e-6;
-
 export const formatWeightGain = (nowKg: number, beforeKg: number, locale: Locale = DEFAULT_LOCALE) => {
-  if (nowKg - beforeKg < MIN_GAIN_KG - GAIN_TOLERANCE) return null;
-  const shown = displayWeight(nowKg, locale.unit) - displayWeight(beforeKg, locale.unit);
-  return shown > 0 ? `${weightNumber(shown, locale)} ${locale.unit}` : null;
+  const gain = weightGain(nowKg, beforeKg, locale.unit);
+  return gain > 0 ? `${weightNumber(gain, locale)} ${locale.unit}` : null;
 };
 
 const MISSING = '—';

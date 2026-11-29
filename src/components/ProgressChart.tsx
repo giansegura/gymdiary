@@ -55,7 +55,8 @@ export const ProgressChart = ({
 }: Props) => {
   const locale = useLocale();
   const { t } = locale;
-  const { unit, empty, periods, current, change } = progressSeries(sessions, planId, exercise, { period, metric, now });
+  const options = { period, metric, now, displayUnit: locale.unit };
+  const { unit, empty, periods, current, change } = progressSeries(sessions, planId, exercise, options);
   const peak = Math.max(...periods.map(p => p.value));
   const text = period === 'week'
     ? { label: t.progress.thisWeek, empty: t.progress.noWorkoutsWeek }

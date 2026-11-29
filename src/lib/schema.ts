@@ -1,12 +1,15 @@
 import type { Day, Exercise, Plan, PlansState, Session } from './types.ts';
 import { MAX_SETS, parseRest } from './plan.ts';
 import { isValidPlansState } from './plans.ts';
+import { isUnit } from './units.ts';
 
 export const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 
 const isString = (value: unknown): value is string => typeof value === 'string';
 
 const isOptionalString = (value: unknown): value is string | undefined => value === undefined || isString(value);
+
+const isOptionalStringMap = (value: unknown) => value === undefined || (isObject(value) && Object.values(value).every(isString));
 
 const isValidSets = (sets: unknown): sets is number =>
   typeof sets === 'number' && Number.isInteger(sets) && sets >= 1 && sets <= MAX_SETS;
@@ -45,4 +48,6 @@ export const isValidSession = (session: unknown): session is Session =>
   && isString(session.dayId)
   && isString(session.date)
   && isObject(session.exercises)
-  && (session.notes === undefined || (isObject(session.notes) && Object.values(session.notes).every(isString)));
+  && isOptionalStringMap(session.notes)
+  && (session.unit === undefined || isUnit(session.unit))
+  && isOptionalStringMap(session.names);

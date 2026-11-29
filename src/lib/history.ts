@@ -1,6 +1,7 @@
 import type { Day, Exercise, Plan, PlansState, Session, SetEntry } from './types.ts';
 import { LOCALE_TAG } from '../i18n/langs.ts';
 import { DEFAULT_LOCALE, textsOf, type Locale } from '../i18n/locale.ts';
+import { setsInKg } from './session.ts';
 import { supersetPartners } from './superset.ts';
 import { displayWeight, toFieldWeight } from './units.ts';
 
@@ -127,7 +128,7 @@ const sessionBlock = (plansState: PlansState, session: Session, locale: Locale) 
     '',
     `### ${localDate(date)} · ${weekday(date, locale)} ${localTime(date)} · ${plan.name} › ${day.label}`,
     ...sessionExercises(plan, day, session, locale)
-      .flatMap(ex => exerciseLines(ex, session.exercises[ex.id], session.notes?.[ex.id], locale)),
+      .flatMap(ex => exerciseLines(ex, setsInKg(session, ex.id), session.notes?.[ex.id], locale)),
   ];
 };
 

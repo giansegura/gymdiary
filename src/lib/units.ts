@@ -8,6 +8,8 @@ export const KG_PER_LB = 0.45359237;
 
 export const MIN_GAIN_KG = 0.1;
 
+const GAIN_TOLERANCE = 1e-6;
+
 export const UNIT_KEY = 'reps-unit';
 
 const KG_TYPED_STEP = 0.001;
@@ -17,6 +19,7 @@ const LB_TYPED_TOLERANCE = 3e-8;
 const KG_PLATE_STEP = 0.5;
 const LB_DECIMALS = 100;
 const LB_PLATE_STEP = 2.5;
+const LB_STORED_SCALES = [LB_DECIMALS, 1000, 10_000];
 const STORED_DECIMALS = 1e8;
 
 const isMultiple = (value: number, step: number, tolerance: number) =>
@@ -41,6 +44,25 @@ export const displayWeight = (kg: number, unit: Unit) => {
 };
 
 const parseNumber = (text: string) => parseFloat(text.replace(',', '.'));
+
+export const isSameWeight = (aKg: number, bKg: number, unit: Unit) =>
+  Math.abs(aKg - bKg) < MIN_GAIN_KG - GAIN_TOLERANCE || displayWeight(aKg, unit) === displayWeight(bKg, unit);
+
+export const weightGain = (nowKg: number, beforeKg: number, unit: Unit) =>
+  (isSameWeight(nowKg, beforeKg, unit) ? 0 : Math.max(0, displayWeight(nowKg, unit) - displayWeight(beforeKg, unit)));
+
+export const toUnitWeight = (weight: string | undefined, unit: Unit) => {
+  const kg = parseNumber(String(weight ?? ''));
+  if (unit === 'kg' || Number.isNaN(kg)) return weight;
+  const lb = kgToLb(kg);
+  const exact = LB_STORED_SCALES.map(scale => Math.round(lb * scale) / scale).find(rounded => lbToKg(rounded) === kg);
+  return String(exact ?? lb);
+};
+
+export const toKgWeight = (weight: string | undefined, unit: Unit) => {
+  const value = parseNumber(String(weight ?? ''));
+  return unit === 'kg' || Number.isNaN(value) ? weight : String(lbToKg(value));
+};
 
 export const toStoredWeight = (typed: string, unit: Unit) => {
   if (unit === 'kg') return typed;

@@ -5,6 +5,7 @@ import { DEFAULT_LOCALE, textsOf, type Locale } from '../i18n/locale.ts';
 import { deletedDay, deletedExercise, doneSets, localDate, localTime, noteText, setText } from './history.ts';
 import { MAX_REST, MIN_REST, parseRest, nextColor } from './plan.ts';
 import { isObject, isValidPlan } from './schema.ts';
+import { setsInKg } from './session.ts';
 
 export const PLAN_FILE_KIND = 'plan';
 
@@ -15,7 +16,7 @@ export const PLAN_INSTRUCTIONS = planInstructions('es');
 const byDate = (a: Session, b: Session) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 
 const historyExercise = (ex: Pick<Exercise, 'id' | 'name'>, session: Session, locale: Locale): PlanHistoryExercise[] => {
-  const sets = doneSets(session.exercises[ex.id]).map(set => setText(set, locale));
+  const sets = doneSets(setsInKg(session, ex.id)).map(set => setText(set, locale));
   if (sets.length === 0) return [];
   const note = noteText(session.notes?.[ex.id]);
   return [{ id: ex.id, name: ex.name, sets, ...(note ? { note } : {}) }];

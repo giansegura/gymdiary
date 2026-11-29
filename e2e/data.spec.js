@@ -2,7 +2,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from './test.js';
 
-const backupPath = path.join(import.meta.dirname, 'fixtures', 'backup.json');
+const fixturePath = (name) => path.join(import.meta.dirname, 'fixtures', name);
+
+const fixture = (name) => JSON.parse(fs.readFileSync(fixturePath(name), 'utf8'));
+
+const backupPath = fixturePath('backup.json');
+
+const storedSessions = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('reps-sessions')));
+
+const importFile = async (page, files) => {
+  await page.locator('input[type=file]').setInputFiles(files);
+  await page.getByRole('button', { name: 'Reemplazar' }).click();
+  await expect(page.getByText('Datos importados')).toBeVisible();
+};
 
 const openPlans = async (page) => {
   await page.goto('./app/es/');
@@ -17,7 +29,7 @@ test('exporta una copia válida', async ({ page }) => {
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^reps-\d{4}-\d{2}-\d{2}\.json$/);
   const backup = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
-  expect(backup).toMatchObject({ app: 'reps', version: 2 });
+  expect(backup).toMatchObject({ app: 'reps', version: 3 });
   expect(backup.plans.plans[0].name).toBe('Full Body');
 });
 
@@ -30,7 +42,7 @@ test('avisa al exportar el historial para IA sin entrenos', async ({ page }) => 
 test('exporta el historial para IA en markdown', async ({ page }) => {
   await page.goto('./app/es/');
   await page.evaluate(() => {
-    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-version', '3');
     localStorage.setItem('reps-sessions', JSON.stringify([{
       planId: 'plan1',
       dayId: 'day1',
@@ -70,6 +82,9 @@ test('importa una copia y la conserva tras recargar', async ({ page }) => {
   await page.getByRole('button', { name: 'Reemplazar' }).click();
   await expect(page.getByText('Datos importados')).toBeVisible();
   await page.reload();
+  expect(await storedSessions(page)).toEqual(
+    fixture('backup.json').sessions.map(s => ({ ...s, unit: 'kg', names: { press: 'Press inclinado', remo: 'Remo en polea' } })),
+  );
   await expect(page.getByRole('button', { name: 'Torso / Pierna' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Pierna' })).toBeVisible();
   await page.locator('.day-row', { hasText: 'Torso' }).click();
@@ -103,4 +118,56 @@ test('arranca con datos dañados y guarda una copia aparte', async ({ page }) =>
     localStorage.getItem('reps-sessions-corrupt'),
   ]);
   expect(copies).toEqual(['{"activePlanId":"x","plans":[{"id":"x"}]}', '[null]']);
+});
+
+test('importa una copia de la versión 2 con sus pesos en kg y la unidad lb', async ({ page }) => {
+  await openPlans(page);
+  await page.locator('input[type=file]').setInputFiles(fixturePath('backup-v2.json'));
+  await expect(page.getByRole('alertdialog', { name: '¿Reemplazar tus datos?' })).toContainText('1 plan y 3 entrenos');
+  await page.getByRole('button', { name: 'Reemplazar' }).click();
+  await expect(page.getByText('Datos importados')).toBeVisible();
+  await page.reload();
+  const names = { squat: 'Squat', bench: 'Bench press', pullup: 'Pull-ups / Lat pulldown', row: 'Barbell row', ohp: 'Overhead press' };
+  expect(await storedSessions(page)).toEqual(fixture('backup-v2.json').sessions.map(s => ({ ...s, unit: 'kg', names })));
+  expect(await page.evaluate(() => localStorage.getItem('reps-unit'))).toBe('lb');
+  await page.locator('.day-row', { hasText: 'Day 1' }).click();
+  await expect(page.locator('.hero-ex').filter({ hasText: 'Squat' })).toContainText('140 lb');
+  await expect(page.locator('.hero-ex').filter({ hasText: 'Bench press' })).toContainText('100 lb');
+});
+
+test('una copia con entrenos en kg y en lb vuelve igual', async ({ page }) => {
+  const session = (date, weight, unit) => ({
+    planId: 'plan1',
+    dayId: 'day1',
+    date,
+    exercises: { squat: { 1: { weight, reps: '8', done: true } } },
+    notes: {},
+    unit,
+    names: { squat: 'Sentadilla' },
+  });
+  const sessions = [
+    session('2026-11-02T10:00:00.000Z', '62,5', 'kg'),
+    session('2026-11-09T10:00:00.000Z', '140', 'lb'),
+    session('2026-11-16T10:00:00.000Z', '137.7889138655485', 'lb'),
+  ];
+  await page.goto('./app/es/');
+  await page.evaluate((data) => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-unit', 'lb');
+    localStorage.setItem('reps-sessions', JSON.stringify(data));
+  }, sessions);
+  await page.reload();
+  await page.getByRole('button', { name: 'Planes', exact: true }).click();
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportar copia' }).click();
+  const file = await (await downloadPromise).path();
+  const backup = JSON.parse(fs.readFileSync(file, 'utf8'));
+  expect(backup).toMatchObject({ version: 3, unit: 'lb', sessions });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole('button', { name: 'Planes', exact: true }).click();
+  await importFile(page, { name: 'reps.json', mimeType: 'application/json', buffer: fs.readFileSync(file) });
+  await page.reload();
+  expect(await storedSessions(page)).toEqual(sessions);
+  expect(await page.evaluate(() => localStorage.getItem('reps-unit'))).toBe('lb');
 });

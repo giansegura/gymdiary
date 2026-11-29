@@ -28,7 +28,7 @@ test('migra datos de la versión 1 y conserva todo el historial', async ({ page 
   await seed(page, { 'reps-sessions': JSON.stringify([legacySession]) });
   await page.getByRole('button', { name: /^Día 1/ }).click();
   await expect(page.locator('.hero')).toContainText('60 kg');
-  expect(await page.evaluate(() => localStorage.getItem('reps-version'))).toBe('2');
+  expect(await page.evaluate(() => localStorage.getItem('reps-version'))).toBe('3');
 
   await page.getByRole('button', { name: 'Empezar entreno' }).click();
   await saveWorkout(page, '62.5');
@@ -39,7 +39,7 @@ test('migra datos de la versión 1 y conserva todo el historial', async ({ page 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Exportar copia' }).click();
   const backup = JSON.parse(fs.readFileSync(await (await downloadPromise).path(), 'utf8'));
-  expect(backup.version).toBe(2);
+  expect(backup.version).toBe(3);
   expect(backup.sessions.map(s => s.exercises.squat[1].weight)).toEqual(['60', '62.5', '65']);
   expect(backup.sessions.every(s => s.planId === 'plan1')).toBe(true);
 });
@@ -47,7 +47,7 @@ test('migra datos de la versión 1 y conserva todo el historial', async ({ page 
 test('deshace una escritura que se quedó a medias', async ({ page }) => {
   const halfWritten = { activePlanId: 'x', plans: [{ id: 'x', name: 'A medias', days: [] }] };
   await seed(page, {
-    'reps-version': '2',
+    'reps-version': '3',
     'reps-plans': JSON.stringify(halfWritten),
     'reps-journal': JSON.stringify({ 'reps-plans': null }),
   });
@@ -57,7 +57,7 @@ test('deshace una escritura que se quedó a medias', async ({ page }) => {
 });
 
 test('con datos de una versión más nueva bloquea la app y no escribe nada', async ({ page }) => {
-  const entries = { 'reps-version': '3', 'reps-sessions': '{"formato":"nuevo"}' };
+  const entries = { 'reps-version': '4', 'reps-sessions': '{"formato":"nuevo"}' };
   await seed(page, entries);
   await expect(page.getByRole('heading', { name: 'Actualiza Reps' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Descargar datos' })).toBeVisible();

@@ -2,6 +2,7 @@ import type { LoadStatus, Notes, PlansState, Session, StoredData, Wip, Workout }
 import { KEY_PREFIX, LANG_KEY, type Lang } from '../i18n/langs.ts';
 import { CURRENT_VERSION, migrate } from './migrate.ts';
 import { isObject, isValidPlans, isValidSession } from './schema.ts';
+import { workoutInKg, workoutInUnit } from './session.ts';
 import { UNIT_KEY, isUnit, type Unit } from './units.ts';
 
 const PREFIX = KEY_PREFIX;
@@ -145,7 +146,7 @@ export const saveAllData = async ({ plans, sessions }: StoredData) => {
   });
 };
 
-export const loadData = async ({ onCorrupt }: OnCorrupt = {}): Promise<LoadStatus> => {
+export const loadData = async ({ onCorrupt, fallback }: OnCorrupt & { fallback?: PlansState } = {}): Promise<LoadStatus> => {
   if (isReadOnly()) return { status: 'newer' };
   recoverJournal({ onCorrupt });
   const version = readVersion();
@@ -154,7 +155,7 @@ export const loadData = async ({ onCorrupt }: OnCorrupt = {}): Promise<LoadStatu
   if (from > CURRENT_VERSION) return { status: 'newer' };
   const [sessions, plans] = await Promise.all([loadSessions({ onCorrupt }), loadPlans({ onCorrupt })]);
   if (from === CURRENT_VERSION) return { status: 'ok', plans, sessions };
-  const migrated = migrate({ plans, sessions }, from);
+  const migrated = migrate({ plans, sessions }, from, fallback);
   try {
     await saveAllData(migrated);
   } catch (e) {
@@ -163,7 +164,10 @@ export const loadData = async ({ onCorrupt }: OnCorrupt = {}): Promise<LoadStatu
   return { status: 'ok', ...migrated };
 };
 
-export const loadWIP = () => readJSON(WIP_KEY) as Wip | null;
+export const loadWIP = () => {
+  const wip = readJSON(WIP_KEY) as Wip | null;
+  return isObject(wip) ? { ...wip, workout: workoutInKg(wip.workout, isUnit(wip.unit) ? wip.unit : 'kg') } : wip;
+};
 
 export const saveWIP = (
   planId: string,
@@ -171,10 +175,12 @@ export const saveWIP = (
   workout: Workout,
   notes: Notes = {},
   startedAt = Date.now(),
+  unit: Unit = 'kg',
 ) => {
   try {
     if (isReadOnly()) return;
-    localStorage.setItem(WIP_KEY, JSON.stringify({ planId, dayId, workout, notes, startedAt }));
+    const wip: Wip = { planId, dayId, workout: workoutInUnit(workout, unit), notes, startedAt, unit };
+    localStorage.setItem(WIP_KEY, JSON.stringify(wip));
   } catch {
     return;
   }

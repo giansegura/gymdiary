@@ -45,6 +45,8 @@ export type Session = {
   date: string;
   exercises: Workout;
   notes?: Notes;
+  unit?: Unit;
+  names?: Record<string, string>;
 };
 
 export type Wip = {
@@ -53,6 +55,7 @@ export type Wip = {
   workout: Workout;
   notes: Notes;
   startedAt: number;
+  unit?: Unit;
 };
 
 export type StoredData = {

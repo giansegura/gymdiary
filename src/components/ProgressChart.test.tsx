@@ -2,6 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { LocaleContext } from '../i18n/context.ts';
+import { en } from '../i18n/en.ts';
 import type { Session } from '../lib/types.ts';
 import { ProgressChart } from './ProgressChart.tsx';
 
@@ -119,5 +121,35 @@ describe('ProgressChart', () => {
     expect(screen.getByRole('button', { name: 'Mejor serie' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Peso máx.' })).toBeNull();
     expect(screen.getByText('10 reps')).toBeTruthy();
+  });
+});
+
+describe('ProgressChart · en libras', () => {
+  const inLb = (props: Partial<ComponentProps<typeof ProgressChart>>) => render(
+    <LocaleContext.Provider value={{ lang: 'en', unit: 'lb', t: en }}>
+      <ProgressChart
+        sessions={[]}
+        planId="p1"
+        exercise={exercise}
+        color="#22c55e"
+        period="week"
+        metric="max"
+        onPeriodChange={vi.fn()}
+        onMetricChange={vi.fn()}
+        now={now}
+        {...props}
+      />
+    </LocaleContext.Provider>,
+  );
+
+  it('no marca subida del peso máximo si en lb se ve el mismo número', () => {
+    inLb({ sessions: [session(new Date(2026, 9, 13, 10), '60'), session(new Date(2026, 9, 19, 10), '60.4')] });
+    expect(screen.getByText('= 0%')).toBeTruthy();
+  });
+
+  it('enseña los entrenos apuntados en lb tal como se apuntaron', () => {
+    inLb({ sessions: [{ ...session(new Date(2026, 9, 19, 10), '140'), unit: 'lb' }] });
+    expect(document.querySelector('.stat-value')!.textContent).toBe('140 lb');
+    expect(document.querySelector('.recent-sets')!.textContent).toBe('140 lb × 8');
   });
 });

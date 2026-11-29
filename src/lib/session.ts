@@ -1,4 +1,6 @@
-import type { Session, SetEntry } from './types.ts';
+import type { Exercise, Session, SetEntry, Workout } from './types.ts';
+import { isObject } from './schema.ts';
+import { toKgWeight, toUnitWeight, type Unit } from './units.ts';
 
 export const appendSession = (sessions: Session[], session: Session) => [...sessions, session];
 
@@ -19,6 +21,35 @@ const hasValues = (sets: Record<number, SetEntry> | undefined) => !!sets && Obje
 
 const hasDone = (sets: Record<number, SetEntry> | undefined) => !!sets && Object.values(sets).some(set => set?.done);
 
+type ConvertWeight = (weight: string | undefined, unit: Unit) => string | undefined;
+
+const mapEntries = <T>(value: T, convert: (entry: unknown) => unknown) =>
+  (isObject(value) ? Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, convert(entry)])) as T : value);
+
+const convertSet = (set: unknown, convert: ConvertWeight, unit: Unit) =>
+  (isObject(set) && 'weight' in set ? { ...set, weight: convert((set as SetEntry).weight, unit) } : set);
+
+const convertSets = <T>(sets: T, convert: ConvertWeight, unit: Unit) =>
+  mapEntries(sets, set => convertSet(set, convert, unit));
+
+const convertWorkout = (workout: Workout, convert: ConvertWeight, unit: Unit) =>
+  (unit === 'kg' ? workout : mapEntries(workout, sets => convertSets(sets, convert, unit)));
+
+export const workoutInKg = (workout: Workout, unit: Unit) => convertWorkout(workout, toKgWeight, unit);
+
+export const workoutInUnit = (workout: Workout, unit: Unit) => convertWorkout(workout, toUnitWeight, unit);
+
+export const setsInKg = (session: Pick<Session, 'exercises' | 'unit'>, exerciseId: string) => {
+  const sets = session.exercises[exerciseId];
+  return session.unit === 'lb' ? convertSets(sets, toKgWeight, session.unit) : sets;
+};
+
+export const exerciseNames = (exercises: Pick<Exercise, 'id' | 'name'>[], workout: Workout): Record<string, string> =>
+  Object.fromEntries(Object.keys(workout).flatMap((id) => {
+    const name = exercises.find(ex => ex.id === id)?.name;
+    return name?.trim() ? [[id, name]] : [];
+  }));
+
 export const latestExerciseEntry = (
   sessions: Session[],
   planId: string | undefined,
@@ -33,5 +64,5 @@ export const latestExerciseEntry = (
     undefined,
   );
   if (!session) return null;
-  return { date: session.date, sets: session.exercises[exerciseId], note: session.notes?.[exerciseId] };
+  return { date: session.date, sets: setsInKg(session, exerciseId), note: session.notes?.[exerciseId] };
 };

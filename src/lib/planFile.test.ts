@@ -42,7 +42,7 @@ describe('createPlanFile', () => {
     expect(createPlanFile(plan, [], now)).toEqual({
       app: 'reps',
       kind: 'plan',
-      version: 2,
+      version: 3,
       exportedAt: now.toISOString(),
       instructions: PLAN_INSTRUCTIONS,
       plan,
@@ -234,7 +234,7 @@ describe('parsePlanFile', () => {
   });
 
   it('versión más nueva', () => {
-    expect(parsePlanFile(fileText({ version: 3 }))).toEqual({ ok: false, reason: 'newer' });
+    expect(parsePlanFile(fileText({ version: 4 }))).toEqual({ ok: false, reason: 'newer' });
   });
 });
 
@@ -265,5 +265,20 @@ describe('plan en inglés y en libras', () => {
   it('el historial usa BW y la unidad que se ve', () => {
     expect(planHistory(plan, sessions, enLb)[0].exercises[0].sets).toEqual(['137.5 lb × 6', 'BW × 10']);
     expect(planHistory(plan, sessions)[0].exercises[0].sets).toEqual(['62.5 kg × 6', 'PC × 10']);
+  });
+});
+
+describe('planHistory · entrenos en lb', () => {
+  const mixed: Session[] = [
+    { ...session(new Date(2026, 2, 1, 10, 0), { e1: { 1: done('62.5', '8') } }), unit: 'kg' },
+    { ...session(new Date(2026, 2, 8, 10, 0), { e1: { 1: done('140', '8'), 2: done('PC', '6') } }), unit: 'lb' },
+  ];
+
+  it.each([
+    ['kg', ['62.5 kg × 8'], ['63.5 kg × 8', 'PC × 6']],
+    ['lb', ['137.5 lb × 8'], ['140 lb × 8', 'PC × 6']],
+  ] as const)('los enseña en %s', (unit, first, second) => {
+    const history = planHistory(plan, mixed, { lang: 'es', unit });
+    expect(history.map(entry => entry.exercises[0].sets)).toEqual([first, second]);
   });
 });

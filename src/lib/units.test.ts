@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { KG_PER_LB, displayWeight, fromKg, isUnit, kgToLb, lbToKg, toFieldWeight, toStoredWeight } from './units.ts';
+import {
+  KG_PER_LB,
+  MIN_GAIN_KG,
+  displayWeight,
+  fromKg,
+  isSameWeight,
+  isUnit,
+  kgToLb,
+  lbToKg,
+  toFieldWeight,
+  toKgWeight,
+  toStoredWeight,
+  toUnitWeight,
+  weightGain,
+} from './units.ts';
 
 describe('displayWeight', () => {
   it('lo escrito en kg se ve igual en kg', () => {
@@ -139,5 +153,131 @@ describe('conversiones', () => {
     expect(isUnit('lb')).toBe(true);
     expect(isUnit('st')).toBe(false);
     expect(isUnit(null)).toBe(false);
+  });
+});
+
+describe('toUnitWeight · guardar un peso en la unidad del entreno', () => {
+  it('en kg lo deja tal cual', () => {
+    expect(toUnitWeight('62.5', 'kg')).toBe('62.5');
+    expect(toUnitWeight('62,5', 'kg')).toBe('62,5');
+    expect(toUnitWeight('63.5029318', 'kg')).toBe('63.5029318');
+  });
+
+  it('en lb guarda sin redondear lo que se apuntó en kg', () => {
+    expect(toUnitWeight('62.5', 'lb')).toBe('137.7889138655485');
+    expect(toUnitWeight('62,5', 'lb')).toBe('137.7889138655485');
+    expect(toUnitWeight(62.5 as unknown as string, 'lb')).toBe('137.7889138655485');
+  });
+
+  it('en lb recupera lo que se escribió en lb', () => {
+    expect(toUnitWeight('63.5029318', 'lb')).toBe('140');
+    expect(toUnitWeight(toStoredWeight('52.25', 'lb'), 'lb')).toBe('52.25');
+    expect(toUnitWeight('0', 'lb')).toBe('0');
+  });
+
+  it.each(['0.625', '2.125', '100.125', '135.625', '45.3592'])('en lb recupera %s sin ruido de coma flotante', (lb) => {
+    expect(toUnitWeight(toStoredWeight(lb, 'lb'), 'lb')).toBe(lb);
+    expect(toUnitWeight(toKgWeight(lb, 'lb'), 'lb')).toBe(lb);
+  });
+
+  it('un peso de kg que se marca sin tocarlo no se redondea a ningún decimal', () => {
+    const stored = toUnitWeight('62.5', 'lb');
+    expect(stored).toBe('137.7889138655485');
+    expect(toKgWeight(stored, 'lb')).toBe('62.5');
+    expect(toUnitWeight(toKgWeight(stored, 'lb'), 'lb')).toBe(stored);
+  });
+
+  it.each(['PC', '', 'abc', undefined])('deja %j como está', (weight) => {
+    expect(toUnitWeight(weight, 'lb')).toBe(weight);
+    expect(toUnitWeight(weight, 'kg')).toBe(weight);
+  });
+});
+
+describe('toKgWeight · leer un peso guardado', () => {
+  it('en kg lo deja tal cual', () => {
+    expect(toKgWeight('62,5', 'kg')).toBe('62,5');
+    expect(toKgWeight(60 as unknown as string, 'kg')).toBe(60);
+  });
+
+  it('en lb lo pasa a kg', () => {
+    expect(toKgWeight('140', 'lb')).toBe('63.5029318');
+    expect(toKgWeight('137.7889138655485', 'lb')).toBe('62.5');
+    expect(toKgWeight('62,5', 'lb')).toBe('28.34952313');
+    expect(toKgWeight(140 as unknown as string, 'lb')).toBe('63.5029318');
+  });
+
+  it.each(['PC', '', 'abc', undefined])('deja %j como está', (weight) => {
+    expect(toKgWeight(weight, 'lb')).toBe(weight);
+  });
+});
+
+describe('ida y vuelta entre unidades', () => {
+  it('cada 0,001 kg hasta 500 vuelve idéntico tras guardarse en lb', () => {
+    const lost: string[] = [];
+    for (let i = 0; i <= 500_000; i++) {
+      const kg = String(i / 1000);
+      if (toKgWeight(toUnitWeight(kg, 'lb'), 'lb') !== kg) lost.push(kg);
+    }
+    expect(lost).toEqual([]);
+  });
+
+  it('cada 0,01 lb hasta 1000 vuelve idéntica tras leerse en kg', () => {
+    const lost: string[] = [];
+    for (let i = 0; i <= 100_000; i++) {
+      const lb = String(i / 100);
+      if (toUnitWeight(toKgWeight(lb, 'lb'), 'lb') !== lb) lost.push(lb);
+    }
+    expect(lost).toEqual([]);
+  });
+
+  it('cada 0,125 lb hasta 1000 vuelve idéntica tras leerse en kg', () => {
+    const lost: string[] = [];
+    for (let i = 0; i <= 8000; i++) {
+      const lb = String(i / 8);
+      if (toUnitWeight(toKgWeight(lb, 'lb'), 'lb') !== lb) lost.push(lb);
+    }
+    expect(lost).toEqual([]);
+  });
+});
+
+describe('margen de 0,1 kg entre pesos', () => {
+  const lbTyped = (lb: string) => Number(toKgWeight(lb, 'lb'));
+
+  it('es de 0,1 kg', () => {
+    expect(MIN_GAIN_KG).toBe(0.1);
+  });
+
+  it('menos de 0,1 kg es el mismo peso', () => {
+    expect(isSameWeight(60.099, 60, 'kg')).toBe(true);
+    expect(isSameWeight(60, 60.099, 'kg')).toBe(true);
+    expect(weightGain(60.099, 60, 'kg')).toBe(0);
+  });
+
+  it('desde 0,1 kg es otro peso', () => {
+    expect(isSameWeight(60.1, 60, 'kg')).toBe(false);
+    expect(weightGain(60.1, 60, 'kg')).toBeCloseTo(0.1, 10);
+    expect(isSameWeight(62.6, 62.5, 'kg')).toBe(false);
+  });
+
+  it('si se ve el mismo número no hay subida aunque pase del margen', () => {
+    expect(lbTyped('132.5') - 60).toBeGreaterThan(MIN_GAIN_KG);
+    expect(isSameWeight(lbTyped('132.5'), 60, 'lb')).toBe(true);
+    expect(weightGain(lbTyped('132.5'), 60, 'lb')).toBe(0);
+    expect(weightGain(60.1, 60, 'lb')).toBe(0);
+  });
+
+  it('16 kg tras 35 lb se ven igual en las dos unidades', () => {
+    expect(16 - lbTyped('35')).toBeGreaterThan(MIN_GAIN_KG);
+    expect(isSameWeight(16, lbTyped('35'), 'kg')).toBe(true);
+    expect(isSameWeight(16, lbTyped('35'), 'lb')).toBe(true);
+    expect(weightGain(16, lbTyped('35'), 'kg')).toBe(0);
+    expect(weightGain(16, lbTyped('35'), 'lb')).toBe(0);
+  });
+
+  it('da la subida en la unidad en que se enseña y nunca un número negativo', () => {
+    expect(weightGain(65, 62.5, 'kg')).toBe(2.5);
+    expect(weightGain(lbTyped('145'), 62.5, 'lb')).toBe(7.5);
+    expect(weightGain(60, 62.5, 'kg')).toBe(0);
+    expect(weightGain(60, 62.5, 'lb')).toBe(0);
   });
 });

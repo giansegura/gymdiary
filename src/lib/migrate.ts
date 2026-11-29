@@ -1,8 +1,10 @@
 import type { PlansState, Session } from './types.ts';
 import { DEFAULT_PLANS } from '../data/plan.ts';
 import { findPlanByDay, getActivePlan } from './plans.ts';
+import { exerciseNames } from './session.ts';
+import { isUnit } from './units.ts';
 
-export const CURRENT_VERSION = 2;
+export const CURRENT_VERSION = 3;
 
 export class NewerVersionError extends Error {
   constructor(version: number) {
@@ -36,13 +38,33 @@ const migrate1to2 = <P extends PlansState | null>({ plans, sessions }: Migratabl
   sessions: normalizeSessions(plans, sessions),
 });
 
-const MIGRATIONS: Record<number, typeof migrate1to2> = { 1: migrate1to2 };
+const exercisesFor = ({ plans }: PlansState, planId: string | undefined) => [
+  ...plans.filter(p => p.id === planId),
+  ...plans.filter(p => p.id !== planId),
+].flatMap(p => p.days.flatMap(d => d.exercises));
 
-export const migrate = <P extends PlansState | null>(data: Migratable<P>, fromVersion: number): Migratable<P> => {
+const migrate2to3 = <P extends PlansState | null>({ plans, sessions }: Migratable<P>, fallback: PlansState): Migratable<P> => ({
+  plans,
+  sessions: sessions.map(s => ({
+    ...s,
+    unit: isUnit(s.unit) ? s.unit : 'kg',
+    names: { ...exerciseNames(exercisesFor(plans ?? fallback, s.planId), s.exercises), ...s.names },
+  })),
+});
+
+type Migration = <P extends PlansState | null>(data: Migratable<P>, fallback: PlansState) => Migratable<P>;
+
+const MIGRATIONS: Record<number, Migration> = { 1: migrate1to2, 2: migrate2to3 };
+
+export const migrate = <P extends PlansState | null>(
+  data: Migratable<P>,
+  fromVersion: number,
+  fallback: PlansState = DEFAULT_PLANS,
+): Migratable<P> => {
   if (fromVersion > CURRENT_VERSION) throw new NewerVersionError(fromVersion);
   let result = data;
   for (let version = fromVersion; version < CURRENT_VERSION; version++) {
-    result = MIGRATIONS[version](result);
+    result = MIGRATIONS[version](result, fallback);
   }
   return result;
 };

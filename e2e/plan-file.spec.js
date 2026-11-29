@@ -12,7 +12,7 @@ const sessions = [{
 const seed = async (page) => {
   await page.goto('./app/es/');
   await page.evaluate((data) => {
-    localStorage.setItem('reps-version', '2');
+    localStorage.setItem('reps-version', '3');
     localStorage.setItem('reps-sessions', JSON.stringify(data));
   }, sessions);
   await page.reload();
@@ -51,7 +51,7 @@ test('exporta un plan para IA', async ({ page }) => {
   await openEditor(page);
   const { name, data } = await exportPlan(page);
   expect(name).toMatch(/^reps-plan-full-body-\d{4}-\d{2}-\d{2}\.json$/);
-  expect(data).toMatchObject({ app: 'reps', kind: 'plan', version: 2 });
+  expect(data).toMatchObject({ app: 'reps', kind: 'plan', version: 3 });
   expect(data.plan.name).toBe('Full Body');
   expect(data.history[0].exercises[0]).toEqual({ id: 'squat', name: 'Sentadilla', sets: ['60 kg × 8'] });
 });

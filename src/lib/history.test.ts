@@ -219,3 +219,26 @@ describe('renderHistory · inglés y libras', () => {
     expect(renderHistory(plans, [session()], now)).toBe(renderHistory(plans, [session()], now, { lang: 'es', unit: 'kg' }));
   });
 });
+
+describe('renderHistory · entrenos en lb', () => {
+  const mixed = [
+    session({ unit: 'kg' }),
+    session({
+      date: at(2026, 3, 8, 10, 15),
+      unit: 'lb',
+      exercises: { bench: { 1: { weight: '140', reps: '8', done: true } }, dips: { 1: { weight: 'PC', reps: '10', done: true } } },
+    }),
+  ];
+
+  it('en kg convierte lo apuntado en lb y deja lo de kg', () => {
+    const text = renderHistory(plans, mixed, now);
+    expect(text).toContain('- Press banca: 70 kg × 8, 72.5 kg × 6\n');
+    expect(text).toContain('- Press banca: 63.5 kg × 8\n- Fondos: PC × 10\n');
+  });
+
+  it('en lb deja lo apuntado en lb y convierte lo de kg', () => {
+    const text = renderHistory(plans, mixed, now, { lang: 'es', unit: 'lb' });
+    expect(text).toContain('- Press banca: 155 lb × 8, 160 lb × 6\n');
+    expect(text).toContain('- Press banca: 140 lb × 8\n- Fondos: PC × 10\n');
+  });
+});
