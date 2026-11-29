@@ -1,7 +1,7 @@
 import { act, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ComponentProps } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleContext } from '../i18n/context.ts';
 import { messages } from '../i18n/messages.ts';
 import type { Lang } from '../i18n/langs.ts';
@@ -56,6 +56,10 @@ const check = (n: number) => screen.getByRole('button', { name: `Marcar serie ${
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 describe('SessionEditor', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('enseña el día, el ejercicio y todas las series con las hechas marcadas', () => {
     renderEditor();
     const dialog = screen.getByRole('dialog', { name: 'Sentadilla' });
@@ -170,7 +174,37 @@ describe('SessionEditor', () => {
       expect(dialog().classList.contains('guarded')).toBe(false);
       expect(pressed()).toBe(false);
     }
-    vi.useRealTimers();
+  });
+
+  it('al volver de la pregunta, pulsar fuera durante medio segundo no cierra ni pierde lo escrito', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { onClose, onSave } = renderEditor();
+    const backdrop = () => screen.getByRole('dialog').parentElement!;
+    const press = () => {
+      const event = createEvent.mouseDown(backdrop());
+      fireEvent(backdrop(), event);
+      fireEvent.click(backdrop());
+      return event.defaultPrevented;
+    };
+    fireEvent.input(reps(1), { target: { value: '3' } });
+    fireEvent.click(button(/^Borrar todo el entreno/));
+    fireEvent.click(button('Cancelar'));
+    void act(() => vi.advanceTimersByTime(499));
+    expect(press()).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(reps(1).value).toBe('3');
+    void act(() => vi.advanceTimersByTime(1));
+    expect(press()).toBe(false);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('Escape justo al volver de la pregunta cierra', async () => {
+    const { user, onClose } = renderEditor();
+    await user.click(button(/^Borrar todo el entreno/));
+    await user.click(button('Cancelar'));
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('Escape en la confirmación vuelve a las series sin cerrar', async () => {

@@ -47,6 +47,32 @@ describe('ConfirmSheet', () => {
     expect(pressed()).toBe(false);
   });
 
+  it('mientras no admite toques, pulsar fuera no la cierra ni mueve el foco', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { onConfirm, onCancel } = renderConfirm(true);
+    const backdrop = screen.getByRole('alertdialog').parentElement!;
+    const press = () => {
+      const event = createEvent.mouseDown(backdrop);
+      fireEvent(backdrop, event);
+      fireEvent.click(backdrop);
+      return event.defaultPrevented;
+    };
+    expect(press()).toBe(true);
+    wait(499);
+    expect(press()).toBe(true);
+    expect(onCancel).not.toHaveBeenCalled();
+    wait(1);
+    expect(press()).toBe(false);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it('Escape la cierra desde el primer momento', async () => {
+    const { onCancel } = renderConfirm(true);
+    await userEvent.setup().keyboard('{Escape}');
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
   it('el teclado funciona desde el primer momento', async () => {
     const user = userEvent.setup();
     const { onConfirm, onCancel } = renderConfirm(true);

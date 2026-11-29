@@ -163,6 +163,74 @@ for (const [pointer, { options, tap }] of Object.entries(POINTERS)) {
         expect(await read(page, 'reps-sessions')).toBe(before);
       });
 
+      const OUTSIDE = { x: 10, y: 10 };
+
+      test('un toque fuera recién abierta la pregunta, o recién vuelto, no cierra nada ni mueve el foco', async ({ page }) => {
+        await open(page);
+        await page.getByRole('button', { name: t.progress, exact: true }).click();
+        await page.locator('button.recent-row').click();
+        const before = await read(page, 'reps-sessions');
+        const sheet = page.getByRole('dialog');
+        const reps = sheet.getByRole('spinbutton').nth(1);
+        await reps.fill('3');
+        await tap(page, await centre(page.getByRole('button', { name: t.removeLink })));
+        const confirm = confirmation(page, t.removeTitle);
+        const cancel = confirm.getByRole('button', { name: t.cancel, exact: true });
+        await expect(cancel).toBeFocused();
+        for (const gap of [0, 150, 300]) {
+          await page.clock.runFor(gap);
+          await tap(page, OUTSIDE);
+          await expect(cancel).toBeFocused();
+        }
+        await page.clock.runFor(500);
+        await tap(page, await centre(cancel));
+        const close = sheet.getByRole('button', { name: t.close, exact: true });
+        await expect(close).toBeFocused();
+        for (const gap of [0, 150, 300]) {
+          await page.clock.runFor(gap);
+          await tap(page, OUTSIDE);
+          await expect(close).toBeFocused();
+          await expect(reps).toHaveValue('3');
+        }
+        await page.clock.runFor(500);
+        await tap(page, OUTSIDE);
+        await expect(sheet).toHaveCount(0);
+        expect(await read(page, 'reps-sessions')).toBe(before);
+      });
+
+      test('pasado medio segundo un toque fuera cierra la pregunta', async ({ page }) => {
+        await open(page);
+        await page.getByRole('button', { name: t.progress, exact: true }).click();
+        await page.locator('button.recent-row').click();
+        await tap(page, await centre(page.getByRole('button', { name: t.removeLink })));
+        await expect(confirmation(page, t.removeTitle)).toBeVisible();
+        await page.clock.runFor(500);
+        await tap(page, OUTSIDE);
+        await expect(confirmation(page, t.removeTitle)).toHaveCount(0);
+        await expect(page.getByRole('dialog')).toBeVisible();
+      });
+
+      test('Escape y Atrás cierran sin esperar', async ({ page }) => {
+        await open(page);
+        await page.getByRole('button', { name: t.progress, exact: true }).click();
+        await page.locator('button.recent-row').click();
+        const link = page.getByRole('button', { name: t.removeLink });
+        await link.press('Enter');
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await page.locator('button.recent-row').press('Enter');
+        await link.press('Enter');
+        await expect(confirmation(page, t.removeTitle)).toBeVisible();
+        await expect.poll(() => page.evaluate(() => history.state?.guard ?? null)).toBe('reps-back');
+        await page.goBack();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await expect.poll(() => page.evaluate(() => history.state?.guard ?? null)).toBe('reps-back');
+        await page.goBack();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+      });
+
       test('un doble toque sobre Cancelar no retoma el entreno sin querer', async ({ page }) => {
         await open(page, { 'reps-wip': JSON.stringify(WIP) });
         await page.clock.runFor(500);

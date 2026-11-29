@@ -17,7 +17,11 @@ export function Sheet({ label, labelledBy, describedBy, role = 'dialog', opener,
   useModal(dialogRef, onClose, opener);
 
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div
+      className="sheet-backdrop"
+      onClick={guarded ? undefined : onClose}
+      onMouseDown={guarded ? (e) => e.preventDefault() : undefined}
+    >
       <div
         ref={dialogRef}
         className={`sheet${guarded ? ' guarded' : ''}`}
@@ -27,7 +31,6 @@ export function Sheet({ label, labelledBy, describedBy, role = 'dialog', opener,
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         onClick={(e) => e.stopPropagation()}
-        onMouseDown={guarded ? (e) => e.preventDefault() : undefined}
       >
         <span className="sheet-handle" aria-hidden="true" />
         {children}
