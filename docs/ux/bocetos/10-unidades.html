@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Boceto: unidades e instalación en Planes</title>
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-400.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-500.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-600.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow/latin-700.css">
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/barlow-condensed/latin-700.css">
+    <link rel="stylesheet" href="../../../src/styles.css">
+    <link rel="stylesheet" href="bocetos.css">
+  </head>
+  <body>
+    <div class="app with-tabs">
+      <header class="page-top">
+        <h1 class="page-title">Planes</h1>
+      </header>
+      <div class="plan-cards">
+        <section class="plan-card active" aria-label="Plan de prueba">
+          <div class="plan-card-head">
+            <div class="plan-card-text">
+              <h2 class="plan-card-name">Plan de prueba</h2>
+              <p class="plan-card-meta">3 días · 15 ejercicios</p>
+            </div>
+            <span class="badge">Activo</span>
+          </div>
+          <div class="plan-card-actions">
+            <button class="btn small">Editar</button>
+            <button class="btn small">Duplicar</button>
+            <button class="btn small square" aria-label="Más opciones de Plan de prueba"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+          </div>
+        </section>
+        <button class="btn dashed"><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Nuevo plan</button>
+      </div>
+      <section class="data-section">
+        <h2 class="section-title">Tus datos</h2>
+        <p class="data-lead">Se guardan solo en este dispositivo.</p>
+        <h3 class="data-subtitle">Unidades de peso</h3>
+        <div class="unit-row">
+          <div class="seg" role="group" aria-label="Unidades de peso">
+            <button class="seg-btn" aria-pressed="false">kg</button>
+            <button class="seg-btn on" aria-pressed="true">lb</button>
+          </div>
+        </div>
+        <p class="data-text">Lo que ya apuntaste se convierte al mostrarlo. Lo guardado no cambia: si vuelves a kg, ves tus números de siempre.</p>
+        <h3 class="data-subtitle">Instalación</h3>
+        <div class="data-actions spaced">
+          <button class="btn small">Instalar la app</button>
+        </div>
+        <h3 class="data-subtitle">Copia de seguridad</h3>
+        <p class="data-text">Todos tus planes y entrenos en un archivo. Sirve para recuperarlos o pasarlos a otro móvil. Importar una copia reemplaza todo lo que tengas.</p>
+        <div class="data-actions">
+          <button class="btn small">Exportar copia</button>
+          <button class="btn small">Importar copia</button>
+        </div>
+        <h3 class="data-subtitle">Historial para IA</h3>
+        <p class="data-text">Un archivo de texto con todos tus entrenos para que una IA analice tu progreso. La IA solo lo lee, la app no puede volver a importarlo.</p>
+        <div class="data-actions">
+          <button class="btn small">Exportar historial para IA</button>
+        </div>
+        <p class="data-text data-hint">Para que una IA te cambie un plan, ábrelo y usa «Editar con IA».</p>
+      </section>
+    </div>
+    <nav class="tabbar" aria-label="Secciones">
+      <div class="tabbar-inner">
+        <button class="tab"><svg class="icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Hoy</span></button>
+        <button class="tab"><svg class="icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg><span>Progreso</span></button>
+        <button class="tab on"><svg class="icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Planes</span></button>
+      </div>
+    </nav>
+  </body>
+</html>
