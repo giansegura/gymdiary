@@ -39,6 +39,8 @@ export type Workout = Record<string, Record<number, SetEntry>>;
 
 export type Notes = Record<string, string>;
 
+export type Rest = { startedAt: number | null; alertSeconds: number | null };
+
 export type Session = {
   planId?: string;
   dayId: string;

@@ -1,6 +1,7 @@
-import type { LoadStatus, Notes, PlansState, Session, StoredData, Wip, Workout } from './types.ts';
+import type { LoadStatus, Notes, PlansState, Rest, Session, StoredData, Wip, Workout } from './types.ts';
 import { KEY_PREFIX, LANG_KEY, type Lang } from '../i18n/langs.ts';
 import { CURRENT_VERSION, migrate } from './migrate.ts';
+import { resumeRest } from './rest.ts';
 import { isObject, isValidPlans, isValidSession } from './schema.ts';
 import { appendSession, workoutInKg, workoutInUnit } from './session.ts';
 import { UNIT_KEY, isUnit, type Unit } from './units.ts';
@@ -9,6 +10,7 @@ const PREFIX = KEY_PREFIX;
 const PLANS_KEY = 'reps-plans';
 const SESSIONS_KEY = 'reps-sessions';
 const WIP_KEY = 'reps-wip';
+const REST_KEY = 'reps-rest';
 const INSTALL_HINT_KEY = 'reps-install-hint';
 const VERSION_KEY = 'reps-version';
 const JOURNAL_KEY = 'reps-journal';
@@ -232,10 +234,23 @@ export const clearWIP = () => {
   try {
     if (isReadOnly()) return;
     localStorage.removeItem(WIP_KEY);
+    localStorage.removeItem(REST_KEY);
   } catch {
     return;
   }
 };
+
+export const saveRest = (workoutStartedAt: number, rest: Rest) => {
+  try {
+    if (isReadOnly()) return;
+    localStorage.setItem(REST_KEY, JSON.stringify({ workoutStartedAt, ...rest }));
+  } catch {
+    return;
+  }
+};
+
+export const loadRest = (workoutStartedAt: number, now = Date.now()) =>
+  resumeRest(readJSON(REST_KEY), workoutStartedAt, now);
 
 export const isInstallHintDismissed = () => {
   try {

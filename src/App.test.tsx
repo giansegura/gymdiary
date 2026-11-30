@@ -618,8 +618,24 @@ describe('App · descanso automático', () => {
   );
 
   const startDay1 = async (user: UserEvent) => {
-    render(<App />);
+    const view = render(<App />);
     await startFirstDay(user);
+    return view;
+  };
+
+  const reload = async (user: UserEvent, view: ReturnType<typeof render>, away = 0) => {
+    view.unmount();
+    wait(away);
+    const next = render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Retomar' }));
+    return next;
+  };
+
+  const seedSquatRest = (seconds: number) => {
+    const plans = structuredClone(DEFAULT_PLANS);
+    plans.plans[0].days[0].exercises[0].rest = seconds;
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-plans', JSON.stringify(plans));
   };
 
   it('escribir peso y repeticiones no lo arranca', async () => {
@@ -674,6 +690,108 @@ describe('App · descanso automático', () => {
     expect(over()).toBeNull();
     wait(59_000);
     expect(over()).toBeTruthy();
+  });
+
+  it('tras recargar sigue contando también el tiempo que ha estado fuera', async () => {
+    const user = userEvent.setup();
+    const view = await startDay1(user);
+    await logSet(user, 1);
+    wait(5000);
+    await reload(user, view, 40_000);
+    expect(rest()).toBe('00:45');
+    wait(3000);
+    expect(rest()).toBe('00:48');
+  });
+
+  it('tras recargar avisa con el descanso del ejercicio, contado desde que se marcó la serie', async () => {
+    seedSquatRest(60);
+    const user = userEvent.setup();
+    const view = await startDay1(user);
+    await logSet(user, 1);
+    wait(10_000);
+    await reload(user, view, 40_000);
+    wait(9000);
+    expect(over()).toBeNull();
+    wait(1000);
+    expect(over()).toBeTruthy();
+  });
+
+  it.each(['el botón', 'la barra espaciadora'])('conserva al recargar el descanso reiniciado con %s', async (how) => {
+    const user = userEvent.setup();
+    const view = await startDay1(user);
+    await logSet(user, 1);
+    wait(30_000);
+    if (how === 'el botón') {
+      await user.click(screen.getByRole('button', { name: 'Reiniciar descanso' }));
+    } else {
+      act(() => (document.activeElement as HTMLElement).blur());
+      await user.keyboard(' ');
+    }
+    wait(5000);
+    await reload(user, view, 10_000);
+    expect(rest()).toBe('00:15');
+  });
+
+  it('desmarcar una serie no cambia el descanso que se recupera', async () => {
+    const user = userEvent.setup();
+    const view = await startDay1(user);
+    await logSet(user, 1);
+    wait(20_000);
+    await markSet(user, 1);
+    await reload(user, view);
+    expect(rest()).toBe('00:20');
+  });
+
+  it.each([
+    ['no tiene descanso guardado', null],
+    ['solo tiene el descanso de otro entreno', -1],
+  ])('un entreno sin terminar que %s se retoma a cero', async (_, offset) => {
+    const startedAt = Date.now() - 60_000;
+    localStorage.setItem('reps-wip', JSON.stringify({ planId: 'plan1', dayId: 'day1', workout: {}, notes: {}, startedAt }));
+    if (offset !== null) {
+      localStorage.setItem('reps-rest', JSON.stringify({
+        workoutStartedAt: startedAt + offset, startedAt: Date.now() - 30_000, alertSeconds: 15,
+      }));
+    }
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Retomar' }));
+    wait(5000);
+    expect(rest()).toBe('00:00');
+    expect(over()).toBeNull();
+  });
+
+  const endings: [string, (user: UserEvent, view: ReturnType<typeof render>) => Promise<unknown>][] = [
+    ['guardar', async (user) => {
+      await openSummary(user);
+      await user.click(screen.getByRole('button', { name: /^Guardar entreno/ }));
+    }],
+    ['salir sin guardar', async (user) => {
+      await user.click(screen.getByRole('button', { name: 'Salir sin guardar' }));
+      const dialog = screen.getByRole('alertdialog', { name: '¿Salir sin guardar?' });
+      await user.click(within(dialog).getByRole('button', { name: 'Salir sin guardar' }));
+    }],
+    ['descartar al volver a abrir', async (user, view) => {
+      view.unmount();
+      render(<App />);
+      await user.click(await screen.findByRole('button', { name: 'Descartar' }));
+      const dialog = await screen.findByRole('alertdialog', { name: '¿Descartar el entreno?' });
+      await user.click(within(dialog).getByRole('button', { name: 'Descartar' }));
+    }],
+  ];
+
+  it.each(endings)('al %s no queda ningún descanso para el entreno siguiente', async (_, end) => {
+    const user = userEvent.setup();
+    const view = await startDay1(user);
+    await logSet(user, 1);
+    expect(localStorage.getItem('reps-rest')).not.toBeNull();
+    await end(user, view);
+    const start = await screen.findByRole('button', { name: /^Empezar/ });
+    expect(localStorage.getItem('reps-rest')).toBeNull();
+    wait(5000);
+    await user.click(start);
+    wait(3000);
+    expect(rest()).toBe('00:00');
   });
 });
 

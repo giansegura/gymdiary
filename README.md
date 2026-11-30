@@ -46,7 +46,10 @@ of websites you haven't opened in a while, but installed apps are exempt.
 - Spanish and English, with kg or lb. Each workout keeps the unit it was
   logged in and weights are converted when shown (rounded to real plates), so
   switching units never changes what you logged.
-- An unfinished workout is kept if you close the app.
+- A rest timer that starts on its own after each set and alerts you with a
+  sound, and with a vibration where the browser allows it.
+- An unfinished workout, with its rest timer running, is kept if you close the
+  app.
 
 ## Development
 

@@ -552,6 +552,101 @@ describe('Workout · temporizadores', () => {
     expect(screen.getByText('Descanso cumplido')).toBeTruthy();
   });
 
+  it('si el navegador no deja crear el audio, el entreno se abre y el descanso se cumple igual', () => {
+    let attempts = 0;
+    vi.stubGlobal('AudioContext', class {
+      constructor() {
+        attempts += 1;
+        throw new DOMException('sin audio', 'NotSupportedError');
+      }
+    });
+    try {
+      renderWorkout({ restStartedAt: Date.now() - 58_000, restAlert: 60 });
+      wait(2000);
+      expect(screen.getByText('Descanso cumplido')).toBeTruthy();
+      expect(attempts).toBeGreaterThan(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  describe('vibración', () => {
+    const vibrate = vi.fn<(pattern: VibratePattern) => boolean>(() => true);
+    const original = Object.getOwnPropertyDescriptor(navigator, 'vibrate');
+    const install = (value: unknown) => Object.defineProperty(navigator, 'vibrate', { value, configurable: true });
+
+    beforeEach(() => {
+      vibrate.mockClear();
+      install(vibrate);
+    });
+
+    afterEach(() => {
+      if (original) Object.defineProperty(navigator, 'vibrate', original);
+      else Reflect.deleteProperty(navigator, 'vibrate');
+    });
+
+    it('vibra una vez, en el segundo en que se cumple', () => {
+      renderWorkout({ restStartedAt: Date.now() - 58_000, restAlert: 60 });
+      wait(1750);
+      expect(vibrate).not.toHaveBeenCalled();
+      wait(250);
+      expect(vibrate).toHaveBeenCalledTimes(1);
+      expect(vibrate).toHaveBeenCalledWith([200, 100, 200, 100, 200]);
+      wait(60_000);
+      expect(vibrate).toHaveBeenCalledTimes(1);
+    });
+
+    it('no vibra a mitad de una superserie', () => {
+      renderWorkout({ restStartedAt: Date.now() - 58_000, restAlert: null });
+      wait(600_000);
+      expect(vibrate).not.toHaveBeenCalled();
+    });
+
+    it('un descanso que ya había terminado se ve cumplido sin vibrar', () => {
+      renderWorkout({ restStartedAt: Date.now() - 180_000, restAlert: 60 });
+      wait(2000);
+      expect(screen.getByText('Descanso cumplido')).toBeTruthy();
+      expect(vibrate).not.toHaveBeenCalled();
+    });
+
+    it('vuelve a vibrar al terminar el descanso siguiente', () => {
+      const { rerender } = renderWorkout({ restStartedAt: Date.now() - 180_000, restAlert: 60 });
+      rerender(workoutElement({ restStartedAt: Date.now(), restAlert: 60 }));
+      wait(59_000);
+      expect(vibrate).not.toHaveBeenCalled();
+      wait(1000);
+      expect(vibrate).toHaveBeenCalledTimes(1);
+    });
+
+    it('sin vibración en el navegador el descanso se cumple igual', () => {
+      install(undefined);
+      renderWorkout({ restStartedAt: Date.now() - 58_000, restAlert: 60 });
+      wait(2000);
+      expect(screen.getByText('Descanso cumplido')).toBeTruthy();
+    });
+
+    it('al volver del resumen no vuelve a vibrar', () => {
+      renderWorkout({ restStartedAt: Date.now() - 58_000, restAlert: 60 });
+      wait(2000);
+      fireEvent.click(screen.getByRole('button', { name: 'Terminar' }));
+      expect(screen.queryByRole('timer', { name: 'Descanso' })).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Seguir entrenando' }));
+      wait(1000);
+      expect(screen.getByText('Descanso cumplido')).toBeTruthy();
+      expect(vibrate).toHaveBeenCalledTimes(1);
+    });
+
+    it('un descanso que termina con el resumen abierto se ve cumplido sin vibrar', () => {
+      renderWorkout({ restStartedAt: Date.now() - 58_000, restAlert: 60 });
+      fireEvent.click(screen.getByRole('button', { name: 'Terminar' }));
+      wait(10_000);
+      fireEvent.click(screen.getByRole('button', { name: 'Seguir entrenando' }));
+      wait(1000);
+      expect(screen.getByText('Descanso cumplido')).toBeTruthy();
+      expect(vibrate).not.toHaveBeenCalled();
+    });
+  });
+
   it('a mitad de una superserie no avisa por mucho que pase el tiempo', () => {
     renderWorkout({ restStartedAt: Date.now() - 600_000, restAlert: null });
     wait(1000);
