@@ -367,6 +367,12 @@ ol, ul { list-style: none; }
 .summary-name { min-width: 0; overflow-wrap: anywhere; font-size: 16px; font-weight: 600; color: var(--fg-2); }
 .badges { display: flex; flex: none; gap: 6px; }
 .summary-sets { font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 28px; }
+.summary.saved .workout-main { padding: 32px 20px calc(32px + var(--safe-bottom)); }
+.summary-title:focus { outline: none; }
+.offer { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--radius); background: var(--surface); }
+.offer-title { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.1; }
+.offer-text { font-size: 16px; color: var(--fg-2); }
+.offer.guarded > * { pointer-events: none; }
 
 /* Sheets */
 .sheet-backdrop {
@@ -555,6 +561,7 @@ a.seg-btn { display: flex; align-items: center; justify-content: center; text-de
 .data-hint { margin: 14px 0 0; color: var(--fg-3); }
 .data-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .data-actions .btn { flex: 1; }
+.data-actions.spaced { margin-top: 12px; }
 
 /* Plan editors */
 .list-title { margin: 4px 0; }

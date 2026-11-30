@@ -1,4 +1,13 @@
-import { expect, test } from './test.js';
+import { IPHONE, expect, test } from './test.js';
+
+const pngSize = (file) => ({ width: file.readUInt32BE(16), height: file.readUInt32BE(20) });
+
+const getPng = async (page, url) => {
+  const response = await page.request.get(url);
+  expect(response.status(), url).toBe(200);
+  expect(response.headers()['content-type'], url).toBe('image/png');
+  return pngSize(await response.body());
+};
 
 test('el primer uso muestra el plan de ejemplo y propone su primer día', async ({ page }) => {
   await page.goto('./app/es/');
@@ -9,12 +18,16 @@ test('el primer uso muestra el plan de ejemplo y propone su primer día', async 
   await expect(page.locator('.day-row')).toHaveCount(2);
 });
 
-test('el aviso de instalación se recuerda al descartarlo', async ({ page }) => {
-  await page.goto('./app/es/');
-  await page.getByRole('button', { name: 'Entendido' }).click();
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
-  await expect(page.getByText('Instálala para usarla')).toHaveCount(0);
+test.describe('en un iPhone', () => {
+  test.use(IPHONE);
+
+  test('el aviso de instalación se recuerda al descartarlo', async ({ page }) => {
+    await page.goto('./app/es/');
+    await page.getByRole('button', { name: 'Entendido' }).click();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
+    await expect(page.getByText('Instálala para usarla')).toHaveCount(0);
+  });
 });
 
 test('publica un manifest instalable', async ({ page }) => {
@@ -22,6 +35,50 @@ test('publica un manifest instalable', async ({ page }) => {
   expect(response.ok()).toBe(true);
   const manifest = await response.json();
   expect(manifest).toMatchObject({ name: 'Reps', display: 'standalone', lang: 'es' });
+});
+
+test('el manifest lleva capturas que Chrome puede enseñar al instalar', async ({ page }) => {
+  const { screenshots } = await (await page.request.get('manifest.webmanifest')).json();
+  const ratios = { narrow: new Set(), wide: new Set() };
+  for (const shot of screenshots) {
+    const { width, height } = await getPng(page, shot.src);
+    expect(`${width}x${height}`, shot.src).toBe(shot.sizes);
+    expect(Math.min(width, height), shot.src).toBeGreaterThanOrEqual(320);
+    expect(Math.max(width, height), shot.src).toBeLessThanOrEqual(3840);
+    expect(Math.max(width, height) / Math.min(width, height), shot.src).toBeLessThanOrEqual(2.3);
+    expect(shot, shot.src).toMatchObject({ type: 'image/png', label: expect.stringMatching(/\S/) });
+    ratios[shot.form_factor].add(width / height);
+  }
+  expect([ratios.narrow.size, ratios.wide.size]).toEqual([1, 1]);
+  await page.goto('./app/es/');
+  const session = await page.context().newCDPSession(page);
+  expect((await session.send('Page.getAppManifest')).errors).toEqual([]);
+  const { installabilityErrors } = await session.send('Page.getInstallabilityErrors');
+  expect(installabilityErrors.filter(error => error.errorId !== 'in-incognito')).toEqual([]);
+});
+
+for (const path of ['./app/es/', './app/en/', './es/', './en/']) {
+  test(`cada pantalla de arranque de iOS de ${path} mide lo que pide`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('meta[name="apple-mobile-web-app-capable"]')).toHaveAttribute('content', 'yes');
+    await expect(page.locator('meta[name="mobile-web-app-capable"]')).toHaveAttribute('content', 'yes');
+    const links = await page.locator('link[rel="apple-touch-startup-image"]')
+      .evaluateAll(found => found.map(link => ({ href: link.href, media: link.media })));
+    expect(links).toHaveLength(15);
+    expect(new Set(links.map(link => link.media)).size).toBe(links.length);
+    const query = /^\(device-width: (\d+)px\) and \(device-height: (\d+)px\) and \(-webkit-device-pixel-ratio: (\d)\) and \(orientation: portrait\)$/;
+    for (const { href, media } of links) {
+      expect(media).toMatch(query);
+      const [width, height, ratio] = media.match(query).slice(1).map(Number);
+      expect(await getPng(page, href), media).toEqual({ width: width * ratio, height: height * ratio });
+    }
+  });
+}
+
+test('ni las capturas ni las pantallas de arranque se guardan para usar sin conexión', async ({ page }) => {
+  const worker = await (await page.request.get('sw.js')).text();
+  expect(worker).toContain('app/es/index.html');
+  expect(worker).not.toMatch(/screenshots\/|splash\//);
 });
 
 for (const lang of ['es', 'en']) {

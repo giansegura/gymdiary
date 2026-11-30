@@ -6,7 +6,7 @@ import { exerciseEntries, fillSets, lastNote, lastTime } from '../lib/exerciseHi
 import { missingFields, type Field } from '../lib/logSet.ts';
 import { restOf } from '../lib/plan.ts';
 import { groupExercises, restAfterStep } from '../lib/superset.ts';
-import { countDone, formatElapsed, isDone, nextGroupIndex, pendingStep, positionText } from '../lib/workout.ts';
+import { formatElapsed, isDone, nextGroupIndex, pendingStep, positionText, setTotals } from '../lib/workout.ts';
 import { ConfirmSheet } from './ConfirmSheet.tsx';
 import { ExerciseMore } from './ExerciseMore.tsx';
 import { ExerciseNoteEditor } from './ExerciseNoteEditor.tsx';
@@ -256,9 +256,7 @@ export function Workout({
     setFinishing(true);
   };
 
-  const exercises = activeDay.exercises;
-  const total = exercises.reduce((sum, ex) => sum + ex.sets, 0);
-  const completed = exercises.reduce((sum, ex) => sum + countDone(currentWorkout, ex), 0);
+  const { completed, total } = setTotals(activeDay.exercises, currentWorkout);
   const group = groups[groupIndex];
   const pending = pendingStep(group, currentWorkout);
   const pendingKey = pending ? `${pending.exercise.id}:${pending.set}` : null;

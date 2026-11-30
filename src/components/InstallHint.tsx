@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { useLocale } from '../i18n/context.ts';
+import { isIos, isStandalone } from '../lib/install.ts';
 import { dismissInstallHint, isInstallHintDismissed } from '../lib/storage.ts';
-
-const isStandalone = () =>
-  window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
 export const InstallHint = () => {
   const { t } = useLocale();
-  const [visible, setVisible] = useState(() => !isStandalone() && !isInstallHintDismissed());
+  const [visible, setVisible] = useState(() => isIos(navigator) && !isStandalone(window) && !isInstallHintDismissed());
 
   if (!visible) return null;
 

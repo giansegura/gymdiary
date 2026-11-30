@@ -1,9 +1,14 @@
 /// <reference types="astro/client" />
 import 'react';
+import type { InstallPromptEvent } from './lib/install.ts';
 
 declare global {
   interface Window {
     webkitAudioContext?: typeof AudioContext;
+    repsInstallPrompt?: InstallPromptEvent;
+  }
+  interface WindowEventMap {
+    beforeinstallprompt: InstallPromptEvent;
   }
   interface Navigator {
     standalone?: boolean;

@@ -157,6 +157,104 @@ describe('WorkoutSummary · récord', () => {
   });
 });
 
+describe('WorkoutSummary · guardado', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const startedAt = new Date(2026, 10, 29, 10).getTime();
+
+  const renderOffer = (lang: 'es' | 'en', savedAt: number) => {
+    window.scrollTo = vi.fn();
+    const onInstall = vi.fn();
+    const onLater = vi.fn();
+    const view = render(
+      <LocaleContext.Provider value={{ lang, unit: 'kg', t: messages[lang] }}>
+        <WorkoutSummary
+          day={day}
+          workout={{ squat: { 1: done('62.5') } }}
+          sessions={before('60')}
+          plans={[]}
+          planId="p1"
+          startedAt={startedAt}
+          completed={1}
+          total={1}
+          savedAt={savedAt}
+          onInstall={onInstall}
+          onLater={onLater}
+        />
+      </LocaleContext.Provider>,
+    );
+    return { ...view, onInstall, onLater };
+  };
+
+  const renderSaved = (lang: 'es' | 'en', savedAt = startedAt + 48 * 60_000 + 12_000) => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(savedAt);
+    return renderOffer(lang, savedAt);
+  };
+
+  it.each([
+    ['es', 'Entreno guardado', 'Ten Reps a mano', 'Se abre como una app y funciona sin conexión.', 'Instalar la app', 'Ahora no'],
+    ['en', 'Workout saved', 'Keep Reps handy', 'It opens like an app and works offline.', 'Install the app', 'Not now'],
+  ] as const)('en %s enseña la oferta encima de la lista y solo sus dos botones', (lang, title, offer, text, install, later) => {
+    const { onInstall, onLater } = renderSaved(lang);
+    expect(screen.getByRole('heading', { level: 1, name: title })).toBeTruthy();
+    const aside = screen.getByRole('complementary', { name: offer });
+    expect(aside.textContent).toContain(text);
+    expect(aside.nextElementSibling!.className).toBe('summary-list');
+    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([install, later]);
+    screen.getByRole('button', { name: install }).click();
+    expect(onInstall).toHaveBeenCalledOnce();
+    expect(onLater).not.toHaveBeenCalled();
+    screen.getByRole('button', { name: later }).click();
+    expect(onLater).toHaveBeenCalledOnce();
+  });
+
+  it('durante medio segundo la oferta no hace caso al toque', () => {
+    vi.useFakeTimers();
+    renderOffer('es', startedAt + 60_000);
+    const offer = screen.getByRole('complementary');
+    expect(offer.classList.contains('guarded')).toBe(true);
+    act(() => { vi.advanceTimersByTime(499); });
+    expect(offer.classList.contains('guarded')).toBe(true);
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(offer.classList.contains('guarded')).toBe(false);
+  });
+
+  it('lleva el foco al título', () => {
+    renderSaved('es');
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
+  });
+
+  it('conserva las series hechas, el récord y la subida', () => {
+    const { container } = renderSaved('es');
+    expect(container.querySelector('.tile-value')!.textContent).toBe('1/1');
+    expect(badges(container)).toEqual(['Récord', '+2,5 kg']);
+  });
+
+  it('el tiempo queda parado en el momento de guardar', () => {
+    renderSaved('es');
+    expect(screen.getByRole('timer').textContent).toBe('48:12');
+    expect(vi.getTimerCount()).toBe(0);
+    act(() => { vi.advanceTimersByTime(60_000); });
+    expect(screen.getByRole('timer').textContent).toBe('48:12');
+  });
+
+  it('pasadas 6 horas no enseña el tiempo total', () => {
+    const { container } = renderSaved('es', startedAt + 6 * 3600_000 + 1000);
+    expect(screen.queryByRole('timer')).toBeNull();
+    expect(container.querySelectorAll('.tile')).toHaveLength(1);
+  });
+
+  it('antes de guardar no hay oferta ni se mueve el foco', () => {
+    renderSummary('60', '60', 'kg', 'es');
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).hasAttribute('tabindex')).toBe(false);
+    expect(document.activeElement).toBe(document.body);
+  });
+});
+
 describe('WorkoutSummary · fecha y tiempo', () => {
   afterEach(() => {
     vi.useRealTimers();

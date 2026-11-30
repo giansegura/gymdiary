@@ -1,5 +1,5 @@
 import type { Day, Plan, Session, SetEntry, Workout } from '../lib/types.ts';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, type LocaleValue } from '../i18n/context.ts';
 import { formatLongDate, formatWeightGain } from '../lib/format.ts';
 import { doneSets } from '../lib/history.ts';
@@ -8,6 +8,7 @@ import { entrySets, recordKind } from '../lib/records.ts';
 import { parseWeight } from '../lib/units.ts';
 import { formatElapsed, isLongWorkout } from '../lib/workout.ts';
 import { Icon } from './Icon.tsx';
+import { InstallOffer } from './InstallOffer.tsx';
 import { SetsText } from './SetsText.tsx';
 
 const maxWeight = (sets: SetEntry[]) => {
@@ -22,7 +23,20 @@ const gain = (sets: SetEntry[], last: LastTime | null, locale: LocaleValue) => {
   return text ? `+${text}` : null;
 };
 
-const useElapsed = (startedAt: number) => {
+const secondsBetween = (from: number, to: number) => Math.max(0, Math.floor((to - from) / 1000));
+
+const TimeTile = ({ seconds }: { seconds: number }) => {
+  const { t } = useLocale();
+  if (isLongWorkout(seconds)) return null;
+  return (
+    <div className="tile">
+      <span className="tile-value" role="timer" aria-label={t.summary.timer}>{formatElapsed(seconds)}</span>
+      <span className="tile-label">{t.summary.totalTime}</span>
+    </div>
+  );
+};
+
+const RunningTimeTile = ({ startedAt }: { startedAt: number }) => {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -30,19 +44,7 @@ const useElapsed = (startedAt: number) => {
     return () => clearInterval(id);
   }, []);
 
-  return Math.max(0, Math.floor((now - startedAt) / 1000));
-};
-
-const TimeTile = ({ startedAt }: { startedAt: number }) => {
-  const { t } = useLocale();
-  const elapsed = useElapsed(startedAt);
-  if (isLongWorkout(elapsed)) return null;
-  return (
-    <div className="tile">
-      <span className="tile-value" role="timer" aria-label={t.summary.timer}>{formatElapsed(elapsed)}</span>
-      <span className="tile-label">{t.summary.totalTime}</span>
-    </div>
-  );
+  return <TimeTile seconds={secondsBetween(startedAt, now)} />;
 };
 
 type Props = {
@@ -54,13 +56,17 @@ type Props = {
   startedAt: number;
   completed: number;
   total: number;
-  onBack: () => void;
-  onSave: () => void;
-};
+} & (
+  | { savedAt?: never; onBack: () => void; onSave: () => void }
+  | { savedAt: number; onInstall: () => void; onLater: () => void }
+);
 
-export function WorkoutSummary({ day, workout, sessions, plans, planId, startedAt, completed, total, onBack, onSave }: Props) {
+export function WorkoutSummary(props: Props) {
+  const { day, workout, sessions, plans, planId, startedAt, completed, total } = props;
   const locale = useLocale();
   const { t } = locale;
+  const title = useRef<HTMLHeadingElement>(null);
+  const saved = props.savedAt !== undefined;
   const left = total - completed;
   const rows = day.exercises
     .map(exercise => ({ exercise, sets: doneSets(workout[exercise.id]) }))
@@ -68,21 +74,24 @@ export function WorkoutSummary({ day, workout, sessions, plans, planId, startedA
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+    if (saved) title.current?.focus({ preventScroll: true });
+  }, [saved]);
 
   return (
-    <div className="workout summary" style={{ '--accent': day.color }}>
-      <header className="page-top">
-        <button className="back-btn" onClick={onBack}>
-          <Icon name="back" size={20} />
-          {t.summary.back}
-        </button>
-      </header>
+    <div className={`workout summary${saved ? ' saved' : ''}`} style={{ '--accent': day.color }}>
+      {!saved && (
+        <header className="page-top">
+          <button className="back-btn" onClick={props.onBack}>
+            <Icon name="back" size={20} />
+            {t.summary.back}
+          </button>
+        </header>
+      )}
       <main className="workout-main">
         <div>
           <p className="kicker accent">{day.label} · {formatLongDate(new Date(startedAt), locale)}</p>
-          <h1 className="summary-title">
-            {left === 0 ? t.summary.complete : t.summary.left(left, t.common.sets(left))}
+          <h1 ref={title} className="summary-title" tabIndex={saved ? -1 : undefined}>
+            {saved ? t.summary.saved : left === 0 ? t.summary.complete : t.summary.left(left, t.common.sets(left))}
           </h1>
         </div>
         <div className="tiles">
@@ -90,8 +99,11 @@ export function WorkoutSummary({ day, workout, sessions, plans, planId, startedA
             <span className="tile-value">{completed}/{total}</span>
             <span className="tile-label">{t.summary.setsDone}</span>
           </div>
-          <TimeTile startedAt={startedAt} />
+          {saved
+            ? <TimeTile seconds={secondsBetween(startedAt, props.savedAt)} />
+            : <RunningTimeTile startedAt={startedAt} />}
         </div>
+        {saved && <InstallOffer onInstall={props.onInstall} onLater={props.onLater} />}
         {rows.length > 0 ? (
           <section className="summary-list">
             <h2 className="kicker">{t.summary.done}</h2>
@@ -122,16 +134,18 @@ export function WorkoutSummary({ day, workout, sessions, plans, planId, startedA
           <p className="empty-text">{t.summary.none}</p>
         )}
       </main>
-      <footer className="workout-foot">
-        <button
-          className="btn primary big"
-          aria-label={t.summary.saveLabel(completed, total)}
-          disabled={completed === 0}
-          onClick={onSave}
-        >
-          {t.summary.save}
-        </button>
-      </footer>
+      {!saved && (
+        <footer className="workout-foot">
+          <button
+            className="btn primary big"
+            aria-label={t.summary.saveLabel(completed, total)}
+            disabled={completed === 0}
+            onClick={props.onSave}
+          >
+            {t.summary.save}
+          </button>
+        </footer>
+      )}
     </div>
   );
 }

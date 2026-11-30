@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { LocaleContext } from '../i18n/context.ts';
+import { messages } from '../i18n/messages.ts';
 import type { Plan, Session } from '../lib/types.ts';
 import { Plans } from './Plans.tsx';
 
@@ -54,6 +56,36 @@ describe('Plans · lista', () => {
     renderPlans({ onCreate });
     await userEvent.setup().click(screen.getByRole('button', { name: 'Nuevo plan' }));
     expect(onCreate).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Plans · instalación', () => {
+  const subtitles = () => screen.getAllByRole('heading', { level: 3 }).map(heading => heading.textContent);
+
+  it('sin poder instalar no enseña el apartado', () => {
+    renderPlans();
+    expect(subtitles()).toEqual(['Idioma', 'Unidades de peso', 'Copia de seguridad', 'Historial para IA']);
+    expect(screen.queryByRole('button', { name: 'Instalar la app' })).toBeNull();
+  });
+
+  it('pudiendo instalar lo pone entre las unidades y la copia, y el botón lo pide', async () => {
+    const onInstall = vi.fn();
+    renderPlans({ onInstall });
+    expect(subtitles()).toEqual(['Idioma', 'Unidades de peso', 'Instalación', 'Copia de seguridad', 'Historial para IA']);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Instalar la app' }));
+    expect(onInstall).toHaveBeenCalledOnce();
+  });
+
+  it('en inglés', () => {
+    render(
+      <LocaleContext.Provider value={{ lang: 'en', unit: 'lb', t: messages.en }}>
+        <Plans plans={plans} activePlanId="p1" sessions={[]} onActivate={vi.fn()} onEdit={vi.fn()} onDuplicate={vi.fn()}
+          onRemove={vi.fn()} onCreate={vi.fn()} onExport={vi.fn()} onExportHistory={vi.fn()} onImport={vi.fn()} onUnitChange={vi.fn()}
+          onInstall={vi.fn()} />
+      </LocaleContext.Provider>,
+    );
+    expect(screen.getByRole('heading', { level: 3, name: 'Install' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Install the app' })).toBeTruthy();
   });
 });
 

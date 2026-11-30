@@ -1,0 +1,30 @@
+---
+const screens = [
+  [320, 568, 2],
+  [375, 667, 2],
+  [414, 736, 3],
+  [375, 812, 3],
+  [414, 896, 2],
+  [414, 896, 3],
+  [390, 844, 3],
+  [393, 852, 3],
+  [402, 874, 3],
+  [420, 912, 3],
+  [428, 926, 3],
+  [430, 932, 3],
+  [440, 956, 3],
+  [466, 678, 3],
+  [669, 951, 3],
+];
+const base = import.meta.env.BASE_URL;
+---
+
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+{screens.map(([width, height, ratio]) => (
+  <link
+    rel="apple-touch-startup-image"
+    href={`${base}splash/${width * ratio}x${height * ratio}.png`}
+    media={`(device-width: ${width}px) and (device-height: ${height}px) and (-webkit-device-pixel-ratio: ${ratio}) and (orientation: portrait)`}
+  />
+))}

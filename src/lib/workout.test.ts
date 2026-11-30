@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { messages } from '../i18n/messages.ts';
-import { countDone, formatElapsed, isLongWorkout, nextGroupIndex, pendingStep, positionText, startTime } from './workout.ts';
+import { countDone, formatElapsed, isLongWorkout, nextGroupIndex, pendingStep, positionText, setTotals, startTime } from './workout.ts';
 
 const ex = (id: string, sets = 2) => ({ id, name: id, sets, reps: '8' });
 
@@ -47,6 +47,27 @@ describe('countDone', () => {
     const workout = { a: { 1: { done: true }, 2: { done: false }, 3: { done: true } } };
     expect(countDone(workout, ex('a', 2))).toBe(1);
     expect(countDone({}, ex('a'))).toBe(0);
+  });
+});
+
+describe('setTotals', () => {
+  const exercises = [
+    { id: 'a', name: 'A', sets: 3, reps: '8' },
+    { id: 'b', name: 'B', sets: 2, reps: '8' },
+  ];
+
+  it('suma las series hechas y las del plan', () => {
+    const workout = { a: { 1: { done: true }, 2: { done: false }, 3: { done: true } }, b: { 1: { done: true } } };
+    expect(setTotals(exercises, workout)).toEqual({ completed: 3, total: 5 });
+  });
+
+  it('sin nada apuntado ni ejercicios', () => {
+    expect(setTotals(exercises, {})).toEqual({ completed: 0, total: 5 });
+    expect(setTotals([], {})).toEqual({ completed: 0, total: 0 });
+  });
+
+  it('no cuenta series que el plan ya no tiene', () => {
+    expect(setTotals(exercises, { b: { 3: { done: true } } })).toEqual({ completed: 0, total: 5 });
   });
 });
 

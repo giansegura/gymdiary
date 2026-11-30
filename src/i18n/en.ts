@@ -86,6 +86,7 @@ export const en: Messages = {
     done: 'What you did',
     none: "You haven't marked any sets yet.",
     save: 'Save workout',
+    saved: 'Workout saved',
     saveLabel: (done, total) => `Save workout, ${done} of ${total} sets`,
   },
   setTable: {
@@ -349,6 +350,13 @@ export const en: Messages = {
     text: 'Your data comes from a newer version of Reps. Reload to update the app.',
     reload: 'Reload',
     download: 'Download data',
+  },
+  install: {
+    title: 'Keep Reps handy',
+    text: 'It opens like an app and works offline.',
+    action: 'Install the app',
+    later: 'Not now',
+    section: 'Install',
   },
   installHint: {
     text: "Install it to use it offline and keep your data from being cleared.",

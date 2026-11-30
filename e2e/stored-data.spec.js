@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test } from './test.js';
+import { IPHONE, expect, test } from './test.js';
 
 const fixture = (name) => JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixtures', name), 'utf8'));
 
@@ -53,6 +53,21 @@ test('migra los datos de la versión 2 sin cambiar nada más', async ({ page }) 
   await page.reload();
   await expect(page.getByRole('button', { name: 'Torso / Pierna' })).toBeVisible();
   expect(await snapshot(page)).toEqual(withLang(migrated));
+});
+
+test.describe('en un iPhone', () => {
+  test.use(IPHONE);
+
+  test('quien ya pulsó «Entendido» no vuelve a ver el aviso', async ({ page }) => {
+    const data = withoutKey(fixture('storage-v2.json'), 'reps-wip');
+    await seed(page, data);
+    await expect(page.getByRole('button', { name: 'Torso / Pierna' })).toBeVisible();
+    await expect(page.getByText('Instálala para usarla')).toHaveCount(0);
+    expect((await snapshot(page))['reps-install-hint']).toBe('dismissed');
+    await page.evaluate(() => localStorage.removeItem('reps-install-hint'));
+    await page.reload();
+    await expect(page.getByText('Instálala para usarla')).toBeVisible();
+  });
 });
 
 test('migra los datos de la versión 1 hasta la versión 3', async ({ page }) => {

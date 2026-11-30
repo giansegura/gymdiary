@@ -22,6 +22,11 @@ export const isDone = (workout: Workout, step: Step) => !!workout[step.exercise.
 export const countDone = (workout: Workout, exercise: Exercise) =>
   Array.from({ length: exercise.sets }, (_, i) => i + 1).filter(set => workout[exercise.id]?.[set]?.done).length;
 
+export const setTotals = (exercises: Exercise[], workout: Workout) => ({
+  completed: exercises.reduce((sum, exercise) => sum + countDone(workout, exercise), 0),
+  total: exercises.reduce((sum, exercise) => sum + exercise.sets, 0),
+});
+
 export const pendingStep = (group: Group, workout: Workout) => groupSteps(group).find(step => !isDone(workout, step)) ?? null;
 
 export const nextGroupIndex = (groups: Group[], workout: Workout, from: number) => {

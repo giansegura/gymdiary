@@ -23,6 +23,7 @@ type Props = {
   onExportHistory: () => void;
   onImport: (file: File) => void;
   onUnitChange: (unit: Unit) => void;
+  onInstall?: () => void;
 };
 
 type Target = { plan: Plan; opener: HTMLElement };
@@ -40,6 +41,7 @@ export function Plans({
   onExportHistory,
   onImport,
   onUnitChange,
+  onInstall,
 }: Props) {
   const { t, lang, unit } = useLocale();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -140,6 +142,14 @@ export function Plans({
           />
         </div>
         <p className="data-text">{t.plans.unitsText}</p>
+        {onInstall && (
+          <>
+            <h3 className="data-subtitle">{t.install.section}</h3>
+            <div className="data-actions spaced">
+              <button className="btn small" onClick={onInstall}>{t.install.action}</button>
+            </div>
+          </>
+        )}
         <h3 className="data-subtitle">{t.plans.backupTitle}</h3>
         <p className="data-text">{t.plans.backupText}</p>
         <div className="data-actions">

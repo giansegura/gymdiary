@@ -38,6 +38,41 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('Home · aviso de instalación', () => {
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1';
+  const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36';
+  const notice = () => screen.queryByText(/Instálala para usarla/);
+  const as = (userAgent: string) => vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('en un ordenador no sale', () => {
+    renderHome(week);
+    expect(notice()).toBeNull();
+  });
+
+  it('en Android no sale', () => {
+    as(ANDROID);
+    renderHome(week);
+    expect(notice()).toBeNull();
+  });
+
+  it('en un iPhone sale con sus pasos y «Entendido» se recuerda', async () => {
+    as(IPHONE);
+    const first = renderHome(week);
+    expect(notice()).toBeTruthy();
+    expect(screen.getByText(/iPhone: Compartir/)).toBeTruthy();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Entendido' }));
+    expect(notice()).toBeNull();
+    expect(localStorage.getItem('reps-install-hint')).toBe('dismissed');
+    first.unmount();
+    renderHome(week);
+    expect(notice()).toBeNull();
+  });
+});
+
 describe('Home · qué toca', () => {
   it('sin entrenos propone el primer día y lo empieza con un botón', async () => {
     const onStartWorkout = vi.fn();
