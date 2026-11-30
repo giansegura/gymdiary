@@ -142,6 +142,37 @@ describe('recordKind · peso corporal', () => {
   });
 });
 
+describe('recordKind · peso y peso corporal en el mismo entreno', () => {
+  const history = [done('PC', '10'), done('10', '5')];
+
+  it.each(['5', '10'])('sin récord de peso (%s kg), una repetición más con peso corporal es récord', (weight) => {
+    expect(after(history, [done('PC', '12'), done(weight, '5')])).toBe('reps');
+    expect(after(history, [done(weight, '5'), done('PC', '12')])).toBe('reps');
+  });
+
+  it('el récord de peso tiene preferencia', () => {
+    expect(after(history, [done('PC', '12'), done('12.5', '5')])).toBe('weight');
+  });
+
+  it.each(['9', '10'])('sin récord de peso, %s repeticiones tras 10 no son récord', (reps) => {
+    expect(after(history, [done('PC', reps), done('5', '15')])).toBeNull();
+  });
+
+  it('la primera vez con peso corporal sigue sin contar', () => {
+    expect(after([done('10', '5')], [done('PC', '30'), done('5', '5')])).toBeNull();
+  });
+
+  it('el primer día con lastre cuenta las repeticiones con peso corporal', () => {
+    expect(after([done('PC', '10')], [done('5', '5'), done('PC', '11')])).toBe('reps');
+  });
+
+  it.each(['', '0'])('si el entreno lleva peso, el peso %j no cuenta ni ahora ni antes', (weight) => {
+    expect(after([done('PC', '10')], [done('5', '5'), done(weight, '40')])).toBeNull();
+    expect(after([done(weight, '30')], [done('5', '5'), done('PC', '40')])).toBeNull();
+    expect(after([done(weight, '50'), done('PC', '10')], [done('5', '5'), done('PC', '11')])).toBe('reps');
+  });
+});
+
 describe('entryRecord', () => {
   const history = [session(1, [done('60')]), session(8, [done('65')]), session(15, [done('62.5')])];
 

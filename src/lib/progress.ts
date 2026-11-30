@@ -5,7 +5,7 @@ import { doneSets } from './history.ts';
 import { displayWeight, fromKg, isSameWeight, parseWeight, type Unit } from './units.ts';
 import { setsInKg } from './session.ts';
 import { countedSets, repsOf, type ExerciseEntry } from './exerciseHistory.ts';
-import { entryRecord } from './records.ts';
+import { entryRecord, entryRepsRecord } from './records.ts';
 
 export type ProgressExercise = Pick<Exercise, 'id' | 'name' | 'reps'>;
 
@@ -79,14 +79,16 @@ const newestFirst = (a: Pick<Session, 'date'>, b: Pick<Session, 'date'>) => (a.d
 type Figure = { from: Date; to: Date; unit: string; value: number; displayUnit: Unit };
 
 const isRecordFigure = (entries: ExerciseEntry[], history: ExerciseEntry[], { from, to, unit, value, displayUnit }: Figure) => {
-  const kind = unit === 'kg' ? 'weight' : 'reps';
+  const holdsRecord = (entry: ExerciseEntry) => (unit === 'kg'
+    ? entryRecord(entry, history, displayUnit) === 'weight'
+    : entryRepsRecord(entry, history));
   const newest = history
     .filter(({ session }) => new Date(session.date) >= from && new Date(session.date) < to)
     .sort((a, b) => newestFirst(a.session, b.session))
-    .find(entry => entryRecord(entry, history, displayUnit) === kind);
+    .find(holdsRecord);
   if (!newest) return false;
   if (!entries.some(({ session, exerciseId }) => session === newest.session && exerciseId === newest.exerciseId)) return false;
-  return kind === 'weight' || entryRecord(newest, history, displayUnit, set => repsOf(set) === value) === kind;
+  return unit === 'kg' || entryRepsRecord(newest, history, set => repsOf(set) === value);
 };
 
 export const progressSeries = (

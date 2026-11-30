@@ -25,15 +25,23 @@ const logged = (set: SetEntry, date = '2026-10-01', planId = 'p1', exerciseId = 
 
 const before = (weight: string): Session[] => [logged(done(weight))];
 
-type Options = { sessions: Session[]; now: SetEntry; unit?: Unit; lang?: 'es' | 'en'; startedAt?: number; plans?: Plan[] };
+type Options = {
+  sessions: Session[];
+  now: SetEntry;
+  second?: SetEntry;
+  unit?: Unit;
+  lang?: 'es' | 'en';
+  startedAt?: number;
+  plans?: Plan[];
+};
 
-const renderWith = ({ sessions, now, unit = 'kg', lang = 'en', startedAt = Date.now(), plans = [] }: Options) => {
+const renderWith = ({ sessions, now, second, unit = 'kg', lang = 'en', startedAt = Date.now(), plans = [] }: Options) => {
   window.scrollTo = vi.fn();
   return render(
     <LocaleContext.Provider value={{ lang, unit, t: messages[lang] }}>
       <WorkoutSummary
         day={day}
-        workout={{ squat: { 1: now } }}
+        workout={{ squat: Object.fromEntries([now, ...(second ? [second] : [])].map((set, i) => [i + 1, set])) }}
         sessions={sessions}
         plans={plans}
         planId="p1"
@@ -121,6 +129,15 @@ describe('WorkoutSummary · récord', () => {
     const { container } = renderWith({ sessions: [logged(done('PC', '10'))], now: done('PC', '11') });
     expect(record(container)).toBe('Record');
     expect(badge(container)).toBeNull();
+  });
+
+  it.each([
+    ['5', '12', 'Record'],
+    ['5', '10', null],
+  ])('con %s kg sin récord y %s reps con peso corporal tras 10, la etiqueta es %s', (weight, reps, text) => {
+    const sessions = [logged(done('PC', '10'), '2026-09-01'), logged(done('10', '5'))];
+    const { container } = renderWith({ sessions, now: done('PC', reps), second: done(weight, '5') });
+    expect(record(container)).toBe(text);
   });
 
   it('un mejor peso de otro plan con el mismo nombre lo quita', () => {

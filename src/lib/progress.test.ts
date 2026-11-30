@@ -374,6 +374,12 @@ describe('progressSeries · récord', () => {
     expect(result.record).toBe(false);
   });
 
+  it('junto a la cifra en kilos tampoco, aunque el entreno lleve peso sin récord', () => {
+    const before = session(new Date(2026, 9, 13, 10), [set('PC', '11'), set('10', '5')]);
+    const mixed = session(new Date(2026, 9, 19, 10), [set('PC', '12'), set('5', '5')]);
+    expect(series([before, mixed], { metric: 'max' })).toMatchObject({ unit: 'kg', current: 5, record: false });
+  });
+
   it('60,4 tras 60 es récord en kg y no en lb', () => {
     const log = [earlier, thisWeek('60.4')];
     expect(record(log, { displayUnit: 'kg' })).toBe(true);
@@ -439,6 +445,21 @@ describe('progressSeries · el récord es la cifra de al lado', () => {
       named(new Date(2026, 9, 19, 10), [set('PC', '12'), set('', reps)]),
     ];
     expect(shown(sessions)).toMatchObject({ unit: 'reps', current, record });
+  });
+
+  it.each([
+    ['15', false],
+    ['12', true],
+    ['5', true],
+  ])('con %s reps en otro día que además hizo récord de peso, la etiqueta de las repeticiones es %s', (reps, record) => {
+    const sessions = [
+      named(new Date(2026, 9, 6, 10), [set('60', '8')], { exId: 'e3' }),
+      named(new Date(2026, 9, 13, 10), [set('PC', '11')]),
+      named(new Date(2026, 9, 19, 10), [set('PC', '12')]),
+      named(new Date(2026, 9, 20, 10), [set('70', '5'), set('PC', reps)], { exId: 'e3' }),
+    ];
+    expect(shown(sessions)).toMatchObject({ unit: 'reps', current: 12, record });
+    expect(shown(sessions, 'p1', 'e3')).toMatchObject({ unit: 'kg', current: 70, record: true });
   });
 
   it('no marca unas repeticiones si otro entreno del periodo tiene una cifra mayor que no es récord', () => {
