@@ -74,7 +74,7 @@ const measure = (sets: Point[], unit: string, metric: Metric) => {
 
 type SeriesOptions = { period: Period; metric: Metric; now: Date; displayUnit?: Unit; history?: ExerciseEntry[] };
 
-const newestFirst = (a: Pick<Session, 'date'>, b: Pick<Session, 'date'>) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+export const newestFirst = (a: Pick<Session, 'date'>, b: Pick<Session, 'date'>) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
 
 type Figure = { from: Date; to: Date; unit: string; value: number; displayUnit: Unit };
 

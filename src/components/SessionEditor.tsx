@@ -1,8 +1,8 @@
 import type { Exercise, Plan, Session, SetEntry } from '../lib/types.ts';
 import { useId, useRef, useState } from 'react';
 import { useLocale } from '../i18n/context.ts';
-import { formatShortDate } from '../lib/format.ts';
-import { deletedDay } from '../lib/history.ts';
+import { formatSavedDate } from '../lib/format.ts';
+import { dayName } from '../lib/savedWorkouts.ts';
 import { correctSession, editableSets, workoutTotals } from '../lib/session.ts';
 import { sameShownWeight } from '../lib/units.ts';
 import { ConfirmSheet } from './ConfirmSheet.tsx';
@@ -17,12 +17,23 @@ type Props = {
   exercise: Exercise;
   color: string;
   opener?: HTMLElement | null;
+  now?: Date;
   onSave: (next: Session) => Promise<boolean>;
   onDelete: () => Promise<boolean>;
   onClose: () => void;
 };
 
-export const SessionEditor = ({ plan, session, exercise, color, opener, onSave, onDelete, onClose }: Props) => {
+export const SessionEditor = ({
+  plan,
+  session,
+  exercise,
+  color,
+  opener,
+  now = new Date(),
+  onSave,
+  onDelete,
+  onClose,
+}: Props) => {
   const locale = useLocale();
   const { t, unit } = locale;
   const [original] = useState(() => editableSets(session, exercise.id));
@@ -32,8 +43,8 @@ export const SessionEditor = ({ plan, session, exercise, color, opener, onSave, 
   const setsRef = useRef<HTMLDivElement>(null);
   const [unreadable, setUnreadable] = useState<Record<number, string>>({});
   const day = plan.days.find(d => d.id === session.dayId);
-  const dayLabel = day?.label ?? deletedDay(locale).label;
-  const when = formatShortDate(new Date(session.date), locale);
+  const dayLabel = dayName(day, locale);
+  const when = formatSavedDate(new Date(session.date), now, locale);
   const totals = workoutTotals(session.exercises);
   const exercises = t.common.exercises(totals.exercises);
   const sets = t.common.sets(totals.sets);
@@ -75,7 +86,7 @@ export const SessionEditor = ({ plan, session, exercise, color, opener, onSave, 
       onClose();
       return;
     }
-    if (workoutTotals(next.exercises).sets === 0) {
+    if (totals.sets > 0 && workoutTotals(next.exercises).sets === 0) {
       setConfirming(true);
       return;
     }

@@ -136,6 +136,72 @@ describe('Progress', () => {
     });
   });
 
+  describe('todos los entrenos', () => {
+    const open = () => screen.getByRole('button', { name: 'Todos los entrenos (2)' });
+    const back = () => screen.getByRole('button', { name: 'Volver a Progreso' });
+
+    it('el botón abre la lista y al volver sigue el ejercicio elegido, con el foco en el botón', async () => {
+      const user = userEvent.setup();
+      renderProgress();
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Ejercicio' }), 'd1:e2');
+      expect(document.activeElement).not.toBe(open());
+      await user.click(open());
+      expect(screen.getByRole('heading', { level: 1, name: 'Todos los entrenos' })).toBeTruthy();
+      expect(screen.queryByRole('combobox')).toBeNull();
+      expect(document.activeElement).toBe(back());
+      await user.click(back());
+      expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Ejercicio' }).value).toBe('d1:e2');
+      expect(screen.getByText('400 kg')).toBeTruthy();
+      expect(document.activeElement).toBe(open());
+    });
+
+    it('con el plan sin ejercicios también está y abre la lista', async () => {
+      const user = userEvent.setup();
+      renderProgress({ plan: { ...plan, days: [] } });
+      expect(screen.getByText('Este plan aún no tiene ejercicios')).toBeTruthy();
+      await user.click(open());
+      expect(document.querySelectorAll('button.workout-row')).toHaveLength(2);
+      await user.click(back());
+      expect(document.activeElement).toBe(open());
+    });
+
+    it('cuenta todos los entrenos guardados, de cualquier plan', () => {
+      const elsewhere = { ...session('gone', '75'), planId: 'p9' };
+      renderProgress({ sessions: [session('e1', '60'), session('e2', '40'), elsewhere] });
+      expect(screen.getByRole('button', { name: 'Todos los entrenos (3)' })).toBeTruthy();
+    });
+
+    it('si al volver ya no queda ninguno, el foco va al desplegable', async () => {
+      const user = userEvent.setup();
+      const view = renderProgress();
+      await user.click(open());
+      view.rerender(
+        <Progress
+          plan={plan}
+          plans={[plan]}
+          sessions={[]}
+          period="week"
+          metric="volume"
+          onPeriodChange={vi.fn()}
+          onMetricChange={vi.fn()}
+          onCorrect={vi.fn()}
+          onDelete={vi.fn()}
+        />,
+      );
+      await user.click(back());
+      expect(screen.queryByRole('button', { name: /^Todos los entrenos/ })).toBeNull();
+      expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'Ejercicio' }));
+    });
+
+    it.each([
+      ['con ejercicios en el plan', plan],
+      ['con el plan sin ejercicios', { ...plan, days: [] }],
+    ])('sin entrenos guardados no hay botón, %s', (_, shown) => {
+      renderProgress({ plan: shown, sessions: [] });
+      expect(screen.queryByRole('button', { name: /^Todos los entrenos/ })).toBeNull();
+    });
+  });
+
   it('sin ejercicios en el plan lo dice en vez de romperse', () => {
     renderProgress({ plan: { ...plan, days: [plan.days[0]] } });
     expect(screen.getByText('Este plan aún no tiene ejercicios')).toBeTruthy();

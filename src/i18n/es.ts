@@ -151,6 +151,7 @@ export const es = {
     recent: 'Últimas sesiones',
     recentHint: 'Toca una para corregirla.',
     weekOf: (day: string) => `Semana del ${day}`,
+    allWorkouts: (n: number) => `Todos los entrenos (${n})`,
   },
   editSession: {
     hint: 'Para quitar una serie, desmárcala.',
@@ -160,6 +161,15 @@ export const es = {
     removeText: (when: string, day: string, exercises: string, sets: string) =>
       `Se borrará el entreno del ${when} (${day}), con ${exercises} y ${sets}. No se puede deshacer.`,
     removeConfirm: 'Borrar entreno',
+  },
+  savedWorkouts: {
+    back: 'Volver a Progreso',
+    title: 'Todos los entrenos',
+    hint: 'Toca uno para verlo, corregirlo o borrarlo.',
+    empty: 'No hay entrenos guardados',
+    noDate: 'Fecha ilegible',
+    exercisesHint: 'Toca un ejercicio para corregir sus series.',
+    noSets: 'Sin series marcadas',
   },
   plans: {
     title: 'Planes',
@@ -191,7 +201,7 @@ export const es = {
     onlyPlan: 'No puedes borrar tu único plan.',
     deleteTitle: (name: string) => `¿Borrar «${name}»?`,
     removeWarning: (n: number) =>
-      `Tienes ${count(n, 'entreno guardado', 'entrenos guardados')} de este plan. Se conservarán en este dispositivo pero dejarán de mostrarse.`,
+      `Tienes ${count(n, 'entreno guardado', 'entrenos guardados')} de este plan. ${n === 1 ? 'Se conservará en este dispositivo y seguirá' : 'Se conservarán en este dispositivo y seguirán'} en Progreso, en «Todos los entrenos».`,
   },
   units: {
     kg: 'kg',
@@ -235,7 +245,7 @@ export const es = {
     up: (name: string) => `Subir ${name}`,
     down: (name: string) => `Bajar ${name}`,
     removeWarning: (n: number) =>
-      `Tienes ${count(n, 'entreno guardado', 'entrenos guardados')} de este día. Se conservarán en este dispositivo pero dejarán de mostrarse.`,
+      `Tienes ${count(n, 'entreno guardado', 'entrenos guardados')} de este día. ${n === 1 ? 'Se conservará en este dispositivo y seguirá' : 'Se conservarán en este dispositivo y seguirán'} en Progreso, en «Todos los entrenos».`,
     dayLabel: (n: number) => `Día ${n}`,
   },
   planExercise: {
@@ -286,7 +296,7 @@ export const es = {
     planName: (from: string, to: string) => `Nombre del plan: «${from}» → «${to}»`,
     daysReordered: 'Orden de días cambiado',
     exercisesReordered: 'Orden de ejercicios cambiado',
-    dayRemovedNote: 'Sus entrenos se conservan pero dejarán de mostrarse',
+    dayRemovedNote: 'Sus entrenos se conservan y siguen en Progreso, en «Todos los entrenos»',
     summaryNewDays: (n: number) => count(n, 'día nuevo', 'días nuevos'),
     summaryRemovedDays: (n: number) => count(n, 'día quitado', 'días quitados'),
     summaryNewExercises: (n: number) => count(n, 'ejercicio nuevo', 'ejercicios nuevos'),

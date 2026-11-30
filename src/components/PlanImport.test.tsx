@@ -54,7 +54,7 @@ describe('PlanImport', () => {
     expect(dayOf('Torso').textContent).toContain('Antes «Tren superior»');
     expect(dayOf('Pierna B').textContent).toContain('Día nuevo');
     expect(dayOf('Pierna').textContent).toContain('Día quitado');
-    expect(screen.getByText('Sus entrenos se conservan pero dejarán de mostrarse')).toBeTruthy();
+    expect(screen.getByText('Sus entrenos se conservan y siguen en Progreso, en «Todos los entrenos»')).toBeTruthy();
     expect(item('Zancadas')).toBe('Se quita · sus entrenos se conservan');
     expect(screen.getByText('1 día nuevo · 1 día quitado · 1 ejercicio nuevo · 1 ejercicio quitado')).toBeTruthy();
   });

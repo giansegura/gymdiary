@@ -30,6 +30,8 @@ const TEXTS = {
     removeTitle: '¿Borrar todo el entreno?',
     reps: /serie 1, repeticiones/,
     unitButton: null,
+    allWorkouts: /^Todos los entrenos \(/,
+    allTitle: 'Todos los entrenos',
   },
   en: {
     progress: 'Progress',
@@ -60,6 +62,8 @@ const TEXTS = {
     removeTitle: 'Delete the whole workout?',
     reps: /set 1, reps/,
     unitButton: 'Kilograms (kg)',
+    allWorkouts: /^All workouts \(/,
+    allTitle: 'All workouts',
   },
 };
 
@@ -207,6 +211,46 @@ for (const [lang, t] of Object.entries(TEXTS)) {
       await onGuard(page);
       await back(page);
       await expect(page.getByRole('button', { name: t.start })).toBeVisible();
+    });
+
+    test('desde todos los entrenos sube un nivel cada vez hasta Hoy', async ({ page }) => {
+      await page.evaluate((session) => {
+        localStorage.setItem('reps-version', '3');
+        localStorage.setItem('reps-sessions', JSON.stringify([session]));
+      }, SESSION);
+      await page.reload();
+      await tab(page, t.progress);
+      const all = page.getByRole('button', { name: t.allWorkouts });
+      await all.click();
+      await onGuard(page);
+      await page.locator('button.workout-row').click();
+      const sheet = page.getByRole('dialog');
+      await sheet.locator('button.recent-row').click();
+      await sheet.getByRole('spinbutton', { name: t.reps }).fill('3');
+      await onGuard(page);
+      await back(page);
+      await expect(sheet.getByRole('spinbutton')).toHaveCount(0);
+      await expect(sheet.locator('button.recent-row')).toBeFocused();
+      await onGuard(page);
+      await sheet.getByRole('button', { name: t.removeWorkout }).click();
+      await expect(question(page, t.removeTitle)).toBeVisible();
+      await back(page);
+      await expect(question(page, t.removeTitle)).toHaveCount(0);
+      await expect(sheet.locator('button.recent-row')).toBeVisible();
+      await onGuard(page);
+      await back(page);
+      await expect(sheet).toHaveCount(0);
+      await expect(heading(page, t.allTitle)).toBeVisible();
+      await expect(page.locator('button.workout-row')).toBeFocused();
+      await onGuard(page);
+      await back(page);
+      await expect(heading(page, t.progress)).toBeVisible();
+      await expect(all).toBeFocused();
+      await onGuard(page);
+      await back(page);
+      await expect(page.getByRole('button', { name: t.start })).toBeVisible();
+      await onBase(page);
+      expect(await page.evaluate(() => localStorage.getItem('reps-sessions'))).toBe(JSON.stringify([SESSION]));
     });
 
     test('en el entreno pregunta como ✕, una y otra vez, sin salir', async ({ page }) => {

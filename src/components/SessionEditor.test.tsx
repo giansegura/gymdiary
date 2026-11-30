@@ -43,7 +43,15 @@ const renderEditor = ({ lang = 'es', unit = 'kg', ...props }: Options = {}) => {
   };
   const view = render(
     <LocaleContext.Provider value={{ lang, unit, t: messages[lang] }}>
-      <SessionEditor plan={plan} session={session} exercise={squat} color="#eab308" {...handlers} {...props} />
+      <SessionEditor
+        plan={plan}
+        session={session}
+        exercise={squat}
+        color="#eab308"
+        now={new Date(2026, 10, 26, 12)}
+        {...handlers}
+        {...props}
+      />
     </LocaleContext.Provider>,
   );
   return { ...view, ...handlers, user: userEvent.setup() };
@@ -88,6 +96,79 @@ describe('SessionEditor', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog.querySelector('.kicker')!.textContent).toBe('lun 23 nov · Día eliminado');
     expect(dialog.querySelector<HTMLElement>('.edit-sets')!.style.getPropertyValue('--accent')).toBe('#eab308');
+  });
+
+  it('de otro año enseña el año, también al preguntar si se borra', async () => {
+    const { user } = renderEditor({ session: { ...session, date: new Date(2025, 10, 17, 18).toISOString() } });
+    expect(screen.getByRole('dialog').querySelector('.kicker')!.textContent).toBe('lun 17 nov 2025 · Día A');
+    await user.click(button(/^Borrar todo el entreno/));
+    expect(screen.getByRole('alertdialog').textContent).toContain('Se borrará el entreno del lun 17 nov 2025 (Día A)');
+  });
+
+  it.each([
+    ['es', 'Sin nombre', 'Borrar todo el entreno', 'Se borrará el entreno del lun 23 nov (Sin nombre)'],
+    ['en', 'Untitled', 'Delete the whole workout', 'The workout from Mon, Nov 23 (Untitled) will be deleted'],
+  ] as const)('en %s un día sin nombre se llama «%s», también al preguntar si se borra', async (lang, unnamed, link, question) => {
+    const { user } = renderEditor({ lang, plan: { ...plan, days: [{ ...plan.days[0], label: '' }] } });
+    const when = lang === 'es' ? 'lun 23 nov' : 'Mon, Nov 23';
+    expect(screen.getByRole('dialog').querySelector('.kicker')!.textContent).toBe(`${when} · ${unnamed}`);
+    await user.click(button(new RegExp(`^${link}`)));
+    expect(screen.getByRole('alertdialog').textContent).toContain(question);
+  });
+
+  describe('de un entreno sin ninguna serie marcada', () => {
+    const unmarked: Session = {
+      ...session,
+      exercises: {
+        squat: { 1: { weight: '62,5', reps: '8', done: false }, 2: { weight: '60', reps: '8', done: false } },
+        bench: { 1: { weight: '40', reps: '10', done: false } },
+      },
+    };
+
+    it.each([
+      ['las repeticiones', () => reps(1), '9', { weight: '62,5', reps: '9', done: false }],
+      ['el peso', () => weight(1), '65', { weight: '65', reps: '8', done: false }],
+    ])('corregir %s se guarda sin preguntar si se borra y sin cambiar nada más', async (_, field, typed, corrected) => {
+      const { user, onSave, onDelete, onClose } = renderEditor({ session: unmarked });
+      await user.clear(field());
+      await user.type(field(), typed);
+      await user.click(button('Guardar cambios'));
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(onSave).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(onSave.mock.calls[0][0])).toBe(JSON.stringify({
+        ...unmarked,
+        exercises: { ...unmarked.exercises, squat: { ...unmarked.exercises.squat, 1: corrected } },
+      }));
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onDelete).not.toHaveBeenCalled();
+    });
+
+    it('marcar una serie y desmarcarla antes de guardar no escribe ni pregunta', async () => {
+      const { user, onSave, onClose } = renderEditor({ session: unmarked });
+      await user.click(check(1));
+      await user.click(check(1));
+      await user.click(button('Guardar cambios'));
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(onSave).not.toHaveBeenCalled();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('si no se puede guardar sigue abierto con lo escrito', async () => {
+      const onSave = vi.fn().mockResolvedValue(false);
+      const { user, onClose } = renderEditor({ session: unmarked, onSave });
+      await user.clear(reps(1));
+      await user.type(reps(1), '9');
+      await user.click(button('Guardar cambios'));
+      expect(reps(1).value).toBe('9');
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('borrar todo el entreno sigue preguntando', async () => {
+      const { user, onDelete } = renderEditor({ session: unmarked });
+      await user.click(button('Borrar todo el entreno (0 ejercicios, 0 series)'));
+      await user.click(button('Borrar entreno'));
+      expect(onDelete).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('guarda solo lo cambiado y se cierra', async () => {
