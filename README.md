@@ -1,10 +1,10 @@
-# Reps
+# gymdiary
 
 [![CI](https://github.com/GianSegura/reps/actions/workflows/ci.yml/badge.svg)](https://github.com/GianSegura/reps/actions/workflows/ci.yml)
 
 **Log your sets. Next time, you'll know what you lifted.**
 
-Reps is a tiny workout logger. Pick today's day, and every exercise is
+gymdiary is a tiny workout logger. Pick today's day, and every exercise is
 pre-filled with the weight and reps from last time. No ads, no account, no
 subscription, no tracking — your data stays on your device.
 
@@ -17,10 +17,10 @@ installed app keeps its data.
 
 ## Install on your phone
 
-Reps is a web app that installs like a native one and works offline.
+gymdiary is a web app that installs like a native one and works offline.
 
 - **iPhone (Safari):** Share → Add to Home Screen
-- **Android and desktop Chrome:** after you save a workout, Reps offers to
+- **Android and desktop Chrome:** after you save a workout, gymdiary offers to
   install itself. You can also do it later in Plans → *Your data* → *Install
   the app* (*Instalar la app* in Spanish), or from the browser menu (on
   Android, menu ⋮ → Install app).

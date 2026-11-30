@@ -311,11 +311,11 @@ export const es = {
     understood: 'Entendido',
   },
   app: {
-    newerData: '✗ Tus datos son de una versión más nueva de Reps. Recarga la app',
+    newerData: '✗ Tus datos son de una versión más nueva de gymdiary. Recarga la app',
     saveError: '✗ Error guardando plan',
     planFileInvalid: '✗ Archivo no válido',
     planFileBackup: '✗ Este archivo es una copia completa. Restáurala con «Importar copia» en Planes',
-    planFileNewer: '✗ Este archivo es de una versión más nueva de Reps. Actualiza la app e inténtalo de nuevo',
+    planFileNewer: '✗ Este archivo es de una versión más nueva de gymdiary. Actualiza la app e inténtalo de nuevo',
     planDuplicated: 'Plan duplicado',
     planDeleted: 'Plan borrado',
     dayDeleted: 'Día borrado',
@@ -329,7 +329,7 @@ export const es = {
     planAdded: '✓ Plan añadido',
     otherPlan: (name: string) => `Este archivo es del plan «${name}». Ábrelo desde ese plan para importarlo`,
     planUpdated: '✓ Plan actualizado',
-    backupNewer: '✗ Esta copia es de una versión más nueva de Reps. Actualiza la app e inténtalo de nuevo',
+    backupNewer: '✗ Esta copia es de una versión más nueva de gymdiary. Actualiza la app e inténtalo de nuevo',
     backupIsPlan: '✗ Este archivo es de un solo plan. Impórtalo desde el plan con «Importar cambios»',
     backupInvalid: '✗ Archivo no válido',
     replaceTitle: '¿Reemplazar tus datos?',
@@ -359,13 +359,13 @@ export const es = {
     reload: 'Recargar',
   },
   update: {
-    title: 'Actualiza Reps',
-    text: 'Tus datos son de una versión más nueva de Reps. Recarga para actualizar la app.',
+    title: 'Actualiza gymdiary',
+    text: 'Tus datos son de una versión más nueva de gymdiary. Recarga para actualizar la app.',
     reload: 'Recargar',
     download: 'Descargar datos',
   },
   install: {
-    title: 'Ten Reps a mano',
+    title: 'Ten gymdiary a mano',
     text: 'Se abre como una app y funciona sin conexión.',
     action: 'Instalar la app',
     later: 'Ahora no',
@@ -377,7 +377,7 @@ export const es = {
     dismiss: 'Entendido',
   },
   history: {
-    title: 'Historial de entrenamientos · Reps',
+    title: 'Historial de entrenamientos · gymdiary',
     exported: 'Exportado',
     noWorkouts: 'Entrenos: 0',
     workouts: (n: number, from: string, to: string) => `Entrenos: ${n} (del ${from} al ${to})`,
@@ -393,7 +393,7 @@ export const es = {
   },
   planFile: {
     instructions: (minRest: number, maxRest: number) => [
-      'Este archivo es un plan de entrenamiento de la app Reps. El usuario te pedirá cambios. Devuélvele el archivo completo como archivo .json descargable, con la misma estructura.',
+      'Este archivo es un plan de entrenamiento de la app gymdiary. El usuario te pedirá cambios. Devuélvele el archivo completo como archivo .json descargable, con la misma estructura.',
       '1. Cambia solo «plan». No hace falta que devuelvas «history»: está solo para que veas cómo entrena el usuario.',
       '2. Cada día y cada ejercicio tiene un «id». El historial del usuario va unido a ese id.',
       '   - Si mantienes un ejercicio, aunque le cambies el nombre, las series, las reps o las notas, conserva su «id».',
@@ -429,10 +429,10 @@ export const es = {
     lungeReps: '10/pierna',
   },
   meta: {
-    landingTitle: 'Reps · Apunta lo que levantas',
+    landingTitle: 'gymdiary · Apunta lo que levantas',
     landingDescription: 'Una app sencilla para registrar tus series y tus rutinas, hechas a tu medida. Gratis, sin cuenta y sin anuncios.',
     appDescription: 'Apunta tus series y la próxima vez sabrás cuánto levantaste.',
-    appTitle: 'Reps',
+    appTitle: 'gymdiary',
   },
   landing: {
     navLabel: 'Principal',
@@ -444,7 +444,7 @@ export const es = {
     heroLead: 'Una app sencilla para registrar tus series y tus rutinas, hechas a tu medida. Todo lo que levantas queda guardado para que veas cómo progresas.',
     start: 'Empezar →',
     heroNote: 'Gratis. Sin cuenta. Sin anuncios.',
-    phoneLabel: 'La pantalla de entreno de Reps: la sentadilla con sus tres series en una tabla, las dos primeras ya hechas, y el descanso en marcha arriba',
+    phoneLabel: 'La pantalla de entreno de gymdiary: la sentadilla con sus tres series en una tabla, las dos primeras ya hechas, y el descanso en marcha arriba',
     phoneRest: 'Descanso · total',
     phoneFinish: 'Terminar',
     phoneExercise: 'Sentadilla',
@@ -480,7 +480,7 @@ export const es = {
     installAndroid: 'Android',
     installAndroidText: 'En Chrome: menú ⋮ → Instalar app.',
     closingTitle: 'Tu próxima serie, ya apuntada.',
-    closingCta: 'Abrir Reps →',
+    closingCta: 'Abrir gymdiary →',
     footer: 'Gratis y de código abierto · licencia MIT',
   },
 };

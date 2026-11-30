@@ -41,7 +41,7 @@ describe('historyFileName', () => {
 describe('renderHistory · cabecera', () => {
   it('explica contexto, recuento y rango de fechas', () => {
     const text = renderHistory(plans, [session(), session({ date: at(2026, 10, 25) })], now);
-    expect(text).toContain('# Historial de entrenamientos · Reps');
+    expect(text).toContain('# Historial de entrenamientos · gymdiary');
     expect(text).toContain('Exportado: 2026-10-26 18:32');
     expect(text).toContain('Entrenos: 2 (del 2026-03-01 al 2026-10-25)');
     expect(text).toContain('Pesos en kg. «PC» = peso corporal, sin carga añadida.');
@@ -186,7 +186,7 @@ describe('renderHistory · inglés y libras', () => {
   it('traduce la cabecera, los títulos y la nota', () => {
     const noted = session({ notes: { bench: 'Felt strong' } });
     const text = renderHistory(plans, [noted], now, en);
-    expect(text).toContain('# Workout history · Reps');
+    expect(text).toContain('# Workout history · gymdiary');
     expect(text).toContain('Exported: 2026-10-26 18:32');
     expect(text).toContain('Workouts: 1 (from 2026-03-01 to 2026-03-01)');
     expect(text).toContain('Weights in kg. "BW" = body weight, no added load.');

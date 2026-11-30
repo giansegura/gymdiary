@@ -1,12 +1,13 @@
 import { expect, test } from './test.js';
 
-test('la landing explica Reps y lleva a la app', async ({ page }) => {
+test('la landing explica gymdiary y lleva a la app', async ({ page }) => {
   await page.goto('./es/');
-  await expect(page).toHaveTitle(/Reps/);
+  await expect(page).toHaveTitle(/gymdiary/);
+  await expect(page.locator('.logo')).toHaveText('gymdiary');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Apunta lo que levantas');
   await expect(page.getByText('Todo lo que levantas queda guardado para que veas cómo progresas.')).toBeVisible();
   await expect(page.getByText('Arranca solo al terminar cada serie. Suena a los dos minutos, o al tiempo que pongas en cada ejercicio.')).toBeVisible();
-  await expect(page.getByRole('img', { name: /La pantalla de entreno de Reps/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /La pantalla de entreno de gymdiary/ })).toBeVisible();
   await page.getByRole('link', { name: 'Empezar →' }).click();
   await expect(page).toHaveURL(/\/reps\/app\/es\/$/);
   await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();

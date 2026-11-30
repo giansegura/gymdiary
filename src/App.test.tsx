@@ -136,7 +136,7 @@ describe('App · versiones', () => {
     const { data, storage } = fakeStorage({ 'reps-version': '4', 'reps-plans': '{"formato":"nuevo"}' });
     vi.stubGlobal('localStorage', storage);
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Actualiza Reps' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Actualiza gymdiary' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Descargar datos' })).toBeTruthy();
     expect(Object.fromEntries(data)).toEqual({ 'reps-version': '4', 'reps-plans': '{"formato":"nuevo"}' });
   });
@@ -593,7 +593,7 @@ describe('App · corregir y borrar entrenos', () => {
     await openNewest(user);
     localStorage.setItem('reps-version', '4');
     await deleteWorkout(user);
-    expect(await screen.findByText(/versión más nueva de Reps/)).toBeTruthy();
+    expect(await screen.findByText(/versión más nueva de gymdiary/)).toBeTruthy();
     expect(localStorage.getItem('reps-sessions')).toBe(initial()['reps-sessions']);
   });
 });
@@ -1033,13 +1033,13 @@ describe('App · exportar historial para IA', () => {
     expect(file.name).toMatch(/^reps-historial-\d{4}-\d{2}-\d{2}\.md$/);
     expect(file.type).toBe('text/markdown');
     const text = await file.text();
-    expect(text).toContain('# Historial de entrenamientos · Reps');
+    expect(text).toContain('# Historial de entrenamientos · gymdiary');
     expect(text).toContain('### 2026-03-01 · domingo 10:15 · Full Body › Día 1\n- Sentadilla: 60 kg × 8\n');
   });
 });
 
 describe('App · otra versión más nueva actualiza los datos durante la sesión', () => {
-  const NEWER = 'Tus datos son de una versión más nueva de Reps. Recarga la app';
+  const NEWER = 'Tus datos son de una versión más nueva de gymdiary. Recarga la app';
 
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -1183,7 +1183,7 @@ describe('App · editar plan con IA', () => {
     await screen.findByRole('heading', { name: 'Revisar cambios' });
     localStorage.setItem('reps-version', '4');
     await user.click(screen.getByRole('button', { name: 'Aplicar cambios' }));
-    expect(await screen.findByText(/Tus datos son de una versión más nueva de Reps/)).toBeTruthy();
+    expect(await screen.findByText(/Tus datos son de una versión más nueva de gymdiary/)).toBeTruthy();
     expect(localStorage.getItem('reps-plans')).toBe(plansBefore);
     expect(screen.getByRole('heading', { name: 'Revisar cambios' })).toBeTruthy();
   });

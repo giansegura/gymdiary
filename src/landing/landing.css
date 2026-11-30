@@ -69,6 +69,7 @@ h1, h2, h3, p { margin: 0; }
   font-size: 40px;
   letter-spacing: 0.02em;
   line-height: 1;
+  text-transform: uppercase;
 }
 
 .nav {

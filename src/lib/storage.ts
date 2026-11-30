@@ -17,7 +17,7 @@ const JOURNAL_KEY = 'reps-journal';
 
 export class ReadOnlyError extends Error {
   constructor() {
-    super('Los datos son de una versión más nueva de Reps');
+    super('Los datos son de una versión más nueva de gymdiary');
     this.name = 'ReadOnlyError';
   }
 }

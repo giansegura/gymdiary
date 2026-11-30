@@ -46,7 +46,7 @@ export const TEXTS = {
     save: /^Guardar entreno/,
     saved: 'Entreno guardado',
     later: 'Ahora no',
-    update: 'Actualiza Reps',
+    update: 'Actualiza gymdiary',
   },
   en: {
     plan: 'Full Body',
@@ -91,7 +91,7 @@ export const TEXTS = {
     save: /^Save workout/,
     saved: 'Workout saved',
     later: 'Not now',
-    update: 'Update Reps',
+    update: 'Update gymdiary',
   },
 };
 

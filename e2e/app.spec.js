@@ -11,7 +11,9 @@ const getPng = async (page, url) => {
 
 test('el primer uso muestra el plan de ejemplo y propone su primer día', async ({ page }) => {
   await page.goto('./app/es/');
-  await expect(page).toHaveTitle('Reps');
+  await expect(page).toHaveTitle('gymdiary');
+  await expect(page.locator('.brand')).toHaveText('gymdiary');
+  await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'gymdiary');
   await expect(page.getByRole('button', { name: 'Full Body' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Día 1' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
@@ -34,7 +36,15 @@ test('publica un manifest instalable', async ({ page }) => {
   const response = await page.request.get('manifest.webmanifest');
   expect(response.ok()).toBe(true);
   const manifest = await response.json();
-  expect(manifest).toMatchObject({ name: 'Reps', display: 'standalone', lang: 'es' });
+  expect(manifest).toMatchObject({
+    id: '/reps/',
+    start_url: '/reps/app/',
+    scope: '/reps/app/',
+    name: 'gymdiary',
+    short_name: 'gymdiary',
+    display: 'standalone',
+    lang: 'es',
+  });
 });
 
 test('el manifest lleva capturas que Chrome puede enseñar al instalar', async ({ page }) => {
