@@ -383,21 +383,27 @@ test('con el teclado lo que tiene el foco no queda tapado por las pestañas', as
   await tabThrough(rows(page), 'entreno');
 });
 
-test('si otra ventana ha cambiado el entreno no escribe y avisa', async ({ page, context }) => {
+test('si otra ventana toma la vez con la hoja abierta, esta no escribe y lo corregido queda', async ({ page, context }) => {
   await open(page, storedData([HIDDEN[0].session, HIDDEN[1].session]));
   await openList(page);
   await rows(page).first().click();
   await exercises(page).first().click();
+  await reps(page).fill('2');
   const other = await context.newPage();
-  await open(other, storedData([HIDDEN[0].session, HIDDEN[1].session]));
+  await other.clock.setFixedTime(NOW);
+  await other.goto('./app/es/');
+  await other.getByRole('button', { name: 'Usar aquí' }).click();
   await openList(other);
   await rows(other).first().click();
   await correctSetOne(other, 'Remo');
   const latest = await raw(other);
-  await reps(page).fill('2');
-  await save(page);
-  await expect(page.getByText('Este entreno ha cambiado en otra ventana. Recarga la app')).toBeVisible();
-  await expect(reps(page)).toHaveValue('2');
+  await expect(page.getByRole('heading', { level: 1, name: 'Reps está abierta en otra ventana' })).toBeVisible();
+  await expect(sheet(page)).toHaveCount(0);
+  expect(await raw(page)).toBe(latest);
+  await page.getByRole('button', { name: 'Usar aquí' }).click();
+  await openList(page);
+  await rows(page).filter({ hasText: HIDDEN[1].row }).click();
+  await expect(exercises(page).filter({ hasText: 'Remo' })).toContainText('× 3');
   expect(await raw(page)).toBe(latest);
 });
 

@@ -364,6 +364,11 @@ export const es = {
     reload: 'Recargar',
     download: 'Descargar datos',
   },
+  otherWindow: {
+    title: 'Reps está abierta en otra ventana',
+    text: 'Reps funciona en una sola ventana a la vez para que ninguna borre lo que guardas en otra. No se pierde nada de lo guardado, tampoco un entreno a medias.',
+    useHere: 'Usar aquí',
+  },
   install: {
     title: 'Ten Reps a mano',
     text: 'Se abre como una app y funciona sin conexión.',

@@ -50,6 +50,21 @@ for (const lang of Object.keys(TEXTS)) {
       await checkFootClear(page, lang);
     });
 
+    test('la ventana que espera a que se use la otra no tiene fallos', async ({ page, context }) => {
+      const t = TEXTS[lang];
+      await page.goto(`./app/${lang}/`);
+      await seed(page, storedData(lang));
+      await expect(button(page, t.start)).toBeVisible();
+      const other = await context.newPage();
+      await other.setViewportSize({ width: 390, height: 844 });
+      await other.goto(`./app/${lang}/`);
+      await expect(other.getByRole('heading', { level: 1, name: t.elsewhere, exact: true })).toBeVisible();
+      expect(await screenProblems(other, 'otra ventana', 'app')).toEqual([]);
+      expect((await runAxe(other)).violations).toEqual([]);
+      await other.setViewportSize({ width: 320, height: 640 });
+      expect(await screenProblems(other, 'otra ventana', 'app')).toEqual([]);
+    });
+
     test.describe('en un iPhone', () => {
       test.use(IPHONE);
 
