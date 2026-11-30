@@ -11,7 +11,7 @@ El plan para convertir reps en una web pública seria, en español e inglés, qu
 - Las incidencias cerradas se quedan en su lista hasta que se cierra su fase.
 - Una tarea nueva: se abre su incidencia, con su etiqueta y su hito, y se añade aquí en su sitio.
 - Cuando se cierra una fase entera, se borra su sección y se apunta en el historial de abajo.
-- «Reps» es el nombre provisional: se cambia en la fase 1.
+- «Reps» es el nombre que se ve hoy. El nuevo es **gymdiary**, elegido el 30/11/2026; falta su identidad (fase 1), y cambiarlo en la web lo decide el dueño.
 
 ---
 
@@ -60,7 +60,7 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
   - Cada usuario guarda sus datos en su propio Google Drive, en un archivo al que, de entre todas las apps, solo puede acceder esta (permiso `drive.file`). El usuario sí lo ve en su Drive y puede borrarlo o compartirlo; con la carpeta oculta de la app (`appDataFolder`) quedaría fuera de su vista.
   - Los datos siguen guardándose primero en el dispositivo: la app funciona sin conexión y sin cuenta, y cuando hay cuenta se sincroniza.
 - **Por qué:** cero coste para siempre, nada que mantener ni que se caiga, y tus datos son tuyos. Es lo mismo que hace doji, así que se aprovecha lo aprendido.
-- **Por qué `drive.file`:** Google lo considera un permiso no sensible, así que no hay que pasar la revisión de permisos sensibles, que es larga. Sí hace falta la verificación básica de la marca: nombre, dirección verificada en Search Console (`<nombre>.vercel.app`, ver «Sin dominio propio»), portada y privacidad. Es gratis y se hace en la fase 4. El de «datos ocultos de la app» (`drive.appdata`) sería más limpio, pero hay que confirmar en la consola cómo lo clasifica Google. Si también es no sensible, se puede usar ese.
+- **Por qué `drive.file`:** Google lo considera un permiso no sensible, así que no hay que pasar la revisión de permisos sensibles, que es larga. Sí hace falta la verificación básica de la marca: nombre, dirección verificada en Search Console (`gymdiary.pages.dev`, ver «Sin dominio propio»), portada y privacidad. Es gratis y se hace en la fase 4. El de «datos ocultos de la app» (`drive.appdata`) sería más limpio, pero hay que confirmar en la consola cómo lo clasifica Google. Si también es no sensible, se puede usar ese.
 
 ### Astro para la web, con la app dentro
 
@@ -73,43 +73,44 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
   - Astro trae de serie las rutas por idioma, el sitemap y páginas muy rápidas, y la velocidad también cuenta para posicionar.
   - Seguir solo con Vite obligaría a montar todo eso a mano.
 
-### Alojamiento en Vercel
+### Alojamiento en Cloudflare Pages
 
-- **Qué:** la web pasa de GitHub Pages al [plan Hobby de Vercel](https://vercel.com/docs/plans/hobby), que es gratis, en `<nombre>.vercel.app`. Decidido el 29/11/2026; cambia lo decidido el 28/11/2026 (Cloudflare Pages). Vercel publica una web estática de Astro [sin configurar nada](https://vercel.com/docs/frameworks/frontend/astro) y compila con [Node 26](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), el de este repo.
+- **Qué:** la web pasa de GitHub Pages a [Cloudflare Pages](https://developers.cloudflare.com/pages/), plan gratis, en `https://gymdiary.pages.dev`: portada en `/` (según el idioma del navegador), `/es/` y `/en/`, y app en `/app/es/` y `/app/en/`, sin `/reps/`. `giansegura.github.io/reps` sigue un tiempo, con el aviso de mudanza y el botón que lleva los datos ([#64](https://github.com/giansegura/reps/issues/64), [#93](https://github.com/giansegura/reps/issues/93)). Decidido el 30/11/2026; cambia lo decidido el 29/11/2026 (Vercel).
+- **Cómo se publica:** el proyecto `gymdiary` es de Direct Upload, lo crea el dueño para reservar el nombre y [no se puede conectar a Git después](https://developers.cloudflare.com/pages/get-started/direct-upload/). Publica GitHub Actions [con Wrangler](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/) (`wrangler pages deploy`): `main` solo si pasa el CI, y cada PR como despliegue de rama ([#52](https://github.com/giansegura/reps/issues/52)). Usa un token de Cloudflare que solo tiene «Cloudflare Pages: Edit» y el identificador de la cuenta, como secretos del repositorio ([#106](https://github.com/giansegura/reps/issues/106)).
 - **Por qué:**
-  - Publicar los proyectos en todas las plataformas gratuitas posibles, para ganar experiencia con cada una (doji sigue en GitHub Pages).
-  - Permite redirecciones de verdad (301) y cabeceras propias, en [`vercel.json`](https://vercel.com/docs/project-configuration/vercel-json), necesarias para migrar sin perder lo ganado y para la seguridad.
-  - Da una [vista previa](https://vercel.com/docs/deployments/environments) de cada PR, que Google no guarda (`noindex`) y que, por defecto, solo abre quien tiene acceso al proyecto.
-  - Puede publicar `main` solo si el CI pasa, con [Deployment Checks](https://vercel.com/docs/deployment-checks) o [desde el propio CI](https://vercel.com/docs/git/vercel-for-github#using-github-actions). Se comprueba en [#52](https://github.com/giansegura/reps/issues/52), porque la documentación no dice si los primeros retienen también una dirección `.vercel.app`.
-  - Sirve desde servidores repartidos por todo el mundo ([126 puntos en 51 países](https://vercel.com/docs/regions)).
+  - En Vercel y Netlify los nombres claros estaban cogidos; en Cloudflare Pages están libres.
+  - La cuenta ya existe ([#51](https://github.com/giansegura/reps/issues/51)).
+  - Cada proyecto en una plataforma gratuita distinta: doji en GitHub Pages, reps en Cloudflare Pages; Vercel y Netlify quedan para futuros proyectos.
+  - Redirecciones de verdad (301), en [`_redirects`](https://developers.cloudflare.com/pages/configuration/redirects/), y cabeceras propias, en [`_headers`](https://developers.cloudflare.com/pages/configuration/headers/), necesarias para migrar sin perder lo ganado y para la seguridad.
+  - [Vista previa](https://developers.cloudflare.com/pages/configuration/preview-deployments/) de cada PR, con `noindex`.
+  - Sirve desde [348 ciudades](https://www.cloudflare.com/network/).
   - GitHub Pages no da redirecciones ni cabeceras propias ni vistas previas.
-- **Límites del plan gratis** (leídos en la documentación de Vercel el 29/11/2026):
-  - Es solo para uso personal o no comercial ([condiciones, punto 4](https://vercel.com/legal/terms)). reps lo es: gratis y sin anuncios. Si dejara de serlo, habría que pagar o mudarse.
-  - Vercel puede cambiar o quitar el plan, y cerrar un proyecto, con o sin aviso (mismo punto).
-  - Vercel puede usar lo que se le envía (el código, entre otras cosas) para entrenar sus modelos de IA, y compartirlo con terceros para que mejoren sus productos, también con IA ([condiciones, punto 3](https://vercel.com/legal/terms)). En Hobby viene aceptado y se puede desactivar en los ajustes del equipo.
-  - Al mes entran 100 GB de transferencia y 1.000.000 de peticiones; si se pasan, la web puede quedar [parada, con un error 402](https://vercel.com/docs/errors/DEPLOYMENT_DISABLED), y en general hay que [esperar 30 días](https://vercel.com/docs/plans/hobby).
-  - [100 despliegues al día, de uno en uno, y 45 minutos por despliegue](https://vercel.com/docs/limits). Entre redirecciones, reescrituras y cabeceras, 2.048 por despliegue.
-  - Para deshacer, solo se puede volver [al despliegue anterior](https://vercel.com/docs/instant-rollback).
-  - Las PRs desde un fork necesitan [autorización](https://vercel.com/docs/git#deploying-forks-of-public-git-repositories) para tener vista previa.
-  - Puede que no admita repos de una organización de GitHub (ver «Decisiones pendientes»).
-- La cuenta gratuita de Vercel está creada (29/11/2026), entrando con GitHub como `giansegura`. Falta conectar el repo ([#106](https://github.com/giansegura/reps/issues/106)).
+- **Límites del plan gratis** (leídos en la documentación de Cloudflare el 30/11/2026):
+  - Peticiones a archivos estáticos [gratis y sin límite](https://developers.cloudflare.com/pages/functions/pricing/#static-asset-requests), y tráfico [sin límite](https://www.cloudflare.com/products/pages/); aun así, Cloudflare puede [limitar las peticiones un tiempo](https://www.cloudflare.com/service-specific-terms-developer-platform/) si cargan su red.
+  - [20.000 archivos por web, 25 MiB por archivo, 100 proyectos por cuenta](https://developers.cloudflare.com/pages/platform/limits/), 2.100 redirecciones (100 de ellas dinámicas) y 100 reglas de cabeceras. Las 500 compilaciones al mes de esa página son las que hace Pages desde Git, y aquí compila GitHub Actions; la [portada de su documentación](https://developers.cloudflare.com/pages/) habla de 500 despliegues al mes y no aclara si cuentan las subidas con Wrangler.
+  - Los despliegues se guardan [30 días, además de los 100 últimos y el de producción](https://developers.cloudflare.com/pages/platform/limits/#deployments); se puede [volver](https://developers.cloudflare.com/pages/configuration/rollbacks/) a cualquiera de producción que siga guardado.
+  - Las vistas previas [son públicas](https://developers.cloudflare.com/pages/configuration/preview-deployments/) si no se pone una regla de Access. Los PRs de un fork y los de Dependabot no tienen: GitHub [no les da los secretos](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets).
+  - Sin un `404.html`, una dirección que no existe responde [200 con la portada](https://developers.cloudflare.com/pages/configuration/serving-pages/).
+  - La dirección `*.pages.dev` [no se puede cambiar](https://developers.cloudflare.com/pages/platform/known-issues/) sin borrar el proyecto, y algunos clientes automáticos reciben un 403, por una comprobación que no se puede apagar.
+  - Cloudflare puede [cambiar el nombre de un `pages.dev`](https://www.cloudflare.com/service-specific-terms-developer-platform/) por cualquier motivo, e intentará avisar una semana antes, salvo que sea por incumplir sus condiciones. Estas prohíben una dirección con el nombre de otra empresa, organización o persona, o con palabras engañosas u ofensivas, y entonces puede suspender o cerrar el proyecto o la cuenta al momento. Además, puede [cerrar el servicio gratuito o la cuenta](https://www.cloudflare.com/terms/) (puntos 2.6 y 8).
+  - Para webs estáticas nuevas, Cloudflare [recomienda Workers](https://developers.cloudflare.com/pages/); esa página no da fecha de fin de Pages. La web sigue siendo HTML estático, sin nada de Cloudflare salvo `_redirects` y `_headers`, para poder mudarla.
 
 ### Sin dominio propio
 
-- **Qué:** no se compra ningún dominio. La dirección es `<nombre>.vercel.app`, con el nombre de la fase 1, y el proyecto se queda sin gastos. Decidido el 29/11/2026; cambia lo decidido el 28/11/2026 (un `.com` o `.app`, de unos 10–15 € al año).
+- **Qué:** no se compra ningún dominio. La dirección es `gymdiary.pages.dev`, con el nombre elegido en la fase 1, y el proyecto se queda sin gastos. Decidido el 29/11/2026; cambia lo decidido el 28/11/2026 (un `.com` o `.app`, de unos 10–15 € al año). La plataforma y el nombre son del 30/11/2026.
 - **Por qué:** lo mismo que el alojamiento: probar las plataformas gratuitas tal cual son.
 - **Qué pierde el SEO y qué se hace:**
-  - **La dirección es prestada.** Vercel da los `.vercel.app` por orden de llegada y [no se pueden reservar](https://vercel.com/docs/domains/working-with-domains), y puede cerrar el proyecto. Si se pierde la dirección, se pierden sus posiciones y sus enlaces, sin poder redirigir.
-    - Qué se hace: la dirección se comprueba el día que se elige el nombre y el repo se conecta en cuanto se elige, poniendo antes «All Deployments» como protección por defecto de los proyectos nuevos, para que la web esté cerrada al público desde el primer despliegue hasta [#52](https://github.com/giansegura/reps/issues/52); la web sigue siendo HTML estático, sin nada de Vercel salvo `vercel.json`, para poder mudarla; y los datos tienen la copia en archivo y, en la fase 4, Drive.
+  - **La dirección es prestada.** Crear el proyecto reserva `gymdiary.pages.dev`, pero Cloudflare puede [cambiarle el nombre](https://www.cloudflare.com/service-specific-terms-developer-platform/) y [cerrar el servicio gratuito o la cuenta](https://www.cloudflare.com/terms/). Si se pierde la dirección, se pierden sus posiciones y sus enlaces, sin poder redirigir.
+    - Qué se hace: el proyecto se crea en cuanto está elegido el nombre ([#106](https://github.com/giansegura/reps/issues/106)); la web sigue siendo HTML estático, sin nada de Cloudflare salvo `_redirects` y `_headers`, para poder mudarla; y los datos tienen la copia en archivo y, en la fase 4, Drive.
   - **El alojamiento gratuito se comparte con desconocidos.** Google avisa de que, si buena parte de las páginas de un alojamiento son spam, [puede actuar contra todo el servicio](https://support.google.com/webmasters/answer/9044175).
     - Qué se hace: mirar «Acciones manuales» en Search Console ([#96](https://github.com/giansegura/reps/issues/96)) y tener la web lista para mudarse.
-  - **Menos marca y confianza en los resultados.** Se ve `<nombre>.vercel.app`, no un dominio de reps. Cuánto cuesta no está medido. Google dice que [las palabras del dominio apenas influyen y que la terminación casi no importa](https://developers.google.com/search/docs/fundamentals/seo-starter-guide): por ese lado se pierde marca, no relevancia.
+  - **Menos marca y confianza en los resultados.** Se ve `gymdiary.pages.dev`, no un dominio propio. Cuánto cuesta no está medido. Google dice que [las palabras del dominio apenas influyen y que la terminación casi no importa](https://developers.google.com/search/docs/fundamentals/seo-starter-guide): por ese lado se pierde marca, no relevancia.
     - Qué se hace: un nombre propio que se recuerde, en los títulos y como [nombre del sitio](https://developers.google.com/search/docs/appearance/site-names) con datos estructurados ([#71](https://github.com/giansegura/reps/issues/71)); Google lo admite en un subdominio, pero no en una carpeta como la de ahora (`/reps/`). Y enlaces de sitios reales ([#94](https://github.com/giansegura/reps/issues/94)).
   - **Si algún día se compra un dominio, hay que mudarse otra vez.** Según Google, [con redirecciones permanentes no se pierde PageRank, pero las posiciones pueden oscilar un tiempo](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes), y enseñar las direcciones nuevas puede llevar unas semanas. Y los datos guardados en el navegador se quedan en la dirección vieja.
-    - Qué se hace: si la dirección sigue siendo nuestra, Vercel puede [redirigirla al dominio](https://vercel.com/docs/domains/working-with-domains/deploying-and-redirecting) con una redirección permanente (un 301 se puede poner en [`vercel.json`](https://vercel.com/docs/project-configuration/vercel-json)), y Search Console tiene el [cambio de dirección](https://support.google.com/webmasters/answer/9370220) (para dominios y subdominios, no para carpetas). Los datos necesitarían otra mudanza como la de [#64](https://github.com/giansegura/reps/issues/64).
-  - **Search Console solo por prefijo de URL.** La propiedad de dominio [pide un registro DNS](https://support.google.com/webmasters/answer/34592), que en `.vercel.app` es de Vercel.
+    - Qué se hace: si la dirección sigue siendo nuestra, Cloudflare explica cómo [redirigirla al dominio](https://developers.cloudflare.com/pages/how-to/redirect-to-custom-domain/) con Bulk Redirects y una redirección permanente (301), y Search Console tiene el [cambio de dirección](https://support.google.com/webmasters/answer/9370220) (para dominios y subdominios, no para carpetas). Los datos necesitarían otra mudanza como la de [#64](https://github.com/giansegura/reps/issues/64).
+  - **Search Console solo por prefijo de URL.** La propiedad de dominio [pide un registro DNS](https://support.google.com/webmasters/answer/34592), que en `.pages.dev` es de Cloudflare.
     - Qué se hace: verificar con un [archivo HTML o una etiqueta meta](https://support.google.com/webmasters/answer/9008080) ([#91](https://github.com/giansegura/reps/issues/91)).
-  - **La marca en «Entrar con Google» está por confirmar.** Google pide verificar el dominio que queda [justo debajo de un sufijo público](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification); `vercel.app` está en la [lista de sufijos públicos](https://publicsuffix.org/list/public_suffix_list.dat), así que sería `<nombre>.vercel.app`.
+  - **La marca en «Entrar con Google» está por confirmar.** Google pide verificar el dominio que queda [justo debajo de un sufijo público](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification); `pages.dev` está en la [lista de sufijos públicos](https://publicsuffix.org/list/public_suffix_list.dat), así que sería `gymdiary.pages.dev`.
     - Qué se hace: confirmarlo en la consola ([#66](https://github.com/giansegura/reps/issues/66)). Si Google admite la dirección pero no verifica la marca, con permisos no sensibles la verificación [no es obligatoria](https://support.google.com/cloud/answer/13463073): solo faltarían el nombre y el logo en su pantalla. Si no la admite como [dominio autorizado](https://support.google.com/cloud/answer/15549049), no se podría entrar con Google desde esa dirección y habría que decidir otra cosa.
 
 ### Medir sin rastrear
@@ -121,10 +122,10 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 ## Decisiones pendientes
 
 1. **¿Organización de GitHub con el nuevo nombre? (en la fase 1).**
-   - No hace falta: la marca la da el nombre, y la web no depende de GitHub (va en Vercel).
-   - A favor de crearla: es gratis y el repo quedaría con el nombre del producto (`<nombre>/<nombre>`), como `dojicharts/doji`.
-   - En contra: puede que Vercel Hobby no se conecte a un repo de una organización. Su página de [límites](https://vercel.com/docs/limits#connecting-a-project-to-a-git-repository) dice que no; la de [Git](https://vercel.com/docs/git#using-hobby-teams) solo lo prohíbe con repos privados, y este es público. Hay que comprobarlo antes de mover el repo.
-   - Recomendación: crearla cuando esté elegido el nombre, por coherencia, pero mover el repo en la fase 6 (ver fase 1) y solo si Vercel lo admite.
+   - No hace falta: la marca la da el nombre, y la dirección de la web no depende de GitHub (va en Cloudflare Pages).
+   - A favor de crearla: es gratis y el repo quedaría con el nombre del producto (`gymdiary/gymdiary`), como `dojicharts/doji`.
+   - Al mover el repo hay que comprobar que los secretos y la publicación siguen funcionando.
+   - Recomendación: crearla ahora que hay nombre, por coherencia, pero mover el repo en la fase 6 (ver fase 1).
    - Incidencia: [#44](https://github.com/giansegura/reps/issues/44).
 
 ---
@@ -143,14 +144,16 @@ Objetivo: saber qué escribe en Google, en español y en inglés, la persona que
 ## Fase 1: nombre y marca
 
 1. [#41](https://github.com/giansegura/reps/issues/41) Fijar los criterios del nombre
-2. [#42](https://github.com/giansegura/reps/issues/42) Proponer 10 nombres con su dirección de Vercel comprobada
+2. [#42](https://github.com/giansegura/reps/issues/42) Proponer 10 nombres con su dirección comprobada
 3. [#43](https://github.com/giansegura/reps/issues/43) Elegir el nombre
 4. [#44](https://github.com/giansegura/reps/issues/44) Decidir si se crea una organización de GitHub con el nombre nuevo
 5. [#45](https://github.com/giansegura/reps/issues/45) Identidad: logo, icono, colores y tipografía
 
+Elegido el 30/11/2026: **gymdiary**, en `gymdiary.pages.dev` ([#43](https://github.com/giansegura/reps/issues/43)). Queda de la marca: la identidad y cómo se escribe el nombre ([#45](https://github.com/giansegura/reps/issues/45)), la organización de GitHub ([#44](https://github.com/giansegura/reps/issues/44)) y cambiar «Reps» por el nombre nuevo en la app, el manifiesto y la portada (sin incidencia todavía: lo decide el dueño). Sigue abierta la de los criterios del nombre ([#41](https://github.com/giansegura/reps/issues/41)): cerrarla o no también lo decide el dueño.
+
 **No se renombra ni se mueve el repo todavía.** GitHub redirige el código, pero no las direcciones de GitHub Pages: `giansegura.github.io/reps/app/` dejaría de abrir y la gente no llegaría a sus datos. El repo se renombra en la fase 6 ([#92](https://github.com/giansegura/reps/issues/92)), cuando la mudanza de la fase 3 esté funcionando.
 
-**Hecha cuando:** hay nombre y, el día de elegirlo, su dirección `<nombre>.vercel.app` estaba libre.
+**Hecha cuando:** hay nombre (gymdiary) con su dirección reservada, y están decididas la identidad y la organización de GitHub.
 
 ## Fase 2: revisar a fondo la experiencia de uso
 
@@ -167,9 +170,9 @@ Objetivo: que apuntar una serie sea lo más rápido posible y que alguien que ll
 2. [#49](https://github.com/giansegura/reps/issues/49) Probar en un móvil real la app instalada tras pasar a Astro
 3. [#50](https://github.com/giansegura/reps/issues/50) Pasar a TypeScript 7 cuando lo admitan typescript-eslint y @astrojs/check
 4. [#51](https://github.com/giansegura/reps/issues/51) Crear la cuenta gratuita de Cloudflare
-5. [#106](https://github.com/giansegura/reps/issues/106) Conectar el repo a Vercel
-6. [#52](https://github.com/giansegura/reps/issues/52) Publicar en Vercel con la dirección nueva
-7. [#53](https://github.com/giansegura/reps/issues/53) Comprobar en Vercel que la PWA se instala y funciona sin conexión
+5. [#106](https://github.com/giansegura/reps/issues/106) Crear el token de API y los secretos del repositorio para Cloudflare Pages
+6. [#52](https://github.com/giansegura/reps/issues/52) Publicar en Cloudflare Pages con la dirección nueva
+7. [#53](https://github.com/giansegura/reps/issues/53) Comprobar en Cloudflare Pages que la PWA se instala y funciona sin conexión
 8. Construir los cambios de la fase 2. Las decisiones aprobadas están al final de `docs/ux/revision.md`: todas menos la 6 y la 19.
    - [#54](https://github.com/giansegura/reps/issues/54) Apuntar una serie con menos teclas y sin datos falsos
    - [#55](https://github.com/giansegura/reps/issues/55) Pantalla de primera vez con tres rutinas listas
@@ -250,3 +253,4 @@ Las páginas salen de la tabla de la fase 0, en el orden de «Páginas de la fas
 - **29/11/2026, fase 3, la base nueva (PR #36):** la portada es HTML estático hecho con Astro y la app una isla de React en TypeScript estricto, con las mismas direcciones (`/reps/` y `/reps/app/`); se comprobó en Chromium que se conservan los datos guardados y la app instalada, con y sin conexión, también publicada en GitHub Pages; Node 26 y dependencias al día salvo TypeScript 7, que sigue en 6.0.3 hasta que lo admitan typescript-eslint y @astrojs/check; Dependabot ya revisaba npm cada semana (GitHub Actions, cada mes).
 - **29/11/2026:** decidido el método: este archivo es el plan y cada tarea pendiente es una incidencia de GitHub, con una etiqueta y un hito por fase.
 - **29/11/2026:** cambiadas dos decisiones del 28/11/2026. La web va en el plan gratis de Vercel (Hobby), en `<nombre>.vercel.app`, y no en Cloudflare Pages; y no se compra dominio. El motivo: ganar experiencia con las plataformas gratuitas (doji sigue en GitHub Pages). El mismo día quedó creada la cuenta gratuita de Vercel, entrando con GitHub como `giansegura`; conectar el repo sigue pendiente.
+- **30/11/2026:** cambiada la decisión del alojamiento del 29/11/2026: Cloudflare Pages (plan gratis, Direct Upload, publicado desde GitHub Actions) en vez de Vercel, porque en Vercel y Netlify los nombres claros estaban cogidos y para usar una plataforma gratuita distinta por proyecto. Elegido el nombre: gymdiary, en `gymdiary.pages.dev`. Sigue sin dominio propio.

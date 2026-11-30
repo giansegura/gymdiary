@@ -346,6 +346,8 @@ Salen de las búsquedas; los demás criterios de la fase 1 siguen valiendo.
 6. **Que en español no dependa de «series» ni de «apuntar» a secas.** «App para apuntar» va a horas de trabajo, gastos y series vistas (A109); «cómo apuntar», a trámites (A112). En títulos, decir qué se apunta: «apuntar pesos gym» (A3) o «registrar entrenamientos» (A6).
 7. **No hace falta «log» ni «tracker» en el nombre**, pero sí en los textos en inglés: se usan los dos («workout log», A67; «gym tracker», A64). «Workout tracker no» se va a cuadernos y Notion (A124).
 
+**Elegido el 30/11/2026: gymdiary** (`gymdiary.pages.dev`). Cumple 1 y 5 a 7 (5: lleva «gym»). En este estudio no hay sondeos de 2, 3 ni 4 con ese nombre (no es «gym log», el ejemplo de 4).
+
 ## Evidencia
 
 Niveles y recuentos salen de los datos del 29/11/2026. Para el volumen, cada enlace de país abre la sugerencia con la búsqueda entera; puede cambiar con el tiempo.
