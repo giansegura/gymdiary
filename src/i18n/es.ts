@@ -6,6 +6,7 @@ export const es = {
     cancel: 'Cancelar',
     close: 'Cerrar',
     bodyWeight: 'PC',
+    record: 'Récord',
     unnamed: 'Sin nombre',
     today: 'hoy',
     yesterday: 'ayer',

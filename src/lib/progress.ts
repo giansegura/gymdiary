@@ -4,7 +4,8 @@ import { DEFAULT_LOCALE, textsOf, type Locale } from '../i18n/locale.ts';
 import { doneSets } from './history.ts';
 import { displayWeight, fromKg, isSameWeight, parseWeight, type Unit } from './units.ts';
 import { setsInKg } from './session.ts';
-import { countedSets, type ExerciseEntry } from './exerciseHistory.ts';
+import { countedSets, repsOf, type ExerciseEntry } from './exerciseHistory.ts';
+import { entryRecord, entryRepsRecord } from './records.ts';
 
 export type ProgressExercise = Pick<Exercise, 'id' | 'name' | 'reps'>;
 
@@ -71,12 +72,29 @@ const measure = (sets: Point[], unit: string, metric: Metric) => {
   return metric === 'max' ? Math.max(...values) : values.reduce((sum, v) => sum + v, 0);
 };
 
-type SeriesOptions = { period: Period; metric: Metric; now: Date; displayUnit?: Unit };
+type SeriesOptions = { period: Period; metric: Metric; now: Date; displayUnit?: Unit; history?: ExerciseEntry[] };
+
+const newestFirst = (a: Pick<Session, 'date'>, b: Pick<Session, 'date'>) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+
+type Figure = { from: Date; to: Date; unit: string; value: number; displayUnit: Unit };
+
+const isRecordFigure = (entries: ExerciseEntry[], history: ExerciseEntry[], { from, to, unit, value, displayUnit }: Figure) => {
+  const holdsRecord = (entry: ExerciseEntry) => (unit === 'kg'
+    ? entryRecord(entry, history, displayUnit) === 'weight'
+    : entryRepsRecord(entry, history));
+  const newest = history
+    .filter(({ session }) => new Date(session.date) >= from && new Date(session.date) < to)
+    .sort((a, b) => newestFirst(a.session, b.session))
+    .find(holdsRecord);
+  if (!newest) return false;
+  if (!entries.some(({ session, exerciseId }) => session === newest.session && exerciseId === newest.exerciseId)) return false;
+  return unit === 'kg' || entryRepsRecord(newest, history, set => repsOf(set) === value);
+};
 
 export const progressSeries = (
   entries: ExerciseEntry[],
   exercise: Pick<Exercise, 'reps'>,
-  { period, metric, now, displayUnit = 'kg' }: SeriesOptions,
+  { period, metric, now, displayUnit = 'kg', history = entries }: SeriesOptions,
 ) => {
   const sets = points(entries);
   const unit = unitFor(sets, exercise);
@@ -94,7 +112,10 @@ export const progressSeries = (
   const percent = current === 0 || previous === 0 ? null : Math.round(((current - previous) / previous) * 100);
   const sameTop = unit === 'kg' && metric === 'max' && isSameWeight(current, previous, displayUnit);
   const change = percent !== null && sameTop ? 0 : percent;
-  return { unit, empty: sets.length === 0, periods, current, previous, change };
+  const currentEnd = shift(currentStart, period, 1);
+  const record = metric === 'max'
+    && isRecordFigure(entries, history, { from: currentStart, to: currentEnd, unit, value: current, displayUnit });
+  return { unit, empty: sets.length === 0, periods, current, previous, change, record };
 };
 
 export const progressDisplayValue = (value: number, unit: string, locale: Locale = DEFAULT_LOCALE, metric: Metric = 'volume') => {
@@ -126,8 +147,6 @@ export const periodLabel = (start: Date, previousStart: Date | null | undefined,
 export const periodAriaLabel = (start: Date, period: Period, locale: Locale = DEFAULT_LOCALE) => (period === 'month'
   ? start.toLocaleDateString(LOCALE_TAG[locale.lang], { month: 'long', year: 'numeric' })
   : textsOf(locale).progress.weekOf(shortDay(start, locale)));
-
-const newestFirst = (a: Pick<Session, 'date'>, b: Pick<Session, 'date'>) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
 
 export const recentSessions = (entries: ExerciseEntry[], limit = 10) => entries
   .filter(({ session, exerciseId }) => doneSets(session.exercises[exerciseId]).length > 0)

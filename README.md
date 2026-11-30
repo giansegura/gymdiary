@@ -41,6 +41,8 @@ of websites you haven't opened in a while, but installed apps are exempt.
   duplicating a plan.
 - Notes per exercise, shown with their date the next time you do it.
 - Saved workouts can be corrected or deleted from Progress.
+- A “Record” badge in the workout summary and in Progress when you lift more
+  than ever (or do more reps with body weight).
 - Spanish and English, with kg or lb. Each workout keeps the unit it was
   logged in and weights are converted when shown (rounded to real plates), so
   switching units never changes what you logged.

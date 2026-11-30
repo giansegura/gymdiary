@@ -2,7 +2,7 @@ import type { Plan, Session } from '../lib/types.ts';
 import { LOCALE_TAG } from '../i18n/langs.ts';
 import { useLocale } from '../i18n/context.ts';
 import { formatShortDate } from '../lib/format.ts';
-import { exerciseEntries } from '../lib/exerciseHistory.ts';
+import { allEntries, exerciseEntries } from '../lib/exerciseHistory.ts';
 import {
   formatChange,
   formatProgressValue,
@@ -61,9 +61,10 @@ export const ProgressChart = ({
 }: Props) => {
   const locale = useLocale();
   const { t } = locale;
-  const options = { period, metric, now, displayUnit: locale.unit };
+  const history = allEntries(sessions, plans, planId, exercise);
+  const options = { period, metric, now, displayUnit: locale.unit, history };
   const entries = exerciseEntries(sessions, plans, planId, exercise);
-  const { unit, empty, periods, current, change } = progressSeries(entries, exercise, options);
+  const { unit, empty, periods, current, change, record } = progressSeries(entries, exercise, options);
   const peak = Math.max(...periods.map(p => p.value));
   const text = period === 'week'
     ? { label: t.progress.thisWeek, empty: t.progress.noWorkoutsWeek }
@@ -100,11 +101,16 @@ export const ProgressChart = ({
             <p className={`stat-value${current === 0 ? ' none' : ''}`}>
               <span>{current === 0 ? text.empty : formatProgressValue(current, unit, locale, metric)}</span>
             </p>
-            {change !== null && (
-              <p className={`progress-change ${changeClass(change)}`}>
-                <span>{formatChange(change, locale)}</span>
-                <span className="progress-change-text">{period === 'week' ? t.progress.sinceLastWeek : t.progress.sinceLastMonth}</span>
-              </p>
+            {(record || change !== null) && (
+              <div className="stat-line">
+                {record && <span className="badge">{t.common.record}</span>}
+                {change !== null && (
+                  <p className={`progress-change ${changeClass(change)}`}>
+                    <span>{formatChange(change, locale)}</span>
+                    <span className="progress-change-text">{period === 'week' ? t.progress.sinceLastWeek : t.progress.sinceLastMonth}</span>
+                  </p>
+                )}
+              </div>
             )}
           </div>
           <ol className="progress-bars" role="list" aria-label={t.progress.evolution}>

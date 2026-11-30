@@ -207,7 +207,8 @@ describe('App en inglés · entreno en lb', () => {
     await user.type(weightField(), '145');
     await user.click(screen.getByRole('button', { name: 'Mark set 1 of Squat' }));
     await user.click(screen.getByRole('button', { name: 'Finish' }));
-    expect(document.querySelector('.summary-head .badge')!.textContent).toBe('+7.5 lb');
+    expect(document.querySelector('.summary-head .badge.outline')!.textContent).toBe('+7.5 lb');
+    expect(document.querySelector('.summary-head .badge:not(.outline)')!.textContent).toBe('Record');
   });
 });
 
