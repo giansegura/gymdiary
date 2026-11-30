@@ -125,6 +125,24 @@ describe('createInstallPrompt · pedir la instalación', () => {
     expect(newer.prompt).toHaveBeenCalledOnce();
   });
 
+  it('si se cancela no vuelve a usar el mismo aviso durante el segundo de espera', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { win, store } = setUp();
+    const used = promptEvent('dismissed');
+    win.dispatchEvent(used.event);
+    await store.ask();
+    await expect(store.ask()).resolves.toBeUndefined();
+    expect(used.prompt).toHaveBeenCalledOnce();
+    expect(error).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(999);
+    expect(store.available()).toBe(true);
+    const newer = promptEvent();
+    win.dispatchEvent(newer.event);
+    await store.ask();
+    expect(newer.prompt).toHaveBeenCalledOnce();
+    expect(used.prompt).toHaveBeenCalledOnce();
+  });
+
   it('dos peticiones seguidas abren un solo diálogo y acaban a la vez', async () => {
     const { win, store } = setUp();
     let choose: (choice: { outcome: 'accepted' }) => void = () => {};

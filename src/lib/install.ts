@@ -14,6 +14,7 @@ export const isIos = (nav: Navigator) =>
 export const createInstallPrompt = (win: Window) => {
   const listeners = new Set<() => void>();
   let asking: Promise<void> | null = null;
+  let used: InstallPromptEvent | null = null;
 
   const notify = () => listeners.forEach(listener => listener());
 
@@ -63,7 +64,10 @@ export const createInstallPrompt = (win: Window) => {
     available: () => !!win.repsInstallPrompt && !isStandalone(win),
     ask: () => {
       const event = win.repsInstallPrompt;
-      if (!asking && event) asking = show(event).finally(() => { asking = null; });
+      if (!asking && event && event !== used) {
+        used = event;
+        asking = show(event).finally(() => { asking = null; });
+      }
       return asking ?? Promise.resolve();
     },
   };
