@@ -12,6 +12,7 @@ describe('ErrorBoundary', () => {
     render(<ErrorBoundary><Broken /></ErrorBoundary>);
     expect(screen.getByRole('button', { name: 'Descargar datos' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Recargar' })).toBeTruthy();
+    expect(screen.getAllByRole('main')).toHaveLength(1);
     vi.restoreAllMocks();
   });
 });

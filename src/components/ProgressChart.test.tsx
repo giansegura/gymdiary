@@ -253,3 +253,15 @@ describe('ProgressChart · en libras', () => {
     expect(document.querySelector('.recent-sets')!.textContent).toBe('140 lb × 8');
   });
 });
+
+describe('ProgressChart · nivel del título', () => {
+  it.each([
+    [undefined, 3],
+    [2, 2],
+    [3, 3],
+  ] as const)('con level %s «Últimas sesiones» es un título de nivel %i', (level, expected) => {
+    renderChart({ level });
+    expect(screen.getByRole('heading', { level: expected, name: 'Últimas sesiones' })).toBeTruthy();
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
+  });
+});

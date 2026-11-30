@@ -61,12 +61,13 @@ export const es = {
     exercises: 'Ejercicios',
     previous: 'Ejercicio anterior',
     nextExercise: 'Ejercicio siguiente',
-    position: (position: string) => `Ejercicio ${position}. Ver todos los ejercicios`,
+    position: (position: string, count: number) => `${count === 1 ? 'Ejercicio' : 'Ejercicios'} ${position}. Ver todos los ejercicios`,
     exitTitle: '¿Salir sin guardar?',
     exitText: (done: number, markedSets: string) => (done > 0
       ? `Se perderá este entreno, con ${markedSets}.`
       : 'Se perderá este entreno.'),
     keepTraining: 'Seguir entrenando',
+    nowOn: (names: string, position: string, count: number) => `Ahora: ${names}. ${count === 1 ? 'Ejercicio' : 'Ejercicios'} ${position}`,
     positionOne: (n: number, total: number) => `${n} de ${total}`,
     positionRange: (first: number, last: number, total: number) =>
       `${first} ${last - first === 1 ? 'y' : 'a'} ${last} de ${total}`,
@@ -103,7 +104,7 @@ export const es = {
     missingReps: 'Faltan las repeticiones',
     notWeight: 'Ese peso no es un número',
     bodyWeight: 'Peso corporal',
-    useBodyWeight: (n: number) => `Serie ${n}: usar peso corporal`,
+    useBodyWeight: (n: number, name: string) => `PC: usar peso corporal en la serie ${n} de ${name}`,
     weight: (name: string, n: number, unit: Unit) => `${name}, serie ${n}, peso en ${unit === 'kg' ? 'kilos' : 'libras'}`,
     repsLabel: (name: string, n: number, target: string) =>
       `${name}, serie ${n}, repeticiones${target ? `, objetivo ${target}` : ''}`,
@@ -231,7 +232,6 @@ export const es = {
     thisDay: 'este día',
     deleteTitle: (label: string) => `¿Borrar «${label}»?`,
     deleteConfirm: 'Borrar día',
-    edit: (name: string) => `Editar ${name}`,
     up: (name: string) => `Subir ${name}`,
     down: (name: string) => `Bajar ${name}`,
     removeWarning: (n: number) =>

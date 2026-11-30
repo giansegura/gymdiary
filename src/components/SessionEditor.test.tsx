@@ -222,7 +222,7 @@ describe('SessionEditor', () => {
   it('el peso corporal quita el texto', async () => {
     const { user, onSave } = renderEditor({ exercise: { ...squat, allowBW: true } });
     await typeOver(user, weight(2), '62,,5');
-    await user.click(button('Serie 2: usar peso corporal'));
+    await user.click(button('PC: usar peso corporal en la serie 2 de Sentadilla'));
     expect(message()).toBe('');
     await user.click(button('Guardar cambios'));
     expect(onSave.mock.calls[0][0].exercises.squat[2].weight).toBe('PC');
@@ -425,8 +425,8 @@ describe('SessionEditor', () => {
   it('con peso corporal admitido lo ofrece en todas las series', async () => {
     const { user, onSave } = renderEditor({ exercise: { ...squat, allowBW: true } });
     expect(screen.getAllByRole('button', { name: /usar peso corporal/ })).toHaveLength(3);
-    await user.click(button('Serie 1: usar peso corporal'));
-    expect(button('Serie 1: usar peso corporal').getAttribute('aria-pressed')).toBe('true');
+    await user.click(button('PC: usar peso corporal en la serie 1 de Sentadilla'));
+    expect(button('PC: usar peso corporal en la serie 1 de Sentadilla').getAttribute('aria-pressed')).toBe('true');
     await user.click(button('Guardar cambios'));
     expect(onSave.mock.calls[0][0].exercises.squat[1].weight).toBe('PC');
   });
@@ -434,7 +434,7 @@ describe('SessionEditor', () => {
   it('quitar el peso corporal deja el peso vacío aunque se borre lo que se escriba', async () => {
     const bodyWeight = { ...session, exercises: { squat: { 1: { weight: 'PC', reps: '8', done: true } } } };
     const { user, onSave } = renderEditor({ session: bodyWeight, exercise: { ...squat, allowBW: true }, unit: 'lb', lang: 'en' });
-    await user.click(button('Set 1: use body weight'));
+    await user.click(button('BW: use body weight for set 1 of Sentadilla'));
     const field = input('Sentadilla, set 1, weight in pounds');
     await user.type(field, '5');
     await user.clear(field);
@@ -464,7 +464,7 @@ describe('SessionEditor', () => {
   it('al quitar y poner el peso corporal el foco se queda en la serie', async () => {
     const bodyWeight = { ...session, exercises: { squat: { 1: { weight: 'PC', reps: '8', done: true } } } };
     const { user } = renderEditor({ session: bodyWeight, exercise: { ...squat, allowBW: true } });
-    const toggle = () => button('Serie 1: usar peso corporal');
+    const toggle = () => button('PC: usar peso corporal en la serie 1 de Sentadilla');
     toggle().focus();
     await user.keyboard('{Enter}');
     expect(weight(1).value).toBe('');
@@ -482,9 +482,9 @@ describe('SessionEditor', () => {
     };
     const { user, onSave } = renderEditor({ session: mixed });
     expect(screen.getAllByRole('button', { name: /usar peso corporal/ })).toHaveLength(1);
-    await user.click(button('Serie 1: usar peso corporal'));
-    expect(document.activeElement).toBe(button('Serie 1: usar peso corporal'));
-    await user.click(button('Serie 1: usar peso corporal'));
+    await user.click(button('PC: usar peso corporal en la serie 1 de Sentadilla'));
+    expect(document.activeElement).toBe(button('PC: usar peso corporal en la serie 1 de Sentadilla'));
+    await user.click(button('PC: usar peso corporal en la serie 1 de Sentadilla'));
     await user.click(button('Guardar cambios'));
     expect(onSave).not.toHaveBeenCalled();
   });

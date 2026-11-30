@@ -298,3 +298,40 @@ describe('WorkoutSummary · fecha y tiempo', () => {
     expect(screen.getByText('series hechas')).toBeTruthy();
   });
 });
+
+describe('WorkoutSummary · cifras que no caben', () => {
+  const classes = (element: Element) => [...element.classList].filter(name => name !== 'tile-value');
+
+  it.each([
+    [3599, []],
+    [3600, ['long']],
+    [3905, ['long']],
+  ])('con %i segundos el tiempo se marca así: %j', (seconds, expected) => {
+    renderSummary('60', '60', 'kg', 'en', Date.now() - seconds * 1000);
+    expect(classes(screen.getByRole('timer', { name: 'Total time' }))).toEqual(expected);
+  });
+
+  it.each([
+    [15, 15, []],
+    [9, 105, []],
+    [10, 105, ['wide']],
+    [100, 105, ['wide']],
+  ])('con %i de %i series se marcan así: %j', (completed, total, expected) => {
+    window.scrollTo = vi.fn();
+    render(
+      <WorkoutSummary
+        day={day}
+        workout={{ squat: { 1: done('60') } }}
+        sessions={[]}
+        plans={[]}
+        planId="p1"
+        startedAt={Date.now()}
+        completed={completed}
+        total={total}
+        onBack={vi.fn()}
+        onSave={vi.fn()}
+      />,
+    );
+    expect(classes(screen.getByText(`${completed}/${total}`))).toEqual(expected);
+  });
+});

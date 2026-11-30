@@ -56,6 +56,6 @@ test('los selectores se pulsan bien con el dedo', async ({ page }) => {
   await page.getByRole('button', { name: 'Progreso', exact: true }).click();
   for (const name of ['Semana', 'Mes', 'Volumen', 'Peso máx.']) {
     const box = await page.getByRole('button', { name, exact: true }).boundingBox();
-    expect(box.height).toBeGreaterThanOrEqual(40);
+    expect(box.height).toBeGreaterThanOrEqual(44);
   }
 });

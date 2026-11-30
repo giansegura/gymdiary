@@ -24,7 +24,8 @@ function IndexRow({ exercise, number, workout, current, onPick }: IndexRowProps)
         <span className="index-target">{exercise.sets} × {exercise.reps}</span>
       </span>
       {current && <span className="badge">{t.index.now}</span>}
-      <span className="index-count" aria-label={t.index.count(done, exercise.sets)}>{done}/{exercise.sets}</span>
+      <span className="index-count" aria-hidden="true">{done}/{exercise.sets}</span>
+      <span className="sr-only">{t.index.count(done, exercise.sets)}</span>
       {complete && <Icon name="check" size={20} strokeWidth={3.5} />}
     </button>
   );

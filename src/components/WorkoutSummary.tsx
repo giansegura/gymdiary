@@ -30,7 +30,9 @@ const TimeTile = ({ seconds }: { seconds: number }) => {
   if (isLongWorkout(seconds)) return null;
   return (
     <div className="tile">
-      <span className="tile-value" role="timer" aria-label={t.summary.timer}>{formatElapsed(seconds)}</span>
+      <span className={`tile-value${seconds >= 3600 ? ' long' : ''}`} role="timer" aria-label={t.summary.timer}>
+        {formatElapsed(seconds)}
+      </span>
       <span className="tile-label">{t.summary.totalTime}</span>
     </div>
   );
@@ -68,6 +70,7 @@ export function WorkoutSummary(props: Props) {
   const title = useRef<HTMLHeadingElement>(null);
   const saved = props.savedAt !== undefined;
   const left = total - completed;
+  const count = `${completed}/${total}`;
   const rows = day.exercises
     .map(exercise => ({ exercise, sets: doneSets(workout[exercise.id]) }))
     .filter(row => row.sets.length > 0);
@@ -96,7 +99,7 @@ export function WorkoutSummary(props: Props) {
         </div>
         <div className="tiles">
           <div className="tile">
-            <span className="tile-value">{completed}/{total}</span>
+            <span className={`tile-value${count.length > 5 ? ' wide' : ''}`}>{count}</span>
             <span className="tile-label">{t.summary.setsDone}</span>
           </div>
           {saved

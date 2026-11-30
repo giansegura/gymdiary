@@ -42,6 +42,7 @@ type Props = {
   metric: Metric;
   onPeriodChange: (period: Period) => void;
   onMetricChange: (metric: Metric) => void;
+  level?: 2 | 3;
   onOpenSession?: (session: Session, exerciseId: string, opener: HTMLElement) => void;
   now?: Date;
 };
@@ -56,11 +57,13 @@ export const ProgressChart = ({
   metric,
   onPeriodChange,
   onMetricChange,
+  level = 3,
   onOpenSession,
   now = new Date(),
 }: Props) => {
   const locale = useLocale();
   const { t } = locale;
+  const Heading = level === 2 ? 'h2' : 'h3';
   const history = allEntries(sessions, plans, planId, exercise);
   const options = { period, metric, now, displayUnit: locale.unit, history };
   const entries = exerciseEntries(sessions, plans, planId, exercise);
@@ -135,7 +138,7 @@ export const ProgressChart = ({
       )}
       {recent.length > 0 && (
         <section className="recent">
-          <h3 className="kicker">{t.progress.recent}</h3>
+          <Heading className="kicker">{t.progress.recent}</Heading>
           {onOpenSession && <p className="page-hint">{t.progress.recentHint}</p>}
           {recent.map((entry, i) => {
             const key = `${entry.date}:${i}`;

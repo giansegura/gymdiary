@@ -1,6 +1,6 @@
 import type { Day, Exercise, Notes, Plan, Session, Workout as WorkoutData } from '../lib/types.ts';
 import type { Metric, Period } from '../lib/progress.ts';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '../i18n/context.ts';
 import { exerciseEntries, fillSets, lastNote, lastTime } from '../lib/exerciseHistory.ts';
 import { missingFields, type Field } from '../lib/logSet.ts';
@@ -11,6 +11,7 @@ import { ConfirmSheet } from './ConfirmSheet.tsx';
 import { ExerciseMore } from './ExerciseMore.tsx';
 import { ExerciseNoteEditor } from './ExerciseNoteEditor.tsx';
 import { Icon } from './Icon.tsx';
+import { ignoreHeldEnter } from './ignoreHeldEnter.ts';
 import { ProgressSheet } from './ProgressSheet.tsx';
 import { SetTable } from './SetTable.tsx';
 import { useBack } from './useBack.ts';
@@ -101,7 +102,7 @@ const RestTimer = ({ startedAt, alertSeconds, onRestart }: RestTimerProps) => {
   }, [onRestart]);
 
   return (
-    <div className={`rest${running ? '' : ' idle'}${over ? ' over' : ''}`}>
+    <div className={`rest${running ? '' : ' idle'}${over ? ' over' : ''}${elapsed >= 3600 ? ' long' : ''}`}>
       <span role="timer" aria-label={t.workout.rest} className="rest-time">{formatElapsed(elapsed)}</span>
       <button className="rest-restart" aria-label={t.workout.restartRest} onClick={onRestart}>
         <Icon name="restart" size={20} />
@@ -190,9 +191,20 @@ export function Workout({
   const closeSheet = useCallback(() => setSheet(null), []);
   const activeRow = useRef<HTMLDivElement>(null);
   const exitRef = useRef<HTMLButtonElement>(null);
-  const shownGroup = useRef(groupIndex);
+  const shownGroup = useRef<number | null>(null);
+  const finishRef = useRef<HTMLButtonElement>(null);
+  const positionRef = useRef<HTMLButtonElement>(null);
+  const footRef = useRef<HTMLElement>(null);
+  const [focusRequest, setFocusRequest] = useState(0);
+  const [moved, setMoved] = useState(false);
+  const requestFocus = () => setFocusRequest(count => count + 1);
 
-  useBack(finishing ? () => setFinishing(false) : () => setSheet({ type: 'exit', opener: exitRef.current! }));
+  const leaveSummary = () => {
+    setFinishing(false);
+    requestFocus();
+  };
+
+  useBack(finishing ? leaveSummary : () => setSheet({ type: 'exit', opener: exitRef.current! }));
 
   useEffect(() => {
     primeAudio();
@@ -249,6 +261,11 @@ export function Workout({
     leaveGroup();
     setAttempt(null);
     setGroupIndex(index);
+    setMoved(true);
+  };
+
+  const stepTo = (index: number) => {
+    if (index >= 0 && index < groups.length) showGroup(index);
   };
 
   const showSummary = () => {
@@ -274,6 +291,13 @@ export function Workout({
     return () => window.removeEventListener('resize', reveal);
   }, [attempt, unreadableHere]);
 
+  useLayoutEffect(() => {
+    const measureFoot = () => footRef.current?.parentElement?.style.setProperty('--foot', `${footRef.current.offsetHeight}px`);
+    measureFoot();
+    window.addEventListener('resize', measureFoot);
+    return () => window.removeEventListener('resize', measureFoot);
+  });
+
   useEffect(() => {
     if (shownGroup.current !== groupIndex) {
       shownGroup.current = groupIndex;
@@ -282,6 +306,12 @@ export function Workout({
     }
     activeRow.current?.scrollIntoView?.({ block: 'nearest' });
   }, [groupIndex, pendingKey]);
+
+  useEffect(() => {
+    activeRow.current?.scrollIntoView?.({ block: 'nearest' });
+    const target = activeRow.current?.querySelector<HTMLButtonElement>('.set-check') ?? finishRef.current ?? positionRef.current;
+    target?.focus({ preventScroll: true });
+  }, [focusRequest]);
 
   const toggleDone = (exercise: Exercise, set: number) => {
     const step = { exercise, set };
@@ -295,6 +325,7 @@ export function Workout({
       [exercise.id]: { ...currentWorkout[exercise.id], [set]: { ...currentWorkout[exercise.id]?.[set], done: true } },
     };
     onToggleDone(exercise.id, set, restAfterStep(group, step, after));
+    requestFocus();
     if (pendingStep(group, after)) return;
     const next = nextGroupIndex(groups, after, groupIndex);
     if (next !== null) showGroup(next);
@@ -311,7 +342,7 @@ export function Workout({
         startedAt={startedAt}
         completed={completed}
         total={total}
-        onBack={() => setFinishing(false)}
+        onBack={leaveSummary}
         onSave={onFinish}
       />
     );
@@ -367,32 +398,39 @@ export function Workout({
           />
         ))}
         <span className="sr-only" aria-live="polite">{t.workout.setsDone(completed, total)}</span>
+        <span className="sr-only" aria-live="polite">
+          {moved ? t.workout.nowOn(group.exercises.map(exercise => exercise.name).join(` ${t.common.and} `), position, group.exercises.length) : ''}
+        </span>
       </main>
-      <footer className="workout-foot">
+      <footer ref={footRef} className="workout-foot">
         {completed === total && (
-          <button className="btn primary big" onClick={showSummary}>{t.workout.finishWorkout}</button>
+          <button ref={finishRef} className="btn primary big" onClick={showSummary} onKeyDown={ignoreHeldEnter}>
+            {t.workout.finishWorkout}
+          </button>
         )}
         <nav className="workout-nav" aria-label={t.workout.exercises}>
           <button
             className="nav-btn"
             aria-label={t.workout.previous}
-            disabled={groupIndex === 0}
-            onClick={() => showGroup(groupIndex - 1)}
+            aria-disabled={groupIndex === 0}
+            onClick={() => stepTo(groupIndex - 1)}
           >
             <Icon name="left" size={24} strokeWidth={2.6} />
           </button>
           <button
+            ref={positionRef}
             className="nav-position"
-            aria-label={t.workout.position(position)}
+            aria-label={t.workout.position(position, group.exercises.length)}
             onClick={(e) => setSheet({ type: 'index', opener: e.currentTarget })}
+            onKeyDown={ignoreHeldEnter}
           >
             {position}
           </button>
           <button
             className="nav-btn"
             aria-label={t.workout.nextExercise}
-            disabled={groupIndex === groups.length - 1}
-            onClick={() => showGroup(groupIndex + 1)}
+            aria-disabled={groupIndex === groups.length - 1}
+            onClick={() => stepTo(groupIndex + 1)}
           >
             <Icon name="right" size={24} strokeWidth={2.6} />
           </button>
@@ -419,6 +457,7 @@ export function Workout({
           onPick={(index) => {
             showGroup(index);
             closeSheet();
+            requestFocus();
           }}
           onClose={closeSheet}
         />

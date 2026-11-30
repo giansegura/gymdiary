@@ -9,5 +9,6 @@ describe('UpdateRequired', () => {
     expect(screen.getByText('Tus datos son de una versión más nueva de Reps. Recarga para actualizar la app.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Recargar' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Descargar datos' })).toBeTruthy();
+    expect(screen.getAllByRole('main')).toHaveLength(1);
   });
 });

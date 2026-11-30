@@ -638,7 +638,7 @@ export default function App({ lang = 'es' }: Props) {
   if (!ready) {
     return (
       <LocaleContext.Provider value={{ ...locale, t }}>
-        <div className="app" />
+        <main className="app" />
         {unitSheet}
         {confirmSheet}
       </LocaleContext.Provider>
@@ -646,10 +646,12 @@ export default function App({ lang = 'es' }: Props) {
   }
 
   const tabbed = isTab(view);
+  const inWorkout = view === 'workout' || view === 'saved';
+  const Page = inWorkout ? 'div' : 'main';
 
   return (
     <LocaleContext.Provider value={{ ...locale, t }}>
-      <div className={`app${tabbed ? ' with-tabs' : ''}${view === 'workout' || view === 'saved' ? ' app-workout' : ''}`}>
+      <Page className={`app${tabbed ? ' with-tabs' : ''}${inWorkout ? ' app-workout' : ''}`}>
         {view === 'home' && (
           <Home
             plan={plan}
@@ -776,7 +778,7 @@ export default function App({ lang = 'es' }: Props) {
             onRemove={removePlanExercise}
           />
         )}
-      </div>
+      </Page>
       {tabbed && <TabBar view={view} onChange={setView} />}
       <Toast msg={toast.msg} visible={toast.visible} />
       {confirmSheet}

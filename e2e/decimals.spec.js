@@ -242,11 +242,13 @@ for (const [lang, app] of Object.entries(APPS)) {
       });
     }
 
-    test('si el ✓ no saca del campo, seguir tecleando mal no deshace el peso marcado', async ({ page }) => {
+    test('si el ✓ no saca del campo, volver a él y teclear mal no deshace el peso marcado', async ({ page }) => {
       await startFilled(page, '60');
       await type(page, field(page), '65');
       await check(page).evaluate(button => button.click());
-      await expect(field(page)).toBeFocused();
+      await expect(page.locator('.set-check[aria-current=step]')).toBeFocused();
+      await field(page).focus();
+      await page.keyboard.press('End');
       await page.keyboard.type(',,5');
       await expect(notice(page)).toHaveText(app.notWeight);
       expect((await stored(page, 'reps-wip')).workout.squat['1']).toEqual({ weight: '65', reps: '8', done: true });

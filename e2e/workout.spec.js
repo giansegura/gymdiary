@@ -114,6 +114,8 @@ test('las flechas y el índice pasan de un ejercicio a otro', async ({ page }) =
   await page.getByRole('dialog', { name: 'Ejercicios de hoy' }).getByRole('button', { name: /Sentadilla/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Sentadilla' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ejercicio anterior' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Ejercicio anterior' })).toHaveCSS('cursor', 'not-allowed');
+  await expect(page.getByRole('button', { name: 'Ejercicio siguiente' })).toHaveCSS('cursor', 'pointer');
 });
 
 test('la superserie enseña los dos ejercicios y va alternando la serie que toca', async ({ page }) => {
@@ -121,7 +123,7 @@ test('la superserie enseña los dos ejercicios y va alternando la serie que toca
   await page.getByRole('button', { name: 'Planes', exact: true }).click();
   await page.getByRole('button', { name: 'Editar Full Body' }).click();
   await page.getByRole('button', { name: /^Día 1/ }).click();
-  await page.getByRole('button', { name: 'Editar Press de banca' }).click();
+  await page.getByRole('button', { name: /^2 Press de banca / }).click();
   await page.getByRole('combobox', { name: 'Superserie con' }).selectOption({ label: 'Sentadilla' });
   await page.getByRole('button', { name: 'Menos descanso' }).click();
   await expect(page.getByRole('group', { name: 'Aviso de descanso' }).getByRole('status')).toHaveText('1:45');
@@ -134,7 +136,7 @@ test('la superserie enseña los dos ejercicios y va alternando la serie que toca
   await page.getByRole('button', { name: 'Empezar entreno' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Superserie · ronda 1 de 3' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Sentadilla', 'Press de banca']);
-  await expect(page.getByRole('button', { name: 'Ejercicio 1 y 2 de 5. Ver todos los ejercicios' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ejercicios 1 y 2 de 5. Ver todos los ejercicios' })).toBeVisible();
   await expect(nextUp(page)).toHaveAccessibleName('Marcar serie 1 de Sentadilla');
   await page.setViewportSize({ width: 390, height: 560 });
   await logSet(page);
@@ -189,7 +191,7 @@ test('en móvil el descanso arranca al marcar una serie y se reinicia con el bot
   ];
   for (const target of targets) {
     const box = await target.boundingBox();
-    expect(Math.min(box.width, box.height), await target.getAttribute('aria-label')).toBeGreaterThanOrEqual(44);
+    expect(Math.min(box.width, box.height), await target.getAttribute('aria-label')).toBeGreaterThanOrEqual(48);
   }
 });
 

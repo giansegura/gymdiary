@@ -22,7 +22,7 @@ describe('PlanDay · ejercicios', () => {
   it('los lista con sus series y abre cada uno en su pantalla', async () => {
     const onOpenExercise = vi.fn();
     renderDay({ onOpenExercise });
-    const squat = screen.getByRole('button', { name: 'Editar Sentadilla' });
+    const squat = screen.getByRole('button', { name: '1 Sentadilla 3 × 8' });
     expect(squat.textContent).toContain('3 × 8');
     await userEvent.setup().click(squat);
     expect(onOpenExercise).toHaveBeenCalledWith('e1');
@@ -31,9 +31,9 @@ describe('PlanDay · ejercicios', () => {
   it('agrupa los que van en superserie', () => {
     renderDay();
     const group = screen.getByText('Superserie').parentElement!;
-    expect(within(group).getByRole('button', { name: 'Editar Gemelo' })).toBeTruthy();
-    expect(within(group).getByRole('button', { name: 'Editar Abdominales' })).toBeTruthy();
-    expect(within(group).queryByRole('button', { name: 'Editar Sentadilla' })).toBeNull();
+    expect(within(group).getByRole('button', { name: '2 Gemelo 3 × 8' })).toBeTruthy();
+    expect(within(group).getByRole('button', { name: '3 Abdominales 3 × 8' })).toBeTruthy();
+    expect(within(group).queryByRole('button', { name: '1 Sentadilla 3 × 8' })).toBeNull();
   });
 
   it('reordena con las flechas, sin salirse de la lista', async () => {

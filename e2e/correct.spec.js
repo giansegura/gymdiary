@@ -343,7 +343,7 @@ test('con el teclado el foco no se pierde al borrar ni al cambiar el peso corpor
   await openProgress(page);
   await page.getByRole('combobox', { name: 'Ejercicio' }).selectOption('day1:pullup');
   await rows(page).nth(1).press('Enter');
-  const toggle = sheet(page).getByRole('button', { name: 'Serie 1: usar peso corporal' });
+  const toggle = sheet(page).getByRole('button', { name: /^PC: usar peso corporal en la serie 1 de / });
   await toggle.press('Enter');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect(toggle).toBeFocused();
