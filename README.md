@@ -35,6 +35,10 @@ of websites you haven't opened in a while, but installed apps are exempt.
 - **Back up regularly:** Plans → *Exportar copia* (*Export backup* in English)
   saves a JSON file; *Importar copia* (*Import backup*) restores it (replacing
   current data). Use it to move to a new phone too.
+- Reps is used in one window at a time, whether a browser tab or the installed
+  app. If you open it somewhere else, that window offers *Use here* (*Usar aquí*
+  in Spanish) and the other one pauses, so no window can overwrite what you
+  saved in another.
 
 ## Features
 
