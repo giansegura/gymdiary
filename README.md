@@ -48,8 +48,8 @@ of websites you haven't opened in a while, but installed apps are exempt.
   switching units never changes what you logged.
 - A rest timer that starts on its own after each set and alerts you with a
   sound, and with a vibration where the browser allows it.
-- An unfinished workout, with its rest timer running, is kept if you close the
-  app.
+- An unfinished workout is kept if you close the app. Its rest timer keeps
+  counting, but there is no alert while the app is closed.
 
 ## Development
 
