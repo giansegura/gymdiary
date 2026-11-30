@@ -6,6 +6,7 @@ export const en: Messages = {
     cancel: 'Cancel',
     close: 'Close',
     bodyWeight: 'BW',
+    record: 'Record',
     unnamed: 'Untitled',
     today: 'today',
     yesterday: 'yesterday',

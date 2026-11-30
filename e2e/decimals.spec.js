@@ -349,6 +349,7 @@ for (const [lang, app] of Object.entries(APPS)) {
   test(`app en ${lang}: una copia con «64,5» se lee bien y no se reescribe`, async ({ page }) => {
     const shown = `64${app.decimal}5`;
     const session = earlier('64,5');
+    await page.clock.setFixedTime(new Date('2026-11-26T10:00:00.000Z'));
     await open(page, lang, {});
     await tab(page, app.plans);
     const plans = {

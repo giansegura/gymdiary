@@ -168,6 +168,50 @@ describe('ProgressChart', () => {
   });
 });
 
+describe('ProgressChart · récord', () => {
+  const badge = () => document.querySelector('.stat .badge')?.textContent ?? null;
+
+  it('con peso máximo lo enseña junto al cambio', () => {
+    renderChart({ metric: 'max' });
+    expect(badge()).toBe('Récord');
+    expect([...document.querySelector('.stat-line')!.children].map(child => child.className))
+      .toEqual(['badge', 'progress-change up']);
+  });
+
+  it('con volumen no lo enseña', () => {
+    renderChart();
+    expect(badge()).toBeNull();
+    expect(document.querySelector('.stat-line .progress-change')).toBeTruthy();
+  });
+
+  it('con récord y sin nada con qué comparar enseña solo la etiqueta', () => {
+    renderChart({ metric: 'max', sessions: [session(new Date(2026, 9, 6, 10), '50'), session(new Date(2026, 9, 19, 10), '60')] });
+    expect(badge()).toBe('Récord');
+    expect(document.querySelector('.progress-change')).toBeNull();
+  });
+
+  it('sin récord ni cambio no deja una línea vacía', () => {
+    renderChart({ metric: 'max', sessions: twoWeeks.slice(2) });
+    expect(badge()).toBeNull();
+    expect(document.querySelector('.stat-line')).toBeNull();
+  });
+
+  it('un mejor peso en otro plan con el mismo nombre lo quita', () => {
+    const other = {
+      id: 'p2',
+      name: 'Otro',
+      days: [{ id: 'd2', label: 'A', color: '#22c55e', exercises: [{ id: 'x1', name: 'Sentadilla', sets: 1, reps: '8' }] }],
+    };
+    const better: Session = {
+      ...session(new Date(2026, 9, 1, 10), '100'),
+      planId: 'p2',
+      exercises: { x1: { 1: { weight: '100', reps: '8', done: true } } },
+    };
+    renderChart({ metric: 'max', plans: [other], sessions: [better, ...twoWeeks] });
+    expect(badge()).toBeNull();
+  });
+});
+
 describe('ProgressChart · en libras', () => {
   const inLb = (props: Partial<ComponentProps<typeof ProgressChart>>) => render(
     <LocaleContext.Provider value={{ lang: 'en', unit: 'lb', t: en }}>
@@ -190,6 +234,11 @@ describe('ProgressChart · en libras', () => {
   it('no marca subida del peso máximo si en lb se ve el mismo número', () => {
     inLb({ sessions: [session(new Date(2026, 9, 13, 10), '60'), session(new Date(2026, 9, 19, 10), '60.4')] });
     expect(screen.getByText('= 0%')).toBeTruthy();
+  });
+
+  it('enseña el récord en inglés', () => {
+    inLb({ sessions: [session(new Date(2026, 9, 13, 10), '60'), session(new Date(2026, 9, 19, 10), '62.5')] });
+    expect(document.querySelector('.stat .badge')!.textContent).toBe('Record');
   });
 
   it('en inglés dice que no hay series con repeticiones', () => {

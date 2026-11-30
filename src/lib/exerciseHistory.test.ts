@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countedSets, exerciseEntries, fillSets, hasReps, lastNote, lastTime, type LastTime } from './exerciseHistory.ts';
+import { allEntries, countedSets, exerciseEntries, fillSets, hasReps, lastNote, lastTime, type LastTime } from './exerciseHistory.ts';
 import { recentSessions } from './progress.ts';
 import type { Plan, Session, SetEntry, Workout } from './types.ts';
 
@@ -270,5 +270,35 @@ describe('lastNote', () => {
     const twice = (day: number, notes: Record<string, string>) =>
       session(day, { a: { 1: done('60') }, b: { 1: done('60') } }, { notes, names: { a: 'Sentadilla', b: 'Sentadilla' } });
     expect(note([twice(1, { b: 'lento' }), twice(2, { b: 'lento' })])!.date).toBe(twice(1, {}).date);
+  });
+});
+
+describe('allEntries', () => {
+  const all = (sessions: Session[], exercise = squat, planId = 'p2', saved = plans) =>
+    allEntries(sessions, saved, planId, exercise).map(({ session: s, exerciseId }) => [s.date.slice(8, 10), exerciseId]);
+
+  const copied = { id: 'x1', name: 'Sentadilla' };
+
+  it('junta el historial propio y el del mismo nombre en otros planes, aunque ya haya propio', () => {
+    const log = [
+      session(1, { e1: { 1: done('100') } }),
+      session(2, { x1: { 1: done('60') } }, { planId: 'p2' }),
+      session(3, { x2: { 1: done('40') } }, { planId: 'p2' }),
+    ];
+    expect(exerciseEntries(log, plans, 'p2', copied)).toHaveLength(1);
+    expect(all(log, copied)).toEqual([['02', 'x1'], ['01', 'e1'], ['02', 'x1']]);
+  });
+
+  it('encuentra un ejercicio borrado por el nombre que guardó el entreno', () => {
+    const log = [session(1, { old: { 1: done('100') } }, { planId: 'gone', names: { old: ' sentadilla ' } })];
+    expect(all(log, copied)).toEqual([['01', 'old']]);
+  });
+
+  it.each(['', '   '])('con el nombre %j solo cuenta el propio', (name) => {
+    const log = [
+      session(1, { e1: { 1: done('100') } }, { names: { e1: name } }),
+      session(2, { x1: { 1: done('60') } }, { planId: 'p2' }),
+    ];
+    expect(all(log, { id: 'x1', name })).toEqual([['02', 'x1']]);
   });
 });

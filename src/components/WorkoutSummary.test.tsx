@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleContext } from '../i18n/context.ts';
 import { messages } from '../i18n/messages.ts';
-import type { Day, Session } from '../lib/types.ts';
+import type { Day, Plan, Session, SetEntry } from '../lib/types.ts';
 import type { Unit } from '../lib/units.ts';
 import { WorkoutSummary } from './WorkoutSummary.tsx';
 
@@ -13,23 +13,29 @@ const day: Day = {
   exercises: [{ id: 'squat', name: 'Squat', sets: 1, reps: '8' }],
 };
 
-const before = (weight: string): Session[] => [{
-  planId: 'p1',
-  dayId: 'd1',
-  date: '2026-10-01T10:00:00.000Z',
-  exercises: { squat: { 1: { weight, reps: '8', done: true } } },
-  notes: {},
-}];
+const done = (weight: string, reps = '8'): SetEntry => ({ weight, reps, done: true });
 
-const renderSummary = (last: string, now: string, unit: Unit = 'kg', lang: 'es' | 'en' = 'en', startedAt = Date.now()) => {
+const logged = (set: SetEntry, date = '2026-10-01', planId = 'p1', exerciseId = 'squat'): Session => ({
+  planId,
+  dayId: 'd1',
+  date: `${date}T10:00:00.000Z`,
+  exercises: { [exerciseId]: { 1: set } },
+  notes: {},
+});
+
+const before = (weight: string): Session[] => [logged(done(weight))];
+
+type Options = { sessions: Session[]; now: SetEntry; unit?: Unit; lang?: 'es' | 'en'; startedAt?: number; plans?: Plan[] };
+
+const renderWith = ({ sessions, now, unit = 'kg', lang = 'en', startedAt = Date.now(), plans = [] }: Options) => {
   window.scrollTo = vi.fn();
   return render(
     <LocaleContext.Provider value={{ lang, unit, t: messages[lang] }}>
       <WorkoutSummary
         day={day}
-        workout={{ squat: { 1: { weight: now, reps: '8', done: true } } }}
-        sessions={before(last)}
-        plans={[]}
+        workout={{ squat: { 1: now } }}
+        sessions={sessions}
+        plans={plans}
         planId="p1"
         startedAt={startedAt}
         completed={1}
@@ -41,7 +47,15 @@ const renderSummary = (last: string, now: string, unit: Unit = 'kg', lang: 'es' 
   );
 };
 
-const badge = (container: HTMLElement) => container.querySelector('.summary-head .badge')?.textContent ?? null;
+const renderSummary = (last: string, now: string, unit: Unit = 'kg', lang: 'es' | 'en' = 'en', startedAt = Date.now()) =>
+  renderWith({ sessions: before(last), now: done(now), unit, lang, startedAt });
+
+const badge = (container: HTMLElement) => container.querySelector('.summary-head .badge.outline')?.textContent ?? null;
+
+const record = (container: HTMLElement) => container.querySelector('.summary-head .badge:not(.outline)')?.textContent ?? null;
+
+const badges = (container: HTMLElement) =>
+  [...container.querySelectorAll('.summary-head .badge')].map(element => element.textContent);
 
 describe('WorkoutSummary · subidas', () => {
   it('no enseña una subida de menos de 0,1 kg', () => {
@@ -80,6 +94,52 @@ describe('WorkoutSummary · subidas', () => {
   });
 });
 
+describe('WorkoutSummary · récord', () => {
+  it.each([
+    ['es', ['Récord', '+2,5 kg']],
+    ['en', ['Record', '+2.5 kg']],
+  ] as const)('en %s pone «Récord» delante de la subida', (lang, texts) => {
+    expect(badges(renderSummary('60', '62.5', 'kg', lang).container)).toEqual(texts);
+  });
+
+  it('en lb marca el récord', () => {
+    expect(badges(renderSummary('62.5', '65', 'lb').container)).toEqual(['Record', '+5 lb']);
+  });
+
+  it('la primera vez no hay ninguna etiqueta', () => {
+    const { container } = renderWith({ sessions: [], now: done('62.5') });
+    expect(badges(container)).toEqual([]);
+    expect(container.querySelector('.badges')).toBeNull();
+  });
+
+  it('subir respecto a la última vez sin pasar el mejor enseña solo la subida', () => {
+    const sessions = [logged(done('70'), '2026-09-01'), logged(done('60'))];
+    expect(badges(renderWith({ sessions, now: done('65') }).container)).toEqual(['+5 kg']);
+  });
+
+  it('con peso corporal una repetición más es récord, sin subida', () => {
+    const { container } = renderWith({ sessions: [logged(done('PC', '10'))], now: done('PC', '11') });
+    expect(record(container)).toBe('Record');
+    expect(badge(container)).toBeNull();
+  });
+
+  it('un mejor peso de otro plan con el mismo nombre lo quita', () => {
+    const other: Plan = {
+      id: 'p2',
+      name: 'Otro',
+      days: [{ id: 'd2', label: 'A', color: '#22c55e', exercises: [{ id: 'x1', name: 'squat', sets: 1, reps: '8' }] }],
+    };
+    const sessions = [logged(done('100'), '2026-09-01', 'p2', 'x1'), logged(done('60'))];
+    const { container } = renderWith({ sessions, now: done('62.5'), plans: [other] });
+    expect(record(container)).toBeNull();
+    expect(badge(container)).toBe('+2.5 kg');
+  });
+
+  it('una serie hecha sin repeticiones no es récord', () => {
+    expect(record(renderWith({ sessions: before('60'), now: done('80', '') }).container)).toBeNull();
+  });
+});
+
 describe('WorkoutSummary · fecha y tiempo', () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -103,6 +163,16 @@ describe('WorkoutSummary · fecha y tiempo', () => {
   it('con 6 horas justas enseña el tiempo', () => {
     summaryAt(new Date(2026, 10, 29, 16), new Date(2026, 10, 29, 10));
     expect(screen.getByRole('timer', { name: 'Tiempo total' }).textContent).toBe('6:00:00');
+  });
+
+  it('el tiempo sigue corriendo y se quita al pasar las 6 horas', () => {
+    const { container } = summaryAt(new Date(2026, 10, 29, 15, 59, 58), new Date(2026, 10, 29, 10));
+    expect(screen.getByRole('timer').textContent).toBe('5:59:58');
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(screen.getByRole('timer').textContent).toBe('6:00:00');
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.queryByRole('timer')).toBeNull();
+    expect(container.querySelectorAll('.tile')).toHaveLength(1);
   });
 
   it('pasadas 6 horas no enseña el tiempo total', () => {

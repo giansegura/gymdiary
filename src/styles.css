@@ -364,7 +364,8 @@ ol, ul { list-style: none; }
   min-height: 64px; padding: 8px 0; border-top: 1px solid var(--line);
 }
 .summary-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.summary-name { font-size: 16px; font-weight: 600; color: var(--fg-2); }
+.summary-name { min-width: 0; overflow-wrap: anywhere; font-size: 16px; font-weight: 600; color: var(--fg-2); }
+.badges { display: flex; flex: none; gap: 6px; }
 .summary-sets { font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 28px; }
 
 /* Sheets */
@@ -503,7 +504,8 @@ a.seg-btn { display: flex; align-items: center; justify-content: center; text-de
 
 .stat-value { margin-top: 4px; font-family: var(--display); font-weight: 700; font-size: 72px; line-height: 1; font-variant-numeric: tabular-nums; }
 .stat-value.none { font-size: 32px; color: var(--fg-2); }
-.progress-change { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; margin-top: 6px; font-size: 16px; font-weight: 600; color: var(--fg-2); }
+.stat-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; }
+.progress-change { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; font-size: 16px; font-weight: 600; color: var(--fg-2); }
 .progress-change.up { color: var(--accent); }
 .progress-change-text { font-weight: 500; }
 

@@ -12,7 +12,9 @@ export type LastNote = { date: string; text: string };
 
 export type Fill = Record<number, { weight: string; reps: string }>;
 
-export const hasReps = (set: SetEntry | undefined) => parseInt(String(set?.reps ?? ''), 10) > 0;
+export const repsOf = (set: SetEntry | undefined) => parseInt(String(set?.reps ?? ''), 10);
+
+export const hasReps = (set: SetEntry | undefined) => repsOf(set) > 0;
 
 const counts = ([n, set]: [string, unknown]) => isSetKey(n) && isObject(set) && !!set.done && hasReps(set);
 
@@ -50,20 +52,33 @@ const namedEntries = (sessions: Session[], plans: Plan[], name: string) => {
     .map(exerciseId => ({ session, exerciseId })));
 };
 
+const ownEntries = (sessions: Session[], planId: string | undefined, exerciseId: string): ExerciseEntry[] => sessions
+  .filter(session => session.planId === planId && hasSets(session, exerciseId))
+  .map(session => ({ session, exerciseId }));
+
+const sameNameEntries = (sessions: Session[], plans: Plan[], exercise: Pick<Exercise, 'name'>) => {
+  const name = comparable(exercise.name);
+  return name ? namedEntries(sessions, plans, name) : [];
+};
+
 export const exerciseEntries = (
   sessions: Session[],
   plans: Plan[],
   planId: string | undefined,
   exercise: Pick<Exercise, 'id' | 'name'>,
 ): ExerciseEntry[] => {
-  const own = sessions
-    .filter(session => session.planId === planId && hasSets(session, exercise.id))
-    .map(session => ({ session, exerciseId: exercise.id }));
+  const own = ownEntries(sessions, planId, exercise.id);
   if (own.some(({ session, exerciseId }) => !isEmpty(countedSets(session, exerciseId)))) return own;
-  const name = comparable(exercise.name);
-  const named = name ? namedEntries(sessions, plans, name) : [];
+  const named = sameNameEntries(sessions, plans, exercise);
   return named.length > 0 ? named : own;
 };
+
+export const allEntries = (
+  sessions: Session[],
+  plans: Plan[],
+  planId: string | undefined,
+  exercise: Pick<Exercise, 'id' | 'name'>,
+): ExerciseEntry[] => [...ownEntries(sessions, planId, exercise.id), ...sameNameEntries(sessions, plans, exercise)];
 
 export const lastTime = (entries: ExerciseEntry[]) =>
   entries.reduce<LastTime | null>((latest, { session, exerciseId }) => {

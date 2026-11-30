@@ -10,7 +10,7 @@ import {
   progressUnitLabel,
   recentSessions,
 } from './progress.ts';
-import { exerciseEntries } from './exerciseHistory.ts';
+import { allEntries, exerciseEntries } from './exerciseHistory.ts';
 import type { Exercise, Session, SetEntry } from './types.ts';
 
 const now = new Date(2026, 9, 21, 12);
@@ -307,5 +307,147 @@ describe('progreso con entrenos en kg y en lb', () => {
       session(new Date(2026, 9, 13, 10), [set('', '200')]),
       session(new Date(2026, 9, 19, 10), [set('', '201')]),
     ], { metric: 'max' }).change).toBe(1);
+  });
+});
+
+describe('progressSeries · récord', () => {
+  const earlier = session(new Date(2026, 9, 13, 10), [set('60', '8')]);
+  const thisWeek = (weight: string, reps = '8', day = 19) => session(new Date(2026, 9, day, 10), [set(weight, reps)]);
+  const record = (
+    sessions: Session[],
+    options: Partial<Parameters<typeof progressSeries>[2]> = {},
+    ex: Pick<Exercise, 'reps'> = exercise,
+  ) => series(sessions, { metric: 'max', ...options }, ex).record;
+
+  it.each(['week', 'month'] as const)('con peso máximo marca el récord del periodo (%s)', (period) => {
+    expect(record([earlier, thisWeek('62.5')], { period })).toBe(true);
+  });
+
+  it('no lo marca junto al volumen', () => {
+    expect(record([earlier, thisWeek('62.5')], { metric: 'volume' })).toBe(false);
+  });
+
+  it('no lo marca sin entrenos este periodo', () => {
+    const result = series([earlier, session(new Date(2026, 9, 14, 10), [set('62.5', '8')])], { metric: 'max' });
+    expect(result.current).toBe(0);
+    expect(result.record).toBe(false);
+  });
+
+  it('el primer entreno no es récord', () => {
+    expect(record([thisWeek('62.5')])).toBe(false);
+  });
+
+  it('un entreno fechado después del periodo no marca', () => {
+    const nextWeek = session(new Date(2026, 9, 27, 10), [set('65', '8')]);
+    expect(series([earlier, nextWeek], { metric: 'max' })).toMatchObject({ current: 0, record: false });
+  });
+
+  it('un récord de un periodo anterior no cuenta en este', () => {
+    const log = [session(new Date(2026, 9, 6, 10), [set('60', '8')]), session(new Date(2026, 9, 13, 10), [set('65', '8')]), thisWeek('62.5')];
+    expect(record(log)).toBe(false);
+    expect(record(log, { period: 'month' })).toBe(true);
+    expect(record(log, { period: 'month', now: new Date(2026, 10, 3, 12) })).toBe(false);
+  });
+
+  it('basta con que un entreno del periodo fuera récord, aunque no sea el último', () => {
+    expect(record([earlier, thisWeek('65'), thisWeek('62.5', '8', 20)])).toBe(true);
+  });
+
+  it('sin subir no hay récord', () => {
+    expect(record([earlier, thisWeek('60')])).toBe(false);
+  });
+
+  it.each([
+    ['repeticiones', exercise],
+    ['segundos', { reps: '30-45s' }],
+  ])('con peso corporal marca más %s', (_, ex) => {
+    const before = session(new Date(2026, 9, 13, 10), [set('PC', '40')]);
+    expect(record([before, thisWeek('PC', '41')], {}, ex)).toBe(true);
+    expect(record([before, thisWeek('PC', '40')], {}, ex)).toBe(false);
+    expect(record([before, thisWeek('PC', '41')], { metric: 'volume' }, ex)).toBe(false);
+  });
+
+  it('junto a la cifra en kilos no marca un récord de repeticiones', () => {
+    const before = session(new Date(2026, 9, 13, 10), [set('PC', '11'), set('10', '5')]);
+    const result = series([before, thisWeek('PC', '12')], { metric: 'max' });
+    expect(result.unit).toBe('kg');
+    expect(result.record).toBe(false);
+  });
+
+  it('60,4 tras 60 es récord en kg y no en lb', () => {
+    const log = [earlier, thisWeek('60.4')];
+    expect(record(log, { displayUnit: 'kg' })).toBe(true);
+    expect(record(log, { displayUnit: 'lb' })).toBe(false);
+    expect(record(log)).toBe(true);
+  });
+
+  it('compara con un historial más amplio que el que dibuja', () => {
+    const original = session(new Date(2026, 9, 6, 10), [set('100', '8')]);
+    const copy = [
+      session(new Date(2026, 9, 13, 10), [set('60', '8')], { planId: 'p2' }),
+      session(new Date(2026, 9, 19, 10), [set('62.5', '8')], { planId: 'p2' }),
+    ];
+    const toEntry = (logged: Session) => ({ session: logged, exerciseId: 'e1' });
+    const own = copy.map(toEntry);
+    const options = { period: 'week', metric: 'max', now } as const;
+    expect(progressSeries(own, exercise, options).record).toBe(true);
+    expect(progressSeries(own, exercise, { ...options, history: [toEntry(original), ...own] }).record).toBe(false);
+  });
+});
+
+describe('progressSeries · el récord es la cifra de al lado', () => {
+  const named = (date: Date, sets: SetEntry[], where: { planId?: string; exId?: string } = {}): Session => ({
+    ...session(date, sets, where),
+    names: { [where.exId ?? 'e1']: 'Sentadilla' },
+  });
+
+  const shown = (sessions: Session[], planId = 'p1', id = 'e1') => {
+    const squat = { id, name: 'Sentadilla' };
+    return progressSeries(exerciseEntries(sessions, [], planId, squat), exercise, {
+      period: 'week',
+      metric: 'max',
+      now,
+      history: allEntries(sessions, [], planId, squat),
+    });
+  };
+
+  const lastWeek = named(new Date(2026, 9, 13, 10), [set('60', '8')]);
+  const monday = named(new Date(2026, 9, 19, 10), [set('65', '8')]);
+
+  it.each([
+    ['otro día del mismo plan', { planId: 'p1', exId: 'e3' }],
+    ['un plan duplicado', { planId: 'p2', exId: 'x1' }],
+  ])('no lo marca si ya se ha superado en %s', (_, where) => {
+    const sessions = [lastWeek, monday, named(new Date(2026, 9, 20, 10), [set('70', '8')], where)];
+    expect(shown(sessions)).toMatchObject({ current: 65, record: false });
+    expect(shown(sessions, where.planId, where.exId)).toMatchObject({ current: 70, record: true });
+  });
+
+  it.each(['62.5', '65', '65.05'])('lo mantiene si después en otro día se hacen %s kg, que no son récord', (weight) => {
+    const other = named(new Date(2026, 9, 20, 10), [set(weight, '8')], { exId: 'e3' });
+    expect(shown([lastWeek, monday, other])).toMatchObject({ current: 65, record: true });
+  });
+
+  it.each([
+    ['40', 40, false],
+    ['12', 12, true],
+    ['5', 12, true],
+  ])('con una serie sin peso de %s reps que no cuenta, la cifra es %i y la etiqueta %s', (reps, current, record) => {
+    const sessions = [
+      named(new Date(2026, 9, 6, 10), [set('60', '8')], { exId: 'e3' }),
+      named(new Date(2026, 9, 13, 10), [set('PC', '11')]),
+      named(new Date(2026, 9, 19, 10), [set('PC', '12'), set('', reps)]),
+    ];
+    expect(shown(sessions)).toMatchObject({ unit: 'reps', current, record });
+  });
+
+  it('no marca unas repeticiones si otro entreno del periodo tiene una cifra mayor que no es récord', () => {
+    const sessions = [
+      named(new Date(2026, 9, 6, 10), [set('60', '8')], { exId: 'e3' }),
+      named(new Date(2026, 9, 13, 10), [set('PC', '11')]),
+      named(new Date(2026, 9, 19, 10), [set('PC', '12')]),
+      named(new Date(2026, 9, 20, 10), [set('', '40')]),
+    ];
+    expect(shown(sessions)).toMatchObject({ unit: 'reps', current: 40, record: false });
   });
 });
