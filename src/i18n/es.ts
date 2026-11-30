@@ -87,6 +87,7 @@ export const es = {
     done: 'Lo que has hecho',
     none: 'Aún no has marcado ninguna serie.',
     save: 'Guardar entreno',
+    saved: 'Entreno guardado',
     saveLabel: (done: number, total: number) => `Guardar entreno, ${done} de ${total} series`,
   },
   setTable: {
@@ -352,6 +353,13 @@ export const es = {
     text: 'Tus datos son de una versión más nueva de Reps. Recarga para actualizar la app.',
     reload: 'Recargar',
     download: 'Descargar datos',
+  },
+  install: {
+    title: 'Ten Reps a mano',
+    text: 'Se abre como una app y funciona sin conexión.',
+    action: 'Instalar la app',
+    later: 'Ahora no',
+    section: 'Instalación',
   },
   installHint: {
     text: 'Instálala para usarla sin conexión y que tus datos no se borren.',

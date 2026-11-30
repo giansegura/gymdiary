@@ -19,6 +19,8 @@ import {
   savePlans,
   requestPersistence,
   changeSession,
+  isInstallHintDismissed,
+  dismissInstallHint,
 } from './lib/storage.ts';
 import type { Unit } from './lib/units.ts';
 import { exerciseNames, workoutInUnit, workoutTotals } from './lib/session.ts';
@@ -26,7 +28,8 @@ import { exerciseEntries, fillSets, lastTime } from './lib/exerciseHistory.ts';
 import { baselineOf, markSet, settleWeights, unmarkSet, type Logged } from './lib/logSet.ts';
 import { isObject } from './lib/schema.ts';
 import { backStack } from './lib/back.ts';
-import { startTime } from './lib/workout.ts';
+import { setTotals, startTime } from './lib/workout.ts';
+import { installPrompt } from './lib/install.ts';
 import { NO_REST } from './lib/rest.ts';
 import { backupFileName, createBackup, readBackupFile } from './lib/backup.ts';
 import { historyFileName, renderHistory } from './lib/history.ts';
@@ -57,7 +60,7 @@ import {
   getActivePlan,
   findPlanByDay,
 } from './lib/plans.ts';
-import type { Day, Exercise, Notes, Plan, PlansState, Rest, Session, SetEntry } from './lib/types.ts';
+import type { Day, Exercise, Notes, Plan, PlansState, Rest, Session, SetEntry, Workout as WorkoutData } from './lib/types.ts';
 import type { PlanDiff } from './lib/planImport.ts';
 import type { Metric, Period } from './lib/progress.ts';
 import { ConfirmSheet, type ConfirmOptions } from './components/ConfirmSheet.tsx';
@@ -74,8 +77,12 @@ import { Toast } from './components/Toast.tsx';
 import { UnitSheet } from './components/UnitSheet.tsx';
 import { UpdateRequired } from './components/UpdateRequired.tsx';
 import { useBack } from './components/useBack.ts';
+import { useCanInstall } from './components/useCanInstall.ts';
+import { WorkoutSummary } from './components/WorkoutSummary.tsx';
 
-type ViewName = View | 'workout' | 'planList' | 'planDay' | 'planExercise' | 'planImport';
+type ViewName = View | 'workout' | 'saved' | 'planList' | 'planDay' | 'planExercise' | 'planImport';
+
+type SavedWorkout = { day: Day; workout: WorkoutData; sessions: Session[]; startedAt: number; savedAt: number };
 
 const TABS: ViewName[] = ['home', 'progress', 'plans'];
 
@@ -120,6 +127,7 @@ export default function App({ lang = 'es' }: Props) {
   const [currentNotes, setCurrentNotes] = useState<Notes>({});
   const [workoutStartedAt, setWorkoutStartedAt] = useState<number | null>(null);
   const [rest, setRest] = useState<Rest>(NO_REST);
+  const [saved, setSaved] = useState<SavedWorkout | null>(null);
   const [progressPeriod, setProgressPeriod] = useState<Period>('week');
   const [progressMetric, setProgressMetric] = useState<Metric>('volume');
   const [editingDayId, setEditingDayId] = useState<string | null>(null);
@@ -134,6 +142,7 @@ export default function App({ lang = 'es' }: Props) {
 
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(false);
+  const canInstall = useCanInstall();
 
   const showToast = (msg: string) => {
     setToast({ msg, visible: true });
@@ -142,6 +151,8 @@ export default function App({ lang = 'es' }: Props) {
       setToast(t => ({ ...t, visible: false }));
     }, 2000);
   };
+
+  const hideToast = () => setToast(current => ({ ...current, visible: false }));
 
   const ask = (options: ConfirmOptions) => new Promise<boolean>((resolve) => setQuestion({ options, resolve }));
 
@@ -420,7 +431,24 @@ export default function App({ lang = 'es' }: Props) {
     }
   };
 
+  const closeSaved = () => {
+    setView(current => (current === 'saved' ? 'home' : current));
+    setSaved(null);
+  };
+
+  const declineInstall = () => {
+    dismissInstallHint();
+    closeSaved();
+  };
+
+  const acceptInstall = async () => {
+    dismissInstallHint();
+    await installPrompt.ask();
+    closeSaved();
+  };
+
   const up: Partial<Record<ViewName, () => void>> = {
+    saved: closeSaved,
     progress: () => setView('home'),
     plans: () => setView('home'),
     planList: closePlan,
@@ -550,10 +578,11 @@ export default function App({ lang = 'es' }: Props) {
   };
 
   const finishWorkout = async () => {
+    const now = new Date().getTime();
     const session: Session = {
       planId: activePlan.id,
       dayId: activeDay!.id,
-      date: new Date(startTime(workoutStartedAt, new Date().getTime())).toISOString(),
+      date: new Date(startTime(workoutStartedAt, now)).toISOString(),
       exercises: workoutInUnit(structuredClone(currentWorkout), locale.unit),
       notes: { ...currentNotes },
       unit: locale.unit,
@@ -568,13 +597,21 @@ export default function App({ lang = 'es' }: Props) {
       return;
     }
     setSessions(next);
+    if (installPrompt.available() && !isInstallHintDismissed()) {
+      setSaved({ day: activeDay!, workout: currentWorkout, sessions, startedAt: workoutStartedAt!, savedAt: now });
+      hideToast();
+      leaveWorkout('saved');
+      return;
+    }
     showToast(t.app.workoutSaved);
     exitWorkout();
   };
 
-  const exitWorkout = () => {
+  const exitWorkout = () => leaveWorkout('home');
+
+  const leaveWorkout = (destination: ViewName) => {
     clearWIP();
-    setView('home');
+    setView(destination);
     setActiveDay(null);
     setLogged(NOTHING_LOGGED);
     setCurrentNotes({});
@@ -612,7 +649,7 @@ export default function App({ lang = 'es' }: Props) {
 
   return (
     <LocaleContext.Provider value={{ ...locale, t }}>
-      <div className={`app${tabbed ? ' with-tabs' : ''}${view === 'workout' ? ' app-workout' : ''}`}>
+      <div className={`app${tabbed ? ' with-tabs' : ''}${view === 'workout' || view === 'saved' ? ' app-workout' : ''}`}>
         {view === 'home' && (
           <Home
             plan={plan}
@@ -663,6 +700,20 @@ export default function App({ lang = 'es' }: Props) {
             onExit={exitWorkout}
           />
         )}
+        {view === 'saved' && saved && (
+          <WorkoutSummary
+            day={saved.day}
+            workout={saved.workout}
+            sessions={saved.sessions}
+            plans={plansState.plans}
+            planId={activePlan.id}
+            startedAt={saved.startedAt}
+            {...setTotals(saved.day.exercises, saved.workout)}
+            savedAt={saved.savedAt}
+            onInstall={() => void acceptInstall()}
+            onLater={declineInstall}
+          />
+        )}
         {view === 'plans' && (
           <Plans
             plans={plansState.plans}
@@ -677,6 +728,7 @@ export default function App({ lang = 'es' }: Props) {
             onExportHistory={exportHistory}
             onImport={importData}
             onUnitChange={changeUnit}
+            onInstall={canInstall ? () => void installPrompt.ask() : undefined}
           />
         )}
         {view === 'planList' && editingPlan && (

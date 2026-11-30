@@ -1529,3 +1529,243 @@ describe('App · un texto que no es un peso no llega a los datos', () => {
     expect(notice()).toBe('Ese peso no es un número');
   });
 });
+
+describe('App · oferta de instalar', () => {
+  beforeEach(() => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    window.repsInstallPrompt = undefined;
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  type Choice = { outcome: 'accepted' | 'dismissed' };
+
+  const installable = (userChoice: Promise<Choice>) => {
+    const prompt = vi.fn(() => Promise.resolve());
+    const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt, userChoice });
+    act(() => { window.dispatchEvent(event); });
+    return prompt;
+  };
+
+  const openInstallable = async (
+    outcome: Choice['outcome'] = 'accepted',
+    userChoice: Promise<Choice> = Promise.resolve({ outcome }),
+  ) => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('button', { name: 'Empezar entreno' });
+    return { user, prompt: installable(userChoice) };
+  };
+
+  const finishAndSave = async (user: UserEvent) => {
+    await openSummary(user);
+    await user.click(screen.getByRole('button', { name: /^Guardar entreno/ }));
+  };
+
+  const saveFirstWorkout = async (user: UserEvent) => {
+    await startFirstDay(user);
+    await logSet(user, 1);
+    await finishAndSave(user);
+  };
+
+  const savedTitle = () => screen.queryByRole('heading', { level: 1, name: 'Entreno guardado' });
+
+  const offer = () => screen.queryByRole('button', { name: 'Instalar la app' });
+
+  const atHome = async () => {
+    expect(await screen.findByRole('button', { name: 'Hoy' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Repetir este día' })).toBeTruthy();
+    expect(savedTitle()).toBeNull();
+  };
+
+  const storedCount = () => (JSON.parse(localStorage.getItem('reps-sessions')!) as Session[]).length;
+
+  it('no ofrece nada antes del primer entreno ni en el resumen sin guardar', async () => {
+    const { user } = await openInstallable();
+    expect(offer()).toBeNull();
+    await startFirstDay(user);
+    await logSet(user, 1);
+    await openSummary(user);
+    expect(offer()).toBeNull();
+  });
+
+  it('ofrece instalar al guardar, con el entreno ya guardado y nada a medias', async () => {
+    const { user, prompt } = await openInstallable();
+    await saveFirstWorkout(user);
+    expect(savedTitle()).toBeTruthy();
+    expect(offer()).toBeTruthy();
+    expect(screen.queryByText('✓ Entreno guardado')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Hoy' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Seguir entrenando' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Guardar entreno/ })).toBeNull();
+    expect(document.querySelector('.app')!.className).toBe('app app-workout');
+    expect(document.querySelector('.tile-value')!.textContent).toBe('1/15');
+    expect(storedCount()).toBe(1);
+    expect(localStorage.getItem('reps-wip')).toBeNull();
+    expect(localStorage.getItem('reps-rest')).toBeNull();
+    expect(localStorage.getItem('reps-install-hint')).toBeNull();
+    expect(prompt).not.toHaveBeenCalled();
+  });
+
+  it('el récord y la subida se comparan con lo anterior, no con el entreno recién guardado', async () => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', JSON.stringify([daySession('2026-10-01T10:00:00.000Z', '55')]));
+    const { user } = await openInstallable();
+    await startDay(user, 'Día 1');
+    const weight = screen.getByRole('textbox', { name: 'Sentadilla, serie 1, peso en kilos' });
+    await user.clear(weight);
+    await user.type(weight, '60');
+    await markSet(user, 1);
+    await finishAndSave(user);
+    expect(savedTitle()).toBeTruthy();
+    expect([...document.querySelectorAll('.summary-head .badge')].map(badge => badge.textContent)).toEqual(['Récord', '+5 kg']);
+  });
+
+  it('«Ahora no» va a Hoy sin abrir el diálogo y no vuelve a preguntar', async () => {
+    const { user, prompt } = await openInstallable();
+    await saveFirstWorkout(user);
+    await user.click(screen.getByRole('button', { name: 'Ahora no' }));
+    await atHome();
+    expect(prompt).not.toHaveBeenCalled();
+    expect(localStorage.getItem('reps-install-hint')).toBe('dismissed');
+    await user.click(screen.getByRole('button', { name: 'Repetir este día' }));
+    await markNext(user);
+    await finishAndSave(user);
+    expect(await screen.findByText('✓ Entreno guardado')).toBeTruthy();
+    expect(savedTitle()).toBeNull();
+    expect(storedCount()).toBe(2);
+  });
+
+  it.each([
+    ['aceptado', 'accepted'],
+    ['cancelado', 'dismissed'],
+  ] as const)('con el diálogo %s va a Hoy y no vuelve a preguntar', async (_, outcome) => {
+    const { user, prompt } = await openInstallable(outcome);
+    await saveFirstWorkout(user);
+    await user.click(screen.getByRole('button', { name: 'Instalar la app' }));
+    await atHome();
+    expect(prompt).toHaveBeenCalledOnce();
+    expect(localStorage.getItem('reps-install-hint')).toBe('dismissed');
+  });
+
+  it('si el aviso del navegador desaparece, la pantalla conserva sus salidas', async () => {
+    const { user, prompt } = await openInstallable();
+    await saveFirstWorkout(user);
+    act(() => { window.dispatchEvent(new Event('appinstalled')); });
+    await user.click(screen.getByRole('button', { name: 'Instalar la app' }));
+    await atHome();
+    expect(prompt).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['en Planes', async (user: UserEvent) => openPlans(user), () => screen.getByRole('heading', { level: 1, name: 'Planes' })],
+    [
+      'en otro entreno',
+      async (user: UserEvent) => user.click(screen.getByRole('button', { name: 'Repetir este día' })),
+      () => screen.getByRole('button', { name: 'Terminar' }),
+    ],
+  ])('un diálogo contestado tarde, estando ya %s, no cambia de pantalla', async (_, leaveTo, there) => {
+    let choose: (choice: Choice) => void = () => {};
+    const { user, prompt } = await openInstallable('accepted', new Promise(resolve => { choose = resolve; }));
+    await saveFirstWorkout(user);
+    await user.click(screen.getByRole('button', { name: 'Instalar la app' }));
+    expect(prompt).toHaveBeenCalledOnce();
+    expect(savedTitle()).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Ahora no' }));
+    await atHome();
+    await leaveTo(user);
+    expect(there()).toBeTruthy();
+    await act(async () => { choose({ outcome: 'accepted' }); });
+    expect(there()).toBeTruthy();
+  });
+
+  it('al reintentar tras un fallo, el aviso del error no se queda sobre «Entreno guardado»', async () => {
+    const { data, storage } = fakeStorage(
+      { 'reps-version': '3', 'reps-sessions': JSON.stringify([daySession('2026-10-01T10:00:00.000Z', '60')]) },
+    );
+    const write = storage.setItem;
+    let full = true;
+    storage.setItem = (key, value) => {
+      if (full && key === 'reps-sessions') throw new Error('QuotaExceededError');
+      write(key, value);
+    };
+    vi.stubGlobal('localStorage', storage);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { user } = await openInstallable();
+    await startDay(user, 'Día 1');
+    await markNext(user);
+    await finishAndSave(user);
+    expect(document.querySelector('.toast.show')!.textContent).toContain('No se pudo guardar el entreno');
+    full = false;
+    await user.click(screen.getByRole('button', { name: /^Guardar entreno/ }));
+    expect(savedTitle()).toBeTruthy();
+    expect(document.querySelector('.toast.show')).toBeNull();
+    expect(JSON.parse(data.get('reps-sessions')!)).toHaveLength(2);
+  });
+
+  it('quien ya contestó va a Hoy con el aviso de guardado', async () => {
+    localStorage.setItem('reps-install-hint', 'dismissed');
+    const { user } = await openInstallable();
+    await saveFirstWorkout(user);
+    expect(await screen.findByText('✓ Entreno guardado')).toBeTruthy();
+    await atHome();
+  });
+
+  it('si no se puede instalar va a Hoy con el aviso de guardado', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await saveFirstWorkout(user);
+    expect(await screen.findByText('✓ Entreno guardado')).toBeTruthy();
+    await atHome();
+    expect(localStorage.getItem('reps-install-hint')).toBeNull();
+  });
+
+  it('si no se puede guardar no ofrece nada y conserva el entreno', async () => {
+    const { data, storage } = fakeStorage(
+      { 'reps-version': '3', 'reps-sessions': JSON.stringify([daySession('2026-10-01T10:00:00.000Z', '60')]) },
+      'reps-sessions',
+    );
+    vi.stubGlobal('localStorage', storage);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { user } = await openInstallable();
+    await startDay(user, 'Día 1');
+    await markNext(user);
+    await finishAndSave(user);
+    expect(await screen.findByText(/No se pudo guardar el entreno/)).toBeTruthy();
+    expect(savedTitle()).toBeNull();
+    expect(offer()).toBeNull();
+    expect(screen.getByRole('button', { name: 'Seguir entrenando' })).toBeTruthy();
+    expect(data.get('reps-wip')).toBeTruthy();
+    expect(data.get('reps-install-hint')).toBeUndefined();
+  });
+
+  it('dos toques en Guardar entreno lo guardan una sola vez y ofrecen instalar', async () => {
+    const { user } = await openInstallable();
+    await startFirstDay(user);
+    await logSet(user, 1);
+    await openSummary(user);
+    const save = screen.getByRole('button', { name: /^Guardar entreno/ });
+    await act(async () => {
+      save.click();
+      await new Promise(resolve => setTimeout(resolve));
+      expect(save.isConnected).toBe(true);
+      save.click();
+    });
+    expect(storedCount()).toBe(1);
+    expect(savedTitle()).toBeTruthy();
+    expect(document.querySelector('.summary-head .badge')).toBeNull();
+  });
+
+  it('la entrada de Planes pide la instalación sin salir ni dar nada por contestado', async () => {
+    const { user, prompt } = await openInstallable('accepted');
+    await openPlans(user);
+    await user.click(screen.getByRole('button', { name: 'Instalar la app' }));
+    expect(prompt).toHaveBeenCalledOnce();
+    expect(screen.getByRole('heading', { level: 1, name: 'Planes' })).toBeTruthy();
+    expect(offer()).toBeNull();
+    expect(localStorage.getItem('reps-install-hint')).toBeNull();
+  });
+});

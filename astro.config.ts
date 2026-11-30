@@ -28,6 +28,14 @@ const dedupeEntries = <T extends { url: string }>(entries: T[]) => ({
   warnings: [],
 });
 
+const screenshot = (name: string, width: number, height: number, label: string) => ({
+  src: `screenshots/${name}.png`,
+  sizes: `${width}x${height}`,
+  type: 'image/png',
+  form_factor: width < height ? ('narrow' as const) : ('wide' as const),
+  label,
+});
+
 const preloadAppChunks = (): AstroIntegration => ({
   name: 'preload-app-chunks',
   hooks: {
@@ -94,10 +102,27 @@ export default defineConfig({
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
           { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        screenshots: [
+          screenshot('hoy', 780, 1688, 'Hoy: el entreno que toca, con los pesos de la última vez'),
+          screenshot('entreno', 780, 1688, 'Entreno: las series con su peso y sus repeticiones'),
+          screenshot('progreso', 780, 1688, 'Progreso: la evolución de cada ejercicio'),
+          screenshot('hoy-ancha', 1280, 800, 'Hoy en el ordenador'),
+          screenshot('entreno-ancha', 1280, 800, 'Entreno en el ordenador'),
+        ],
       },
       generateSW: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        globIgnores: ['index.html', 'es/**', 'en/**', 'sitemap.xml', 'assets/landing-*', 'assets/big-shoulders-*', 'assets/barlow-semi-*'],
+        globIgnores: [
+          'index.html',
+          'es/**',
+          'en/**',
+          'sitemap.xml',
+          'screenshots/**',
+          'splash/**',
+          'assets/landing-*',
+          'assets/big-shoulders-*',
+          'assets/barlow-semi-*',
+        ],
         cleanupOutdatedCaches: true,
         navigateFallback: 'app/index.html',
         navigateFallbackAllowlist: [/^\/reps\/app\//],
