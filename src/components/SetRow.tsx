@@ -4,6 +4,7 @@ import type { Field } from '../lib/logSet.ts';
 import type { SetEntry } from '../lib/types.ts';
 import { useLocale } from '../i18n/context.ts';
 import { Icon } from './Icon.tsx';
+import { ignoreHeldEnter } from './ignoreHeldEnter.ts';
 import { WeightInput } from './WeightInput.tsx';
 
 type Props = {
@@ -80,7 +81,7 @@ export const SetRow = ({
         {(isBW || offerBodyWeight) && (
           <button
             className={isBW ? 'set-input pc' : 'pc-btn'}
-            aria-label={t.setTable.useBodyWeight(n)}
+            aria-label={t.setTable.useBodyWeight(n, name)}
             aria-pressed={isBW}
             onClick={onTogglePC}
           >{t.common.bodyWeight}</button>
@@ -106,6 +107,7 @@ export const SetRow = ({
         aria-pressed={!!set.done}
         aria-current={active ? 'step' : undefined}
         onClick={check}
+        onKeyDown={ignoreHeldEnter}
       >
         <Icon name="check" size={26} strokeWidth={3} />
       </button>

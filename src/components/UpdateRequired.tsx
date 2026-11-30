@@ -5,7 +5,7 @@ export const UpdateRequired = () => {
   const { t } = useLocale();
 
   return (
-    <div className="app">
+    <main className="app">
       <div className="crash">
         <h1 className="page-title">{t.update.title}</h1>
         <p className="data-text">{t.update.text}</p>
@@ -14,6 +14,6 @@ export const UpdateRequired = () => {
           <button className="btn small" onClick={downloadRawData}>{t.update.download}</button>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

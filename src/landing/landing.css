@@ -84,6 +84,8 @@ h1, h2, h3, p { margin: 0; }
 
 .nav a { text-decoration: none; }
 
+.nav a, .footer a { display: inline-flex; align-items: center; min-height: 44px; }
+
 .nav-lang { font-weight: 600; }
 
 .nav-cta {
@@ -155,7 +157,7 @@ h1, h2, h3, p { margin: 0; }
 .phone-screen {
   --ph-accent: #22c55e;
   --ph-surface: #18191c;
-  --ph-line: #5f636d;
+  --ph-line: #6f737d;
   --ph-soft: #c2c5cc;
   --ph-faint: #9498a1;
   background: #0b0b0c;
@@ -382,4 +384,8 @@ h1, h2, h3, p { margin: 0; }
   .page, .main { gap: 64px; }
   .nav { gap: 16px; }
   .plate, .collar { transform: scaleY(0.7); }
+}
+
+@media (max-width: 359px) {
+  .hero-title { font-size: 70px; }
 }

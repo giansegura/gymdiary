@@ -1155,7 +1155,7 @@ describe('App · editar ejercicio', () => {
     render(<App />);
     await openPlanEditor(user);
     await user.click(screen.getByRole('button', { name: /^Día 1/ }));
-    await user.click(screen.getByRole('button', { name: `Editar ${name}` }));
+    await user.click(screen.getByRole('button', { name: new RegExp(`^\\d+ ${name} `) }));
   };
 
   it('guarda el aviso de descanso', async () => {
@@ -1364,6 +1364,37 @@ describe('App · un texto que no es un peso no llega a los datos', () => {
     await user.keyboard(text);
   };
 
+  const returnTo = (field: HTMLInputElement) => act(() => {
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  });
+
+  it.each(['kg', 'lb'])('en %s, marcar sin que el ✓ saque del campo guarda lo mismo que saliendo antes', async (unit) => {
+    const label = unit === 'kg' ? 'kilos' : 'libras';
+    const field = () => screen.getByRole<HTMLInputElement>('textbox', { name: `Sentadilla, serie 1, peso en ${label}` });
+    const run = async (mark: () => unknown) => {
+      localStorage.clear();
+      seed([threeSets({ weight: '60', reps: '8' })], unit);
+      user = userEvent.setup();
+      const view = render(<App />);
+      await startDay(user, 'Día 1');
+      await typeOver(field(), '65');
+      await mark();
+      expect(document.activeElement).toBe(check(2));
+      const { workout, baseline } = wip();
+      view.unmount();
+      return { workout, baseline };
+    };
+    const left = await run(() => user.click(check(1)));
+    const kept = await run(() => fireEvent.click(check(1)));
+    expect(kept).toEqual(left);
+    expect(kept.workout.squat).toEqual({
+      1: { weight: '65', reps: '8', done: true },
+      2: { weight: '65', reps: '8', done: false },
+      3: { weight: '65', reps: '8', done: false },
+    });
+  });
+
   const seed = (list: Session[], unit?: string) => {
     localStorage.setItem('reps-version', '3');
     localStorage.setItem('reps-sessions', JSON.stringify(list));
@@ -1481,14 +1512,15 @@ describe('App · un texto que no es un peso no llega a los datos', () => {
   it.each([
     ['marcarla', 1],
     ['marcarla y desmarcarla', 2],
-  ])('sin salir del campo, un texto así tras %s no deshace el peso con el que se marcó', async (_, taps) => {
+  ])('de vuelta en el campo, un texto así tras %s no deshace el peso con el que se marcó', async (_, taps) => {
     seed([threeSets({ weight: '60', reps: '8' })]);
     user = userEvent.setup();
     render(<App />);
     await startDay(user, 'Día 1');
     await typeOver(weight(), '65');
     for (let i = 0; i < taps; i++) fireEvent.click(check(1));
-    expect(document.activeElement).toBe(weight());
+    expect(document.activeElement).toBe(check(2));
+    returnTo(weight());
     await user.keyboard(',,5');
     expect(weight().value).toBe('65,,5');
     expect(wip().workout.squat[1].weight).toBe('65');
@@ -1496,13 +1528,25 @@ describe('App · un texto que no es un peso no llega a los datos', () => {
     expect([1, 2, 3].map(n => wip().workout.squat[n].weight)).toEqual(['65', '65', '65']);
   });
 
-  it('sin salir del campo, tras desmarcar una serie y escribir, un texto así vuelve al peso de antes de escribir', async () => {
+  it('sin salir del campo, tras escribir y desmarcar, un texto así vuelve al peso que había al desmarcar', async () => {
+    await startWithMarked();
+    await typeOver(weight(), '65');
+    fireEvent.click(check(1));
+    expect(document.activeElement).toBe(weight());
+    await user.keyboard(',,');
+    expect(weight().value).toBe('65,,');
+    expect(wip().workout.squat[1]).toEqual({ weight: '65', reps: '8', done: false });
+  });
+
+  it('tras desmarcar una serie, escribir y marcarla, un texto así vuelve al peso con el que se marcó', async () => {
     await startWithMarked();
     await user.click(weight());
     fireEvent.click(check(1));
     await user.keyboard('65');
     fireEvent.click(check(1));
+    returnTo(weight());
     await user.keyboard(',,');
+    expect(weight().value).toBe('65,,');
     expect(wip().workout.squat[1]).toEqual({ weight: '65', reps: '8', done: true });
   });
 
@@ -1527,6 +1571,66 @@ describe('App · un texto que no es un peso no llega a los datos', () => {
     expect(check(2).getAttribute('aria-pressed')).toBe('false');
     expect(document.activeElement).toBe(weight(2));
     expect(notice()).toBe('Ese peso no es un número');
+  });
+});
+
+describe('App · una sola zona principal', () => {
+  beforeEach(() => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    window.repsInstallPrompt = undefined;
+    vi.restoreAllMocks();
+  });
+
+  const mains = () => document.querySelectorAll('main').length;
+
+  it('en cada pantalla, desde que carga', async () => {
+    const user = userEvent.setup();
+    const tap = (name: string | RegExp) => user.click(screen.getByRole('button', { name }));
+    const view = render(<App />);
+    expect(mains()).toBe(1);
+    await screen.findByRole('button', { name: 'Empezar entreno' });
+    const seen: [string, number][] = [['hoy', mains()]];
+    const look = (name: string) => seen.push([name, mains()]);
+    await tap('Progreso');
+    look('progreso');
+    await tap('Planes');
+    look('planes');
+    await tap('Editar Full Body');
+    look('plan');
+    await tap(/^Día 1/);
+    look('día');
+    await tap(/^1 Sentadilla /);
+    look('ejercicio');
+    await tap('Día 1');
+    await tap('Full Body');
+    const imported = createPlanFile(structuredClone(DEFAULT_PLANS.plans[0]), [], new Date(), { lang: 'es', unit: 'kg' });
+    imported.plan.days[0].label = 'Pierna';
+    fireEvent.change(view.container.querySelector('input[type="file"]')!, {
+      target: { files: [new File([JSON.stringify(imported)], 'plan.json', { type: 'application/json' })] },
+    });
+    await screen.findByRole('heading', { name: 'Revisar cambios' });
+    look('importación');
+    await tap('Cancelar');
+    await tap('Planes');
+    await tap('Hoy');
+    const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: vi.fn(() => Promise.resolve()),
+      userChoice: Promise.resolve({ outcome: 'dismissed' }),
+    });
+    act(() => { window.dispatchEvent(event); });
+    await startFirstDay(user);
+    look('entreno');
+    await logSet(user, 1);
+    await openSummary(user);
+    look('resumen');
+    await tap(/^Guardar entreno/);
+    await screen.findByRole('heading', { name: 'Entreno guardado' });
+    look('guardado');
+    expect(seen).toEqual(seen.map(([name]) => [name, 1]));
+    expect(seen).toHaveLength(10);
   });
 });
 

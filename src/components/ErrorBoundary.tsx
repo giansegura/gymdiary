@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.error) return this.props.children;
     const { t } = this.context;
     return (
-      <div className="app">
+      <main className="app">
         <div className="crash">
           <h1 className="page-title">{t.crash.title}</h1>
           <p className="data-text">{t.crash.text}</p>
@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <button className="btn small" onClick={() => location.reload()}>{t.crash.reload}</button>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 }

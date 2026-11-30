@@ -126,6 +126,7 @@ export const Progress = ({
           metric={metric}
           onPeriodChange={onPeriodChange}
           onMetricChange={onMetricChange}
+          level={2}
           onOpenSession={openSession}
         />
       </div>

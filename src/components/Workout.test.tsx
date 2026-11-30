@@ -3,6 +3,8 @@ import type { ComponentProps } from 'react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LocaleContext } from '../i18n/context.ts';
+import { messages } from '../i18n/messages.ts';
 import type { Day, Exercise, Session, SetEntry, Workout as WorkoutData } from '../lib/types.ts';
 import { Workout } from './Workout.tsx';
 
@@ -146,12 +148,13 @@ describe('Workout · un ejercicio con su tabla', () => {
   it('las flechas pasan de un ejercicio a otro', async () => {
     const user = userEvent.setup();
     render(<Live activeDay={twoExercises} />);
-    const previous = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Ejercicio anterior' });
-    const next = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Ejercicio siguiente' });
-    expect(previous().disabled).toBe(true);
+    const previous = () => screen.getByRole('button', { name: 'Ejercicio anterior' });
+    const next = () => screen.getByRole('button', { name: 'Ejercicio siguiente' });
+    expect(previous().getAttribute('aria-disabled')).toBe('true');
+    expect(next().getAttribute('aria-disabled')).toBe('false');
     await user.click(next());
     expect(title()).toBe('Zancada');
-    expect(next().disabled).toBe(true);
+    expect(next().getAttribute('aria-disabled')).toBe('true');
     await user.click(previous());
     expect(title()).toBe('Sentadilla');
   });
@@ -177,7 +180,7 @@ describe('Workout · peso y repeticiones', () => {
   const weight = (set = 1) => screen.getByRole<HTMLInputElement>('textbox', { name: `Sentadilla, serie ${set}, peso en kilos` });
   const reps = (set = 1) =>
     screen.getByRole<HTMLInputElement>('spinbutton', { name: `Sentadilla, serie ${set}, repeticiones, objetivo 8` });
-  const bodyweight = (set: number) => screen.queryByRole('button', { name: `Serie ${set}: usar peso corporal` });
+  const bodyweight = (set: number) => screen.queryByRole('button', { name: `PC: usar peso corporal en la serie ${set} de Sentadilla` });
   const bodyweightButton = () => screen.getByRole('button', { name: 'Peso corporal' });
 
   it('se escriben en la fila de cada serie, y escribir no la marca', async () => {
@@ -275,7 +278,7 @@ describe('Workout · superserie', () => {
     render(<Live activeDay={pair} initial={startAtPair} />);
     expect(title()).toBe('Superserie · ronda 1 de 2');
     expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['Gemelo', 'Abdominales']);
-    expect(screen.getByRole('button', { name: 'Ejercicio 2 y 3 de 3. Ver todos los ejercicios' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ejercicios 2 y 3 de 3. Ver todos los ejercicios' })).toBeTruthy();
     expect(screen.getAllByRole('textbox', { name: /peso en kilos/ })).toHaveLength(4);
   });
 
@@ -337,6 +340,14 @@ describe('Workout · índice del entreno', () => {
     expect(within(dialog).getByRole('button', { name: /Sentadilla/ }).textContent).toContain('1/2');
     expect(within(dialog).getByText('Superserie')).toBeTruthy();
     expect(within(dialog).getByRole('button', { name: /Abdominales/ }).textContent).toContain('0/2');
+  });
+
+  it('cada fila dice las series hechas con palabras, no con la cifra suelta', async () => {
+    const user = userEvent.setup();
+    render(<Live activeDay={dayOf(ex('e1', 'Sentadilla', { sets: 3 }))} />);
+    const dialog = await openIndex(user);
+    expect(within(dialog).getByRole('button', { name: /Sentadilla.*0 de 3 series$/ })).toBeTruthy();
+    expect(within(dialog).queryByRole('button', { name: /0\/3/ })).toBeNull();
   });
 
   it('tocar un ejercicio salta a él', async () => {
@@ -666,6 +677,7 @@ describe('Workout · temporizadores', () => {
     const user = setupUser();
     const onRestartRest = vi.fn();
     renderWorkout({ onRestartRest });
+    act(() => (document.activeElement as HTMLElement).blur());
     await user.keyboard(' ');
     expect(onRestartRest).toHaveBeenCalledTimes(1);
   });
@@ -1024,7 +1036,7 @@ describe('Workout · un texto que no es un peso', () => {
     await typeOver(user, weight(), '62,,5');
     await user.click(screen.getByRole('button', { name: 'Peso corporal' }));
     expect(notice()).toBe('');
-    await user.click(screen.getByRole('button', { name: 'Serie 1: usar peso corporal' }));
+    await user.click(screen.getByRole('button', { name: 'PC: usar peso corporal en la serie 1 de Sentadilla' }));
     expect([weight().value, weight().getAttribute('aria-invalid'), notice()]).toEqual(['', 'false', '']);
     await user.click(screen.getByRole('button', { name: 'Peso corporal' }));
     await user.click(check(1));
@@ -1055,7 +1067,7 @@ describe('Workout · un texto que no es un peso', () => {
     expect(screen.getByRole('button', { name: 'Peso corporal' }).getAttribute('aria-pressed')).toBe('false');
     expect(blank(1)).toBe(true);
     await user.click(screen.getByRole('button', { name: 'Peso corporal' }));
-    expect(screen.getByRole('button', { name: 'Serie 1: usar peso corporal' }).textContent).toBe('PC');
+    expect(screen.getByRole('button', { name: 'PC: usar peso corporal en la serie 1 de Sentadilla' }).textContent).toBe('PC');
     expect(notice()).toBe('');
   });
 
@@ -1212,5 +1224,252 @@ describe('Workout · última vez y nota anterior', () => {
     await user.click(screen.getByRole('button', { name: 'Añadir nota' }));
     expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Nota de Sentadilla' }).value).toBe('');
     expect(screen.getByText('Se guarda con el entreno y la verás, con su fecha, la próxima vez que hagas este ejercicio.')).toBeTruthy();
+  });
+});
+
+describe('Workout · el foco va a lo siguiente', () => {
+  const two = dayOf(ex('e1', 'Sentadilla'), ex('e2', 'Zancada'));
+  const three = dayOf(ex('e1', 'Sentadilla'), ex('e2', 'Zancada'), ex('e3', 'Gemelo'));
+  const allDone = (plan: Day): WorkoutData => Object.fromEntries(Object.entries(filled(plan)).map(([id, sets]) => [
+    id,
+    Object.fromEntries(Object.entries(sets).map(([n, set]) => [n, { ...set, done: true }])),
+  ]));
+  const button = (name: string | RegExp) => screen.getByRole('button', { name });
+  const position = () => button(/Ver todos los ejercicios/);
+  const focused = () => document.activeElement;
+
+  it('al empezar, al ✓ de la primera serie', () => {
+    render(<Live activeDay={two} />);
+    expect(focused()).toBe(check(1));
+  });
+
+  it('al retomar, al ✓ de la primera serie pendiente', () => {
+    const initial = { ...filled(two), e1: { 1: { weight: '60', reps: '8', done: true }, 2: { weight: '60', reps: '8' } } };
+    render(<Live activeDay={two} initial={initial} />);
+    expect(focused()).toBe(check(2));
+  });
+
+  it('al retomar con todo hecho, a Terminar entreno', () => {
+    render(<Live activeDay={two} initial={allDone(two)} />);
+    expect(focused()).toBe(button('Terminar entreno'));
+  });
+
+  it('al marcar una serie, al ✓ de la siguiente', async () => {
+    const user = userEvent.setup();
+    render(<Live activeDay={two} initial={filled(two)} />);
+    await user.click(check(1));
+    expect(focused()).toBe(check(2));
+  });
+
+  it('al marcar una serie salteada, al ✓ de la que toca', async () => {
+    const user = userEvent.setup();
+    render(<Live activeDay={two} initial={filled(two)} />);
+    await user.click(check(2));
+    expect(focused()).toBe(check(1));
+  });
+
+  it('al desmarcar no se mueve', async () => {
+    const user = userEvent.setup();
+    const initial = { ...filled(two), e1: { 1: { weight: '60', reps: '8', done: true }, 2: { weight: '60', reps: '8' } } };
+    render(<Live activeDay={two} initial={initial} />);
+    await user.click(check(1));
+    expect(check(1).getAttribute('aria-pressed')).toBe('false');
+    expect(focused()).toBe(check(1));
+  });
+
+  it('al acabar un ejercicio, al primer ✓ del siguiente', async () => {
+    const user = userEvent.setup();
+    render(<Live activeDay={two} initial={filled(two)} />);
+    await user.click(check(1));
+    await user.click(check(2));
+    expect(focused()).toBe(check(1, 'Zancada'));
+  });
+
+  it('en una superserie, al ✓ del ejercicio que toca', async () => {
+    const user = userEvent.setup();
+    const pair = dayOf(ex('e1', 'Curl', { superset: 'A' }), ex('e2', 'Remo', { superset: 'A' }));
+    render(<Live activeDay={pair} initial={filled(pair)} />);
+    await user.click(check(1, 'Curl'));
+    expect(focused()).toBe(check(1, 'Remo'));
+    await user.click(check(1, 'Remo'));
+    expect(focused()).toBe(check(2, 'Curl'));
+  });
+
+  it('al marcar la última serie de todas, a Terminar entreno', async () => {
+    const user = userEvent.setup();
+    const solo = dayOf(ex('e1', 'Sentadilla', { sets: 1 }));
+    render(<Live activeDay={solo} initial={filled(solo)} />);
+    await user.click(check(1));
+    expect(focused()).toBe(button('Terminar entreno'));
+  });
+
+  it('si falta un dato se queda en el campo', async () => {
+    const user = userEvent.setup();
+    render(<Live activeDay={two} />);
+    await user.click(check(1));
+    expect(focused()).toBe(screen.getByRole('textbox', { name: 'Sentadilla, serie 1, peso en kilos' }));
+  });
+
+  it('al elegir en el índice, al ✓ de ese ejercicio', async () => {
+    const user = userEvent.setup();
+    render(<Live activeDay={three} />);
+    await user.click(position());
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Zancada/ }));
+    expect(focused()).toBe(check(1, 'Zancada'));
+  });
+
+  it('al elegir en el índice el ejercicio en el que estás, también, aunque se repita', async () => {
+    const user = userEvent.setup();
+    render(<Live activeDay={three} />);
+    for (let i = 0; i < 2; i++) {
+      await user.click(position());
+      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Sentadilla/ }));
+      expect(focused()).toBe(check(1));
+    }
+  });
+
+  it('al elegir uno ya hecho con otros pendientes, a la posición', async () => {
+    const user = userEvent.setup();
+    const initial = { ...filled(two), e1: allDone(two).e1 };
+    render(<Live activeDay={two} initial={initial} />);
+    await user.click(position());
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Sentadilla/ }));
+    expect(focused()).toBe(position());
+  });
+
+  it('al cerrar el índice sin elegir vuelve a la posición', async () => {
+    const user = userEvent.setup();
+    render(<Live activeDay={two} />);
+    await user.click(position());
+    await user.keyboard('{Escape}');
+    expect(focused()).toBe(position());
+  });
+
+  it.each([
+    ['Ejercicio siguiente', 'Gemelo'],
+    ['Ejercicio anterior', 'Sentadilla'],
+  ])('«%s» conserva el foco en el extremo y pulsarla otra vez no marca nada', async (name, last) => {
+    const user = userEvent.setup();
+    const onToggleDone = vi.fn();
+    render(<Live activeDay={three} initial={filled(three)} onToggleDone={onToggleDone} />);
+    if (name === 'Ejercicio anterior') {
+      await user.click(button('Ejercicio siguiente'));
+      await user.click(button('Ejercicio siguiente'));
+    }
+    const arrow = button(name);
+    arrow.focus();
+    for (let press = 0; press < 4; press++) {
+      await user.keyboard('{Enter}');
+      expect(focused()).toBe(arrow);
+    }
+    await user.keyboard(' ');
+    expect(title()).toBe(last);
+    expect(arrow.getAttribute('aria-disabled')).toBe('true');
+    expect(focused()).toBe(arrow);
+    expect(onToggleDone).not.toHaveBeenCalled();
+  });
+
+  it('al cambiar el tamaño de la pantalla vuelve a medir el pie', () => {
+    let height = 80;
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => height);
+    render(<Live activeDay={two} />);
+    const foot = () => document.querySelector<HTMLElement>('.workout')!.style.getPropertyValue('--foot');
+    expect(foot()).toBe('80px');
+    height = 120;
+    act(() => void window.dispatchEvent(new Event('resize')));
+    expect(foot()).toBe('120px');
+  });
+
+  it('al abrir el entreno va arriba del todo y deja a la vista la serie del foco', () => {
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => {});
+    render(<Live activeDay={two} />);
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+    expect(scroll.mock.contexts).toEqual([check(1).closest('.set-row')]);
+  });
+
+  it('una flecha va arriba del todo sin bajar hasta ninguna serie', async () => {
+    const user = userEvent.setup();
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => {});
+    render(<Live activeDay={three} />);
+    scroll.mockClear();
+    vi.mocked(window.scrollTo).mockClear();
+    await user.click(button('Ejercicio siguiente'));
+    expect(title()).toBe('Zancada');
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
+  it('al elegir en el índice un ejercicio a medias, enseña la serie que toca', async () => {
+    const user = userEvent.setup();
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => {});
+    const initial = { ...filled(two), e2: { 1: { weight: '60', reps: '8', done: true }, 2: { weight: '60', reps: '8' } } };
+    render(<Live activeDay={two} initial={initial} />);
+    scroll.mockClear();
+    await user.click(position());
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Zancada/ }));
+    expect(focused()).toBe(check(2, 'Zancada'));
+    expect(scroll.mock.contexts.at(-1)).toBe(check(2, 'Zancada').closest('.set-row'));
+  });
+
+  it('al volver del resumen, al ✓ que toca y a la vista', async () => {
+    const user = userEvent.setup();
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => {});
+    render(<Live activeDay={two} initial={filled(two)} />);
+    await user.click(button('Terminar'));
+    scroll.mockClear();
+    await user.click(button('Seguir entrenando'));
+    expect(focused()).toBe(check(1));
+    expect(scroll.mock.contexts).toContain(check(1).closest('.set-row'));
+  });
+
+  it.each([
+    ['en un ✓', () => check(1)],
+    ['en Terminar entreno', () => button('Terminar entreno')],
+    ['en la posición', () => position()],
+  ])('mantener Intro %s no lo vuelve a pulsar', (_, target) => {
+    render(<Live activeDay={two} initial={allDone(two)} />);
+    expect(fireEvent.keyDown(target(), { key: 'Enter', repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(target(), { key: 'Enter' })).toBe(true);
+  });
+});
+
+describe('Workout · anuncia el ejercicio nuevo', () => {
+  const day = dayOf(
+    ex('e1', 'Sentadilla', { sets: 1 }),
+    ex('e2', 'Curl', { sets: 1, superset: 'A' }),
+    ex('e3', 'Remo', { sets: 1, superset: 'A' }),
+  );
+  const announcement = () => document.querySelectorAll('.workout-main > [aria-live]')[1];
+
+  it.each([
+    ['es', 'Marcar serie 1 de Sentadilla', 'Ahora: Curl y Remo. Ejercicios 2 y 3 de 3', 'Ejercicios 2 y 3 de 3. Ver todos los ejercicios', 'Ejercicio anterior', 'Ahora: Sentadilla. Ejercicio 1 de 3', 'Ejercicio 1 de 3. Ver todos los ejercicios'],
+    ['en', 'Mark set 1 of Sentadilla', 'Now: Curl and Remo. Exercises 2 and 3 of 3', 'Exercises 2 and 3 of 3. See all exercises', 'Previous exercise', 'Now: Sentadilla. Exercise 1 of 3', 'Exercise 1 of 3. See all exercises'],
+  ] as const)('en %s, solo al cambiar y sin ser un estado', async (lang, mark, forward, pair, previous, back, single) => {
+    const user = userEvent.setup();
+    render(
+      <LocaleContext.Provider value={{ lang, unit: 'kg', t: messages[lang] }}>
+        <Live activeDay={day} initial={filled(day)} />
+      </LocaleContext.Provider>,
+    );
+    expect(announcement().textContent).toBe('');
+    expect(announcement().getAttribute('aria-live')).toBe('polite');
+    expect(announcement().getAttribute('role')).toBeNull();
+    await user.click(screen.getByRole('button', { name: mark }));
+    expect(announcement().textContent).toBe(forward);
+    expect(screen.getByRole('button', { name: pair })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: previous }));
+    expect(announcement().textContent).toBe(back);
+    expect(screen.getByRole('button', { name: single })).toBeTruthy();
+  });
+});
+
+describe('Workout · descanso de una hora o más', () => {
+  it.each([
+    [3599, false],
+    [3600, true],
+    [36_000, true],
+  ])('con %i segundos la cifra se encoge: %s', (seconds, long) => {
+    renderWorkout({ restStartedAt: Date.now() - seconds * 1000 });
+    expect(screen.getByRole('timer', { name: 'Descanso' }).parentElement!.classList.contains('long')).toBe(long);
   });
 });

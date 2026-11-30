@@ -61,12 +61,13 @@ export const en: Messages = {
     exercises: 'Exercises',
     previous: 'Previous exercise',
     nextExercise: 'Next exercise',
-    position: position => `Exercise ${position}. See all exercises`,
+    position: (position, count) => `${count === 1 ? 'Exercise' : 'Exercises'} ${position}. See all exercises`,
     exitTitle: 'Leave without saving?',
     exitText: (done, markedSets) => (done > 0
       ? `This workout will be lost, with ${markedSets}.`
       : 'This workout will be lost.'),
     keepTraining: 'Keep training',
+    nowOn: (names, position, count) => `Now: ${names}. ${count === 1 ? 'Exercise' : 'Exercises'} ${position}`,
     positionOne: (n, total) => `${n} of ${total}`,
     positionRange: (first, last, total) => `${first}${last - first === 1 ? ' and ' : '–'}${last} of ${total}`,
   },
@@ -101,7 +102,7 @@ export const en: Messages = {
     missingReps: 'Reps missing',
     notWeight: "That weight isn't a number",
     bodyWeight: 'Body weight',
-    useBodyWeight: n => `Set ${n}: use body weight`,
+    useBodyWeight: (n, name) => `BW: use body weight for set ${n} of ${name}`,
     weight: (name, n, unit) => `${name}, set ${n}, weight in ${unit === 'kg' ? 'kilograms' : 'pounds'}`,
     repsLabel: (name, n, target) => `${name}, set ${n}, reps${target ? `, target ${target}` : ''}`,
     mark: (name, n) => `Mark set ${n} of ${name}`,
@@ -228,7 +229,6 @@ export const en: Messages = {
     thisDay: 'this day',
     deleteTitle: label => `Delete “${label}”?`,
     deleteConfirm: 'Delete day',
-    edit: name => `Edit ${name}`,
     up: name => `Move ${name} up`,
     down: name => `Move ${name} down`,
     removeWarning: n =>

@@ -53,6 +53,8 @@ of websites you haven't opened in a while, but installed apps are exempt.
   sound, and with a vibration where the browser allows it.
 - An unfinished workout is kept if you close the app. Its rest timer keeps
   counting, but there is no alert while the app is closed.
+- Works with a screen reader, with only a keyboard and with your browser's
+  larger text.
 
 ## Development
 

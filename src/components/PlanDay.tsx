@@ -47,10 +47,10 @@ export function PlanDay({
     const name = ex.name || t.common.unnamed;
     return (
       <div key={ex.id} className="edit-row">
-        <button className="edit-row-main" aria-label={t.planDay.edit(name)} onClick={() => onOpenExercise(ex.id)}>
-          <span className="edit-row-num">{index + 1}</span>
+        <button className="edit-row-main" onClick={() => onOpenExercise(ex.id)}>
+          <span className="edit-row-num">{index + 1}</span>{' '}
           <span className="edit-row-text">
-            <span className="edit-row-title">{name}</span>
+            <span className="edit-row-title">{name}</span>{' '}
             <span className="edit-row-meta">{ex.sets} × {ex.reps || '—'}</span>
           </span>
         </button>
