@@ -18,13 +18,19 @@ import { useVisibleTop } from './useVisibleTop.ts';
 import { WorkoutIndex } from './WorkoutIndex.tsx';
 import { WorkoutSummary } from './WorkoutSummary.tsx';
 
+const VIBRATION = [200, 100, 200, 100, 200];
+
 let audioCtx: AudioContext | null = null;
 
 const primeAudio = () => {
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return;
-  if (!audioCtx) audioCtx = new Ctx();
-  if (audioCtx.state === 'suspended') void audioCtx.resume();
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') void audioCtx.resume();
+  } catch {
+    return;
+  }
 };
 
 const playAlert = () => {
@@ -44,6 +50,10 @@ const playAlert = () => {
     osc.start(at);
     osc.stop(at + 0.24);
   });
+};
+
+const vibrate = () => {
+  navigator.vibrate?.(VIBRATION);
 };
 
 const INTERACTIVE = 'input, textarea, select, button, a, [contenteditable="true"], [role="dialog"], [role="alertdialog"]';
@@ -69,13 +79,14 @@ type RestTimerProps = { startedAt: number | null; alertSeconds: number | null; o
 const RestTimer = ({ startedAt, alertSeconds, onRestart }: RestTimerProps) => {
   const { t } = useLocale();
   const elapsed = useSecondsSince(startedAt, 250);
-  const alertedFor = useRef<number | null>(null);
   const running = startedAt !== null;
   const over = running && alertSeconds !== null && elapsed >= alertSeconds;
+  const alertedFor = useRef(over ? startedAt : null);
 
   useEffect(() => {
     if (!over || alertedFor.current === startedAt) return;
     alertedFor.current = startedAt;
+    vibrate();
     playAlert();
   }, [over, startedAt]);
 
@@ -184,6 +195,7 @@ export function Workout({
   useBack(finishing ? () => setFinishing(false) : () => setSheet({ type: 'exit', opener: exitRef.current! }));
 
   useEffect(() => {
+    primeAudio();
     window.addEventListener('pointerdown', primeAudio);
     window.addEventListener('keydown', primeAudio);
     return () => {

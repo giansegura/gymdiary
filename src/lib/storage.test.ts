@@ -9,6 +9,7 @@ import {
   isInstallHintDismissed,
   loadData,
   loadPlans,
+  loadRest,
   loadSessions,
   loadUnit,
   loadWIP,
@@ -18,12 +19,14 @@ import {
   saveAllData,
   saveLang,
   savePlans,
+  saveRest,
   saveSessions,
   saveUnit,
   saveWIP,
   writeAll,
 } from './storage.ts';
 import { defaultPlans } from '../data/plan.ts';
+import { NO_REST } from './rest.ts';
 import type { LoadOk, Session, Wip, Workout } from './types.ts';
 
 const createFakeStorage = () => {
@@ -187,6 +190,48 @@ describe('entreno en curso', () => {
   it('ignora la clave antigua', () => {
     localStorage.setItem('gym-tracker-wip', '{"dayId":"d1"}');
     expect(loadWIP()).toBeNull();
+  });
+});
+
+describe('descanso en curso', () => {
+  const workoutStartedAt = 1_700_000_000_000;
+  const rest = { startedAt: workoutStartedAt + 60_000, alertSeconds: 90 };
+  const now = rest.startedAt + 45_000;
+
+  it('se guarda en reps-rest con el inicio de su entreno y se recupera', () => {
+    saveRest(workoutStartedAt, rest);
+    expect(JSON.parse(localStorage.getItem('reps-rest')!)).toEqual({ workoutStartedAt, ...rest });
+    expect(loadRest(workoutStartedAt, now)).toEqual(rest);
+  });
+
+  it('sin nada guardado no hay descanso', () => {
+    expect(loadRest(workoutStartedAt, now)).toBe(NO_REST);
+  });
+
+  it('guardarlo no cambia el entreno en curso', () => {
+    saveWIP('p1', 'd1', { e1: { 1: { weight: '60', reps: '8', done: true } } }, {}, workoutStartedAt);
+    const wip = localStorage.getItem('reps-wip');
+    saveRest(workoutStartedAt, rest);
+    expect(localStorage.getItem('reps-wip')).toBe(wip);
+  });
+
+  it('clearWIP borra el entreno y su descanso', () => {
+    saveWIP('p1', 'd1', {}, {}, workoutStartedAt);
+    saveRest(workoutStartedAt, rest);
+    clearWIP();
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('con el JSON roto no hay descanso', () => {
+    localStorage.setItem('reps-rest', '{roto');
+    expect(loadRest(workoutStartedAt, now)).toBe(NO_REST);
+  });
+
+  it('no lanza si localStorage falla', () => {
+    localStorage.getItem = () => { throw new Error('SecurityError'); };
+    localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+    expect(() => saveRest(workoutStartedAt, rest)).not.toThrow();
+    expect(loadRest(workoutStartedAt, now)).toBe(NO_REST);
   });
 });
 
@@ -444,6 +489,7 @@ describe('solo lectura', () => {
     await expect(saveAllData({ plans, sessions: [] })).rejects.toThrow(ReadOnlyError);
     expect(() => writeAll({ 'reps-plans': 'x' })).toThrow(ReadOnlyError);
     saveWIP('p1', 'd1', {});
+    saveRest(1_700_000_000_000, { startedAt: 1_700_000_000_000, alertSeconds: 60 });
     dismissInstallHint();
     expect(localStorage.length).toBe(1);
   });
@@ -451,8 +497,10 @@ describe('solo lectura', () => {
   it('clearWIP no borra en solo lectura', () => {
     localStorage.setItem('reps-version', '4');
     localStorage.setItem('reps-wip', 'x');
+    localStorage.setItem('reps-rest', 'y');
     clearWIP();
     expect(localStorage.getItem('reps-wip')).toBe('x');
+    expect(localStorage.getItem('reps-rest')).toBe('y');
   });
 
   it('se bloquea si la versión sube después de cargar', async () => {

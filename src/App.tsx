@@ -11,6 +11,8 @@ import {
   saveWIP,
   clearWIP,
   loadWIP,
+  saveRest,
+  loadRest,
   loadUnit,
   saveUnit,
   saveLang,
@@ -25,6 +27,7 @@ import { baselineOf, markSet, settleWeights, unmarkSet, type Logged } from './li
 import { isObject } from './lib/schema.ts';
 import { backStack } from './lib/back.ts';
 import { startTime } from './lib/workout.ts';
+import { NO_REST } from './lib/rest.ts';
 import { backupFileName, createBackup, readBackupFile } from './lib/backup.ts';
 import { historyFileName, renderHistory } from './lib/history.ts';
 import { createPlanFile, planFileName, readPlanFile } from './lib/planFile.ts';
@@ -54,7 +57,7 @@ import {
   getActivePlan,
   findPlanByDay,
 } from './lib/plans.ts';
-import type { Day, Exercise, Notes, Plan, PlansState, Session, SetEntry } from './lib/types.ts';
+import type { Day, Exercise, Notes, Plan, PlansState, Rest, Session, SetEntry } from './lib/types.ts';
 import type { PlanDiff } from './lib/planImport.ts';
 import type { Metric, Period } from './lib/progress.ts';
 import { ConfirmSheet, type ConfirmOptions } from './components/ConfirmSheet.tsx';
@@ -77,10 +80,6 @@ type ViewName = View | 'workout' | 'planList' | 'planDay' | 'planExercise' | 'pl
 const TABS: ViewName[] = ['home', 'progress', 'plans'];
 
 const isTab = (view: ViewName): view is View => TABS.includes(view);
-
-type Rest = { startedAt: number | null; alertSeconds: number | null };
-
-const NO_REST: Rest = { startedAt: null, alertSeconds: null };
 
 const NOTHING_LOGGED: Logged = { workout: {}, baseline: {} };
 
@@ -120,7 +119,7 @@ export default function App({ lang = 'es' }: Props) {
   const currentWorkout = logged.workout;
   const [currentNotes, setCurrentNotes] = useState<Notes>({});
   const [workoutStartedAt, setWorkoutStartedAt] = useState<number | null>(null);
-  const [rest, setRest] = useState(NO_REST);
+  const [rest, setRest] = useState<Rest>(NO_REST);
   const [progressPeriod, setProgressPeriod] = useState<Period>('week');
   const [progressMetric, setProgressMetric] = useState<Metric>('volume');
   const [editingDayId, setEditingDayId] = useState<string | null>(null);
@@ -466,7 +465,9 @@ export default function App({ lang = 'es' }: Props) {
           baseline: isObject(wip!.baseline) ? wip!.baseline : baselineOf(wip!.workout),
         });
         setCurrentNotes(wip!.notes || {});
-        setWorkoutStartedAt(startTime(wip!.startedAt, Date.now()));
+        const startedAt = startTime(wip!.startedAt, Date.now());
+        setWorkoutStartedAt(startedAt);
+        setRest(loadRest(startedAt));
         setView('workout');
       } else if (wip) {
         clearWIP();
@@ -498,7 +499,11 @@ export default function App({ lang = 'es' }: Props) {
     saveWIP(activePlan.id, day.id, next.workout, {}, startedAt, locale.unit, next.baseline);
   };
 
-  const restartRest = (alertSeconds: number | null) => setRest({ startedAt: Date.now(), alertSeconds });
+  const restartRest = (alertSeconds: number | null) => {
+    const next = { startedAt: Date.now(), alertSeconds };
+    setRest(next);
+    saveRest(workoutStartedAt!, next);
+  };
 
   const saveProgress = ({ workout, baseline }: Logged, notes: Notes) =>
     saveWIP(activePlan.id, activeDay!.id, workout, notes, workoutStartedAt!, locale.unit, baseline);
