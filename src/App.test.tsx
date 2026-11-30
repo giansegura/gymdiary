@@ -598,6 +598,131 @@ describe('App · corregir y borrar entrenos', () => {
   });
 });
 
+describe('App · todos los entrenos', () => {
+  const older: Session = {
+    ...daySession('2026-11-16T10:00:00.000Z', '60'),
+    names: { squat: 'Sentadilla' },
+  };
+  const newer: Session = {
+    ...daySession('2026-11-23T10:00:00.000Z', '62,5'),
+    exercises: {
+      squat: { 1: { weight: '62,5', reps: '8', done: true } },
+      bench: { 1: { weight: '40', reps: '10', done: true } },
+    },
+    names: { squat: 'Sentadilla', bench: 'Press de banca' },
+  };
+  const elsewhere: Session = { ...daySession('2025-11-17T10:00:00.000Z', '20'), planId: 'gone', dayId: 'gone' };
+  const invalid = { dayId: 'day1', date: 5, exercises: {} };
+
+  const initial = JSON.stringify([older, invalid, newer, elsewhere]);
+
+  const storedText = () => (JSON.parse(localStorage.getItem('reps-sessions')!) as unknown[]).map(s => JSON.stringify(s));
+
+  const text = (value: unknown) => JSON.stringify(value);
+
+  const rows = () => [...document.querySelectorAll<HTMLElement>('button.workout-row')];
+
+  const deleteSquatFromPlan = async (user: UserEvent) => {
+    await openPlanEditor(user);
+    await user.click(screen.getByRole('button', { name: /^Día 1/ }));
+    await user.click(screen.getByRole('button', { name: /^1 Sentadilla / }));
+    await user.click(screen.getByRole('button', { name: 'Borrar ejercicio' }));
+    await user.click(screen.getAllByRole('button', { name: 'Borrar ejercicio' }).at(-1)!);
+    await user.click(screen.getByRole('button', { name: 'Full Body' }));
+    await user.click(screen.getByRole('button', { name: 'Planes' }));
+    await user.click(screen.getByRole('button', { name: 'Progreso' }));
+  };
+
+  const open = async () => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', initial);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    render(<App />);
+    await deleteSquatFromPlan(user);
+    await user.click(screen.getByRole('button', { name: 'Todos los entrenos (3)' }));
+    return user;
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('mirar la lista y sus hojas no escribe nada', async () => {
+    const user = await open();
+    const before = { ...localStorage };
+    expect(rows()).toHaveLength(3);
+    const shown: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      await user.click(rows()[i]);
+      const exercise = screen.getByRole('dialog').querySelector<HTMLElement>('button.recent-row')!;
+      shown.push(exercise.querySelector('.recent-name')!.textContent);
+      await user.click(exercise);
+      await user.click(screen.getByRole('button', { name: 'Cerrar' }));
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('dialog')).toBeNull();
+    }
+    expect(shown).toEqual(['Sentadilla', 'Sentadilla', 'Ejercicio eliminado (squat)']);
+    await user.click(screen.getByRole('button', { name: 'Volver a Progreso' }));
+    expect({ ...localStorage }).toEqual(before);
+    expect(localStorage.getItem('reps-sessions')).toBe(initial);
+  });
+
+  it('corrige y borra el entreno de un ejercicio borrado sin tocar los demás', async () => {
+    const user = await open();
+    await user.click(rows()[0]);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Sentadilla/ }));
+    const field = screen.getByRole('spinbutton', { name: /^Sentadilla, serie 1, repeticiones/ });
+    await user.clear(field);
+    await user.type(field, '5');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    expect(await screen.findByText('✓ Entreno corregido')).toBeTruthy();
+    const edited = { ...newer, exercises: { ...newer.exercises, squat: { 1: { weight: '62,5', reps: '5', done: true } } } };
+    expect(storedText()).toEqual([older, invalid, edited, elsewhere].map(text));
+    await user.click(screen.getByRole('button', { name: /^Borrar todo el entreno/ }));
+    await user.click(screen.getByRole('button', { name: 'Borrar entreno' }));
+    expect(await screen.findByText('Entreno borrado')).toBeTruthy();
+    expect(storedText()).toEqual([older, invalid, elsewhere].map(text));
+    expect(rows()).toHaveLength(2);
+    expect(document.activeElement).toBe(rows()[0]);
+    await user.click(screen.getByRole('button', { name: 'Volver a Progreso' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Todos los entrenos (2)' }));
+  });
+
+  it('de dos entrenos idénticos solo cambia uno', async () => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', JSON.stringify([older, older]));
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Progreso' }));
+    await user.click(screen.getByRole('button', { name: 'Todos los entrenos (2)' }));
+    await user.click(rows()[1]);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Sentadilla/ }));
+    const field = screen.getByRole('spinbutton', { name: /^Sentadilla, serie 1, repeticiones/ });
+    await user.clear(field);
+    await user.type(field, '5');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    expect(await screen.findByText('✓ Entreno corregido')).toBeTruthy();
+    const edited = { ...older, exercises: { squat: { 1: { weight: '60', reps: '5', done: true } } } };
+    expect(storedText()).toEqual([edited, older].map(text));
+    await user.click(screen.getByRole('button', { name: /^Borrar todo el entreno/ }));
+    await user.click(screen.getByRole('button', { name: 'Borrar entreno' }));
+    expect(storedText()).toEqual([text(older)]);
+  });
+
+  it('si otra ventana ha cambiado el entreno no escribe y deja la hoja abierta', async () => {
+    const user = await open();
+    await user.click(rows()[0]);
+    const other = JSON.stringify([older, { ...newer, notes: { squat: 'otra ventana' } }, elsewhere]);
+    localStorage.setItem('reps-sessions', other);
+    await user.click(screen.getByRole('button', { name: /^Borrar todo el entreno/ }));
+    await user.click(screen.getByRole('button', { name: 'Borrar entreno' }));
+    expect(await screen.findByText('✗ Este entreno ha cambiado en otra ventana. Recarga la app')).toBeTruthy();
+    expect(screen.getByRole('alertdialog')).toBeTruthy();
+    expect(localStorage.getItem('reps-sessions')).toBe(other);
+  });
+});
+
 describe('App · descanso automático', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });

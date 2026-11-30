@@ -103,7 +103,9 @@ describe('Plans · borrar plan', () => {
     const onRemove = vi.fn();
     renderPlans({ sessions, onRemove });
     const dialog = await askToRemove(user, 'Pierna');
-    expect(dialog.textContent).toContain('Tienes 3 entrenos guardados de este plan.');
+    expect(dialog.textContent).toContain(
+      'Tienes 3 entrenos guardados de este plan. Se conservarán en este dispositivo y seguirán en Progreso, en «Todos los entrenos».',
+    );
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(onRemove).not.toHaveBeenCalled();
     expect(screen.queryByRole('alertdialog')).toBeNull();

@@ -16,6 +16,9 @@ export const TEXTS = {
     startNamed: day => `Empezar ${day}`,
     exercise: 'Ejercicio',
     removeWorkout: /^Borrar todo el entreno/,
+    allWorkouts: /^Todos los entrenos/,
+    allTitle: 'Todos los entrenos',
+    allBack: 'Volver a Progreso',
     planMenu: plan => `Más opciones de ${plan}`,
     editPlan: plan => `Editar ${plan}`,
     importedDay: 'Pierna',
@@ -58,6 +61,9 @@ export const TEXTS = {
     startNamed: day => `Start ${day}`,
     exercise: 'Exercise',
     removeWorkout: /^Delete the whole workout/,
+    allWorkouts: /^All workouts/,
+    allTitle: 'All workouts',
+    allBack: 'Back to Progress',
     planMenu: plan => `More options for ${plan}`,
     editPlan: plan => `Edit ${plan}`,
     importedDay: 'Legs',
@@ -242,6 +248,20 @@ export const walkScreens = async (page, lang, visit) => {
   await seeSheet('corregir con peso corporal', 'app');
   await escape();
   await closed();
+  await tap(t.allWorkouts);
+  await title(t.allTitle);
+  await see('todos los entrenos', 'app');
+  await page.locator('button.workout-row').first().click();
+  await seeSheet('un entreno', 'app');
+  await dialog.locator('button.recent-row').first().click();
+  await expect(dialog.locator('.edit-sets')).toBeVisible();
+  await seeSheet('corregir desde un entreno', 'app');
+  await escape();
+  await expect(dialog.locator('.edit-sets')).toHaveCount(0);
+  await escape();
+  await closed();
+  await tap(t.allBack);
+  await title(t.progress);
 
   await tap(t.plans);
   await title(t.plans);

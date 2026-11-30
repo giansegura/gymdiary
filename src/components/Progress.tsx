@@ -1,10 +1,13 @@
 import type { Day, Exercise, Plan, Session } from '../lib/types.ts';
 import type { Metric, Period } from '../lib/progress.ts';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocale } from '../i18n/context.ts';
+import { sessionPlan } from '../lib/savedWorkouts.ts';
 import { Icon } from './Icon.tsx';
 import { ProgressChart } from './ProgressChart.tsx';
+import { SavedWorkouts } from './SavedWorkouts.tsx';
 import { SessionEditor } from './SessionEditor.tsx';
+import { useRowFocus } from './useRowFocus.ts';
 
 const optionValue = (day: Day, exercise: Exercise) => `${day.id}:${exercise.id}`;
 
@@ -35,24 +38,37 @@ export const Progress = ({
   const days = plan.days.filter(d => d.exercises.length > 0);
   const [selected, setSelected] = useState<string | null>(() => (days[0] ? optionValue(days[0], days[0].exercises[0]) : null));
   const [editing, setEditing] = useState<{ session: Session; exerciseId: string; opener: HTMLElement } | null>(null);
+  const [allWorkouts, setAllWorkouts] = useState<'unopened' | 'open' | 'closed'>('unopened');
   const selectRef = useRef<HTMLSelectElement>(null);
   const chartRef = useRef<HTMLDivElement>(null);
-  const openedRow = useRef<number | null>(null);
-  const recentRows = () => [...chartRef.current!.querySelectorAll<HTMLElement>('button.recent-row')];
+  const remember = useRowFocus(!!editing, chartRef, selectRef);
 
   const openSession = (session: Session, exerciseId: string, opener: HTMLElement) => {
-    openedRow.current = recentRows().indexOf(opener);
+    remember(opener);
     setEditing({ session, exerciseId, opener });
   };
 
-  useEffect(() => {
-    const index = openedRow.current;
-    if (editing || index === null) return;
-    openedRow.current = null;
-    if (document.activeElement !== document.body) return;
-    const rows = recentRows();
-    (rows[Math.min(index, rows.length - 1)] ?? selectRef.current)?.focus();
-  }, [editing]);
+  if (allWorkouts === 'open') {
+    return (
+      <SavedWorkouts
+        sessions={sessions}
+        plans={plans}
+        onCorrect={onCorrect}
+        onDelete={onDelete}
+        onBack={() => setAllWorkouts('closed')}
+      />
+    );
+  }
+
+  const allButton = sessions.length > 0 && (
+    <button
+      className="btn outline all-workouts"
+      autoFocus={allWorkouts === 'closed'}
+      onClick={() => setAllWorkouts('open')}
+    >
+      {t.progress.allWorkouts(sessions.length)}
+    </button>
+  );
 
   const header = (
     <header className="page-top">
@@ -65,6 +81,7 @@ export const Progress = ({
       <>
         {header}
         <p className="empty-text">{t.progress.empty}</p>
+        {allButton}
       </>
     );
   }
@@ -74,11 +91,11 @@ export const Progress = ({
 
   const editor = () => {
     const { session, exerciseId, opener } = editing!;
-    const sessionPlan = plans.find(p => p.id === session.planId) ?? { id: session.planId ?? '', name: '', days: [] };
-    const logged = sessionPlan.days.flatMap(d => d.exercises).find(ex => ex.id === exerciseId);
+    const loggedPlan = sessionPlan(session, plans);
+    const logged = loggedPlan.days.flatMap(d => d.exercises).find(ex => ex.id === exerciseId);
     return (
       <SessionEditor
-        plan={sessionPlan}
+        plan={loggedPlan}
         session={session}
         exercise={logged ?? { ...exercise, id: exerciseId }}
         color={day.color}
@@ -97,6 +114,7 @@ export const Progress = ({
         <select
           ref={selectRef}
           className="select"
+          autoFocus={allWorkouts === 'closed' && sessions.length === 0}
           aria-label={t.progress.exercise}
           value={optionValue(day, exercise)}
           onChange={(e) => setSelected(e.target.value)}
@@ -130,6 +148,7 @@ export const Progress = ({
           onOpenSession={openSession}
         />
       </div>
+      {allButton}
       {editing && editor()}
     </>
   );

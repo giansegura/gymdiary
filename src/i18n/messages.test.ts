@@ -76,6 +76,23 @@ describe('textos', () => {
       .toEqual(['Ese peso no es un número', "That weight isn't a number"]);
   });
 
+  it.each(['es', 'en'] as const)('los avisos al borrar un plan o un día en %s dicen dónde siguen sus entrenos', (lang) => {
+    const { plans, planDay, planImport, progress, savedWorkouts } = messages[lang];
+    const notes = [plans.removeWarning(1), plans.removeWarning(2), planDay.removeWarning(1), planDay.removeWarning(2), planImport.dayRemovedNote];
+    notes.forEach(note => {
+      expect(note).toContain(progress.title);
+      expect(note).toContain(savedWorkouts.title);
+    });
+  });
+
+  it.each([
+    [1, 'It stays on this device and remains in Progress, under “All workouts”.'],
+    [2, 'They stay on this device and remain in Progress, under “All workouts”.'],
+  ])('en inglés el aviso de %i entreno concuerda', (n, kept) => {
+    expect(messages.en.plans.removeWarning(n)).toContain(kept);
+    expect(messages.en.planDay.removeWarning(n)).toContain(kept);
+  });
+
   it('el título inglés de la portada usa las búsquedas del estudio', () => {
     expect(messages.en.meta.landingTitle).toMatch(/workout log/i);
     expect(messages.en.meta.landingDescription).toMatch(/workout log/i);

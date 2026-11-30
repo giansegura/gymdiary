@@ -148,6 +148,7 @@ export const en: Messages = {
     recent: 'Recent sessions',
     recentHint: 'Tap one to correct it.',
     weekOf: day => `Week of ${day}`,
+    allWorkouts: n => `All workouts (${n})`,
   },
   editSession: {
     hint: 'To remove a set, unmark it.',
@@ -157,6 +158,15 @@ export const en: Messages = {
     removeText: (when, day, exercises, sets) =>
       `The workout from ${when} (${day}) will be deleted, with ${exercises} and ${sets}. This can't be undone.`,
     removeConfirm: 'Delete workout',
+  },
+  savedWorkouts: {
+    back: 'Back to Progress',
+    title: 'All workouts',
+    hint: 'Tap one to view, correct or delete it.',
+    empty: 'No saved workouts',
+    noDate: 'Unreadable date',
+    exercisesHint: 'Tap an exercise to correct its sets.',
+    noSets: 'No sets marked',
   },
   plans: {
     title: 'Plans',
@@ -188,7 +198,7 @@ export const en: Messages = {
     onlyPlan: "You can't delete your only plan.",
     deleteTitle: name => `Delete “${name}”?`,
     removeWarning: n =>
-      `You have ${count(n, 'saved workout', 'saved workouts')} for this plan. They stay on this device but will no longer be shown.`,
+      `You have ${count(n, 'saved workout', 'saved workouts')} for this plan. ${n === 1 ? 'It stays on this device and remains' : 'They stay on this device and remain'} in Progress, under “All workouts”.`,
   },
   units: {
     kg: 'kg',
@@ -232,7 +242,7 @@ export const en: Messages = {
     up: name => `Move ${name} up`,
     down: name => `Move ${name} down`,
     removeWarning: n =>
-      `You have ${count(n, 'saved workout', 'saved workouts')} for this day. They stay on this device but will no longer be shown.`,
+      `You have ${count(n, 'saved workout', 'saved workouts')} for this day. ${n === 1 ? 'It stays on this device and remains' : 'They stay on this device and remain'} in Progress, under “All workouts”.`,
     dayLabel: n => `Day ${n}`,
   },
   planExercise: {
@@ -283,7 +293,7 @@ export const en: Messages = {
     planName: (from, to) => `Plan name: “${from}” → “${to}”`,
     daysReordered: 'Day order changed',
     exercisesReordered: 'Exercise order changed',
-    dayRemovedNote: 'Its workouts are kept but will no longer be shown',
+    dayRemovedNote: 'Its workouts are kept and remain in Progress, under “All workouts”',
     summaryNewDays: n => count(n, 'new day', 'new days'),
     summaryRemovedDays: n => count(n, 'day removed', 'days removed'),
     summaryNewExercises: n => count(n, 'new exercise', 'new exercises'),

@@ -3,6 +3,7 @@ import {
   formatDayAgo,
   formatLongDate,
   formatRest,
+  formatSavedDate,
   formatSet,
   formatSets,
   formatShortDate,
@@ -47,6 +48,31 @@ describe('fechas cortas', () => {
     expect(formatDayAgo(new Date(2026, 10, 17, 8).toISOString(), tuesday)).toBe('hoy');
     expect(formatDayAgo(new Date(2026, 10, 16, 23).toISOString(), tuesday)).toBe('ayer');
     expect(formatDayAgo(new Date(2026, 10, 10, 10).toISOString(), tuesday)).toBe('mar 10 nov');
+  });
+});
+
+describe('fechas de un entreno guardado', () => {
+  const now = new Date(2026, 10, 26, 12);
+  const thisYear = new Date(2026, 0, 5, 12);
+  const lastYear = new Date(2025, 10, 17, 12);
+  const english = { lang: 'en' as const, unit: 'kg' as const };
+
+  it('de este año no lleva el año', () => {
+    expect(formatSavedDate(thisYear, now)).toBe('lun 5 ene');
+    expect(formatSavedDate(thisYear, now, english)).toBe('Mon, Jan 5');
+  });
+
+  it('de otro año lo lleva', () => {
+    expect(formatSavedDate(lastYear, now)).toBe('lun 17 nov 2025');
+    expect(formatSavedDate(lastYear, now, english)).toBe('Mon, Nov 17, 2025');
+    expect(formatSavedDate(new Date(2027, 0, 4, 12), now)).toBe('lun 4 ene 2027');
+  });
+
+  it('una fecha ilegible es una raya', () => {
+    const unreadable = new Date('sin fecha');
+    expect(formatSavedDate(unreadable, now)).toBe('—');
+    expect(formatSavedDate(unreadable, now, english)).toBe('—');
+    expect(formatShortDate(unreadable)).toBe('—');
   });
 });
 

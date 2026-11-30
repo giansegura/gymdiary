@@ -43,7 +43,8 @@ of websites you haven't opened in a while, but installed apps are exempt.
 - Each workout is pre-filled with the sets you did last time, also after
   duplicating a plan.
 - Notes per exercise, shown with their date the next time you do it.
-- Saved workouts can be corrected or deleted from Progress.
+- Every saved workout can be seen, corrected or deleted from Progress, including
+  those from deleted exercises and from other or deleted plans.
 - A “Record” badge in the workout summary and in Progress when you lift more
   than ever (or do more reps with body weight).
 - Spanish and English, with kg or lb. Each workout keeps the unit it was

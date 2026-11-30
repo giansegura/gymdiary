@@ -439,6 +439,34 @@ describe('App en inglés · corregir un entreno en kg viéndolo en lb', () => {
     expect(storedSessions()).toEqual([older]);
   });
 
+  it('desde todos los entrenos corrige un ejercicio borrado en lb sin tocar los demás', async () => {
+    const user = userEvent.setup();
+    const dropped: Session = {
+      ...newer,
+      date: '2025-11-17T10:00:00.000Z',
+      exercises: { gone: { 1: { weight: '62.5', reps: '8', done: true }, 2: { weight: '62.5', reps: '8', done: true } } },
+      names: { gone: 'Leg press' },
+    };
+    seed([older, dropped, newer]);
+    localStorage.setItem('reps-unit', 'lb');
+    render(<App lang="en" />);
+    await user.click(await screen.findByRole('button', { name: 'Progress' }));
+    await user.click(screen.getByRole('button', { name: 'All workouts (3)' }));
+    await user.click(screen.getByRole('button', { name: /^Mon, Nov 17 · Day 1/ }));
+    expect(screen.getByRole('dialog').querySelector('.kicker')!.textContent).toContain('Full Body');
+    await user.click(screen.getByRole('button', { name: 'Leg press 137.5 lb × 8 · 8' }));
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Leg press, set 2, weight in pounds' });
+    await user.clear(field);
+    await user.type(field, '140');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText('✓ Workout updated')).toBeTruthy();
+    expect(storedSessions().map(saved => JSON.stringify(saved))).toEqual([
+      older,
+      { ...dropped, exercises: { gone: { 1: dropped.exercises.gone[1], 2: { weight: '63.5029318', reps: '8', done: true } } } },
+      newer,
+    ].map(saved => JSON.stringify(saved)));
+  });
+
   it('descartar el entreno sin terminar pregunta en inglés', async () => {
     const user = userEvent.setup();
     localStorage.setItem('reps-version', '3');

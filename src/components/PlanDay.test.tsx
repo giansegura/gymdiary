@@ -88,13 +88,18 @@ describe('PlanDay · borrar día', () => {
   };
 
   it.each([
-    [[{ planId: 'p1', dayId: 'd1' }, { planId: 'p1', dayId: 'd1' }, { planId: 'p2', dayId: 'd1' }, { planId: 'p1', dayId: 'd2' }], 'Tienes 2 entrenos guardados de este día.'],
-    [[{ planId: 'p1', dayId: 'd1' }, { planId: 'p2', dayId: 'd1' }], 'Tienes 1 entreno guardado de este día.'],
-  ])('avisa de cuántos entrenos tiene', async (sessions, text) => {
+    [
+      [{ planId: 'p1', dayId: 'd1' }, { planId: 'p1', dayId: 'd1' }, { planId: 'p2', dayId: 'd1' }, { planId: 'p1', dayId: 'd2' }],
+      'Tienes 2 entrenos guardados de este día. Se conservarán en este dispositivo y seguirán en Progreso, en «Todos los entrenos».',
+    ],
+    [
+      [{ planId: 'p1', dayId: 'd1' }, { planId: 'p2', dayId: 'd1' }],
+      'Tienes 1 entreno guardado de este día. Se conservará en este dispositivo y seguirá en Progreso, en «Todos los entrenos».',
+    ],
+  ])('avisa de cuántos entrenos tiene y de dónde siguen', async (sessions, text) => {
     renderDay({ sessions });
     const dialog = await openConfirm(userEvent.setup());
     expect(dialog.textContent).toContain(text);
-    expect(dialog.textContent).toContain('Se conservarán en este dispositivo pero dejarán de mostrarse.');
   });
 
   it('no avisa si el día no tiene entrenos', async () => {

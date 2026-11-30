@@ -31,7 +31,7 @@ const comparable = (name: unknown) =>
 const currentNames = (plans: Plan[]) =>
   new Map([...exercisesFor({ plans }, undefined)].reverse().map(exercise => [exercise.id, exercise.name]));
 
-const nameResolver = (plans: Plan[], planId: string | undefined) => {
+export const nameResolver = (plans: Plan[], planId: string | undefined) => {
   const own = currentNames(plans.filter(p => p.id === planId));
   const others = currentNames(plans.filter(p => p.id !== planId));
   return (id: string, saved: string | undefined) =>

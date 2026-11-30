@@ -29,12 +29,22 @@ const spanishDate = (date: Date, weekday: 'short' | 'long') =>
 const englishDate = (date: Date, weekday: 'short' | 'long') =>
   date.toLocaleDateString('en-US', { weekday, month: 'short', day: 'numeric' });
 
-const formatDate = (date: Date, weekday: 'short' | 'long', { lang }: Locale) =>
-  (lang === 'es' ? spanishDate(date, weekday) : englishDate(date, weekday));
+const formatDate = (date: Date, weekday: 'short' | 'long', { lang }: Locale) => {
+  if (Number.isNaN(date.getTime())) return MISSING;
+  return lang === 'es' ? spanishDate(date, weekday) : englishDate(date, weekday);
+};
 
 export const formatShortDate = (date: Date, locale: Locale = DEFAULT_LOCALE) => formatDate(date, 'short', locale);
 
 export const formatLongDate = (date: Date, locale: Locale = DEFAULT_LOCALE) => formatDate(date, 'long', locale);
+
+export const formatSavedDate = (date: Date, now: Date, locale: Locale = DEFAULT_LOCALE) => {
+  const year = date.getFullYear();
+  if (Number.isNaN(year) || year === now.getFullYear()) return formatShortDate(date, locale);
+  return locale.lang === 'es'
+    ? `${formatShortDate(date, locale)} ${year}`
+    : date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+};
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
