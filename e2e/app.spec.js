@@ -147,6 +147,48 @@ test('la dirección antigua de la app abre sin conexión y lleva a la app en esp
   await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
 });
 
+for (const lang of ['es', 'en']) {
+  test(`cada dirección guardada abre sin conexión aunque el servidor redirija index.html, como Cloudflare Pages (${lang})`, async ({ page, context }) => {
+    const redirected = new Set();
+    await context.route(/\/index\.html(\?|$)/, (route) => {
+      const { pathname, search } = new URL(route.request().url());
+      redirected.add(pathname);
+      return route.fulfill({ status: 308, headers: { location: pathname.replace(/index\.html$/, '') + search } });
+    });
+    await context.addInitScript(() => localStorage.setItem('reps-unit', 'kg'));
+    const start = { es: 'Empezar entreno', en: 'Start workout' };
+    await page.goto(`./app/${lang}/`);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    const saved = await page.evaluate(async () => {
+      const keys = await Promise.all((await caches.keys()).map(async name => (await caches.open(name)).keys()));
+      return keys.flat().map(({ url }) => new URL(url).pathname);
+    });
+    const pages = saved.filter(path => path.endsWith('/index.html')).sort();
+    expect(pages).toEqual(['', 'en/', 'es/'].map(path => `${BASE}app/${path}index.html`).sort());
+    expect([...redirected].sort()).toEqual(pages);
+
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByRole('button', { name: start[lang] })).toBeVisible();
+    const loaded = await page.evaluate(paths => Promise.all(paths.map(async (path) => {
+      const { status, redirected: moved } = await fetch(path);
+      return { path, status, moved };
+    })), saved);
+    expect(loaded).toEqual(saved.map(path => ({ path, status: 200, moved: false })));
+
+    for (const path of ['es/index.html', 'en/index.html', 'es/', 'en/']) {
+      const response = await page.goto(`./app/${path}`);
+      expect(response.status(), path).toBe(200);
+      await expect(page.getByRole('button', { name: start[path.slice(0, 2)] }), path).toBeVisible();
+    }
+    for (const path of ['', 'index.html']) {
+      await page.goto(`./app/${path}`);
+      await expect(page, path).toHaveURL(pageUrl('app/en/'));
+      await expect(page.getByRole('button', { name: start.en }), path).toBeVisible();
+    }
+  });
+}
+
 test('las pestañas llevan a Progreso y a Planes y vuelven', async ({ page }) => {
   await page.goto('./app/es/');
   await page.getByRole('button', { name: 'Progreso', exact: true }).click();
