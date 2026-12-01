@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -5,6 +6,7 @@ import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { createBackup } from './lib/backup.ts';
 import { DEFAULT_PLANS } from './data/plan.ts';
+import { decodeMove, encodeMove } from './lib/move.ts';
 import { createPlanFile } from './lib/planFile.ts';
 import type { PlanFile, PlansState, Session, Wip } from './lib/types.ts';
 
@@ -2042,5 +2044,457 @@ describe('App · oferta de instalar', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Planes' })).toBeTruthy();
     expect(offer()).toBeNull();
     expect(localStorage.getItem('reps-install-hint')).toBeNull();
+  });
+});
+
+describe('App · mudanza desde la dirección antigua', () => {
+  const planNamed = (name: string): PlansState => ({ activePlanId: 'plan1', plans: [{ ...DEFAULT_PLANS.plans[0], name }] });
+
+  const own = { plans: planNamed('Plan de aquí'), sessions: [daySession('2026-10-01T10:00:00.000Z', '40')] };
+
+  const incoming = {
+    plans: planNamed('Plan que llega'),
+    sessions: [daySession('2026-10-05T10:00:00.000Z', '60'), daySession('2026-10-08T10:00:00.000Z', '65')],
+  };
+
+  const unfinished: Record<string, string> = {
+    'reps-wip': JSON.stringify({
+      planId: 'plan1',
+      dayId: 'day1',
+      workout: { squat: { 1: { weight: '50', reps: '8', done: true } } },
+      notes: {},
+      startedAt: Date.now(),
+      unit: 'kg',
+    } satisfies Wip),
+    'reps-rest': JSON.stringify({ startedAt: null, alertSeconds: null }),
+  };
+
+  const entriesOf = (data: { plans?: PlansState; sessions?: Session[] }, extra: Record<string, string> = {}) => ({
+    'reps-lang': 'es',
+    'reps-version': '3',
+    ...(data.plans ? { 'reps-plans': JSON.stringify(data.plans) } : {}),
+    ...(data.sessions ? { 'reps-sessions': JSON.stringify(data.sessions) } : {}),
+    ...extra,
+  });
+
+  const put = (entries: Record<string, string>) =>
+    Object.entries(entries).forEach(([key, value]) => localStorage.setItem(key, value));
+
+  const snapshot = () => Object.fromEntries(
+    Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!).map(key => [key, localStorage.getItem(key)!]),
+  );
+
+  const linkWith = (data: { plans: PlansState; sessions: Session[] }, unit: 'kg' | 'lb' = 'lb', version?: number) => {
+    const backup = createBackup(data.plans, data.sessions, new Date(), unit);
+    return encodeMove(JSON.stringify(version ? { ...backup, version } : backup));
+  };
+
+  const arrive = async (data = incoming) => {
+    window.gymdiaryMove = await linkWith(data);
+  };
+
+  const planShown = (name: string) => screen.findByRole('button', { name });
+
+  const question = () => screen.findByRole('alertdialog', { name: '¿Reemplazar tus datos?' });
+
+  const toastText = () => document.querySelector('.toast.show')?.textContent;
+
+  const answer = async (name: 'Cancelar' | 'Reemplazar') => {
+    const dialog = await question();
+    await userEvent.setup().click(within(dialog).getByRole('button', { name }));
+  };
+
+  const expectImported = (stored: Record<string, string | null>) => {
+    expect(JSON.parse(stored['reps-plans']!)).toEqual(incoming.plans);
+    expect(JSON.parse(stored['reps-sessions']!)).toEqual(incoming.sessions.map(s => ({ ...s, notes: {} })));
+    expect(stored['reps-unit']).toBe('lb');
+  };
+
+  afterEach(() => {
+    delete window.gymdiaryMove;
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('la app de la dirección nueva no avisa de ninguna mudanza', async () => {
+    put(entriesOf(own));
+    render(<App />);
+    await planShown('Plan de aquí');
+    expect(document.querySelector('.move')).toBeNull();
+    expect(screen.queryByText('Nos mudamos')).toBeNull();
+  });
+
+  it('en la dirección antigua Hoy enlaza la app nueva con los datos sin escribir nada', async () => {
+    vi.stubEnv('BASE_URL', '/reps/');
+    put(entriesOf(own, { 'reps-unit': 'lb' }));
+    const before = snapshot();
+    render(<App />);
+    const link = await screen.findByRole<HTMLAnchorElement>('link', { name: /^Nos mudamos/ });
+    const url = new URL(link.getAttribute('href')!);
+    expect(`${url.origin}${url.pathname}${url.search}`).toBe('https://gymdiary.pages.dev/app/es/');
+    expect(await decodeMove(url.hash)).toMatchObject({ ok: true, plans: own.plans, sessions: own.sessions, unit: 'lb' });
+    expect(snapshot()).toEqual(before);
+  });
+
+  it('en la dirección antigua la copia en archivo se descarga desde el aviso si los datos no caben', async () => {
+    vi.stubEnv('BASE_URL', '/reps/');
+    const note = randomBytes(90_000).toString('base64');
+    const sessions = [{ ...own.sessions[0], notes: { squat: note } }];
+    put(entriesOf({ plans: own.plans, sessions }));
+    const before = snapshot();
+    const files: Blob[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((file) => {
+      files.push(file as Blob);
+      return 'blob:copia';
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Exportar copia' }));
+    expect(files).toHaveLength(1);
+    expect(JSON.parse(await files[0].text())).toMatchObject({ app: 'reps', plans: own.plans, sessions });
+    expect(snapshot()).toEqual(before);
+  });
+
+  it('en una app sin datos los importa sin preguntar, una sola vez', async () => {
+    await arrive();
+    const { unmount } = render(<App />);
+    await planShown('Plan que llega');
+    expect(toastText()).toBe('✓ Datos importados');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(window.gymdiaryMove).toBeUndefined();
+    expectImported(snapshot());
+    const imported = snapshot();
+    unmount();
+    render(<App />);
+    await planShown('Plan que llega');
+    expect(toastText()).toBeUndefined();
+    expect(snapshot()).toEqual(imported);
+  });
+
+  it('una app que ya se abrió pero sigue sin datos tampoco pregunta', async () => {
+    put({ 'reps-lang': 'es', 'reps-version': '3', 'reps-sessions': '[]' });
+    await arrive();
+    render(<App />);
+    await planShown('Plan que llega');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expectImported(snapshot());
+  });
+
+  it.each([
+    ['planes guardados', entriesOf({ plans: own.plans }), 'Plan de aquí'],
+    ['algún entreno', entriesOf({ sessions: own.sessions }), 'Full Body'],
+  ])('con %s pregunta antes y cancelar lo deja todo igual', async (_, entries, plan) => {
+    put(entries);
+    await arrive();
+    render(<App />);
+    const dialog = await question();
+    expect(dialog.textContent).toContain('Lo que tienes en esta app se reemplazará por lo de la app anterior: 1 plan y 2 entrenos.');
+    expect(dialog.textContent).not.toContain('Se reemplazarán tus datos');
+    expect(dialog.textContent).not.toContain('entreno a medias');
+    expect(snapshot()).toEqual(entries);
+    await answer('Cancelar');
+    await planShown(plan);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(toastText()).toBeUndefined();
+    expect(snapshot()).toEqual(entries);
+    expect(window.gymdiaryMove).toBeUndefined();
+  });
+
+  const unreadableSessions = '[{"bad":1}]';
+
+  it.each([
+    ['reps-plans', corruptPlans, 'la primera vez que se ven', false],
+    ['reps-plans', corruptPlans, 'con la copia ya guardada', true],
+    ['reps-sessions', unreadableSessions, 'la primera vez que se ven', false],
+    ['reps-sessions', unreadableSessions, 'con la copia ya guardada', true],
+  ])('con %s dañado (%s), %s, pregunta antes y no lo toca al cancelar', async (key, damaged, _, copied) => {
+    const copy = { [`${key}-corrupt`]: damaged };
+    const entries = entriesOf({}, { [key]: damaged, ...(copied ? copy : {}) });
+    put(entries);
+    await arrive();
+    render(<App />);
+    await answer('Cancelar');
+    await planShown('Full Body');
+    if (copied) expect(toastText()).toBeUndefined();
+    else expect(toastText()).toMatch(/datos dañados/);
+    expect(snapshot()).toEqual({ ...entries, ...copy });
+  });
+
+  it('con datos dañados que la propia carga reescribe también pregunta', async () => {
+    put({ 'reps-lang': 'es', 'reps-sessions': '[null]' });
+    await arrive();
+    render(<App />);
+    await answer('Cancelar');
+    await planShown('Full Body');
+    expect(toastText()).toMatch(/datos dañados/);
+    expect(localStorage.getItem('reps-sessions-corrupt')).toBe('[null]');
+    expect(localStorage.getItem('reps-plans')).toBeNull();
+  });
+
+  it('con datos dañados, si no hay espacio dice que no se ha importado en vez de avisar del daño', async () => {
+    const entries: Record<string, string> = entriesOf({}, { 'reps-plans': corruptPlans });
+    const data = noRoomForIncoming(entries);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await arrive();
+    render(<App />);
+    await answer('Reemplazar');
+    await planShown('Full Body');
+    expect(toastText()).toBe('✗ No hay espacio para importar');
+    expect(Object.fromEntries(data)).toEqual({ ...entries, 'reps-plans-corrupt': corruptPlans });
+  });
+
+  it('con datos dañados, si no puede guardar porque llegan datos más nuevos lo dice en vez de avisar del daño', async () => {
+    put(entriesOf({}, { 'reps-plans': corruptPlans }));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await arrive();
+    render(<App />);
+    await question();
+    localStorage.setItem('reps-version', '4');
+    const newer = snapshot();
+    await answer('Reemplazar');
+    await planShown('Full Body');
+    expect(toastText()).toBe('✗ Tus datos son de una versión más nueva de gymdiary. Recarga la app');
+    expect(snapshot()).toEqual(newer);
+  });
+
+  it('con datos dañados, al importar sigue avisando del daño', async () => {
+    put(entriesOf({}, { 'reps-plans': corruptPlans }));
+    await arrive();
+    render(<App />);
+    await answer('Reemplazar');
+    await planShown('Plan que llega');
+    expect(toastText()).toMatch(/datos dañados/);
+    expectImported(snapshot());
+  });
+
+  it('al aceptar reemplaza los datos', async () => {
+    put(entriesOf(own, { 'reps-unit': 'kg' }));
+    await arrive();
+    render(<App />);
+    await answer('Reemplazar');
+    await planShown('Plan que llega');
+    expect(toastText()).toBe('✓ Datos importados');
+    expectImported(snapshot());
+    await userEvent.setup().click(screen.getByRole('button', { name: /^Día 1/ }));
+    expect(screen.getByText('142,5 lb')).toBeTruthy();
+  });
+
+  const noRoomForIncoming = (entries: Record<string, string>) => {
+    const { data, storage } = fakeStorage(entries);
+    vi.stubGlobal('localStorage', {
+      ...storage,
+      setItem: (key: string, value: string) => {
+        if (key === 'reps-plans' && value.includes('Plan que llega')) throw new Error('QuotaExceededError');
+        storage.setItem(key, value);
+      },
+    });
+    return data;
+  };
+
+  it('si no hay espacio deja los datos que había y avisa', async () => {
+    const entries: Record<string, string> = entriesOf(own, { 'reps-unit': 'kg' });
+    const data = noRoomForIncoming(entries);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await arrive();
+    render(<App />);
+    await answer('Reemplazar');
+    await planShown('Plan de aquí');
+    expect(toastText()).toBe('✗ No hay espacio para importar');
+    expect(Object.fromEntries(data)).toEqual(entries);
+    expect(window.gymdiaryMove).toBeUndefined();
+  });
+
+  it('si mientras pregunta llegan datos de una versión más nueva no escribe y lo dice', async () => {
+    put(entriesOf(own));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await arrive();
+    render(<App />);
+    await question();
+    localStorage.setItem('reps-version', '4');
+    const newer = snapshot();
+    await answer('Reemplazar');
+    await planShown('Plan de aquí');
+    expect(toastText()).toBe('✗ Tus datos son de una versión más nueva de gymdiary. Recarga la app');
+    expect(snapshot()).toEqual(newer);
+  });
+
+  it.each([
+    ['que no trae datos válidos', async () => '#move=zAAAA', '✗ El enlace no trae datos válidos. Usa «Exportar copia» en la app anterior e impórtala aquí'],
+    ['de una versión más nueva', () => linkWith(incoming, 'lb', 99), '✗ Esta copia es de una versión más nueva de gymdiary. Actualiza la app e inténtalo de nuevo'],
+  ])('con un enlace %s avisa y no cambia nada', async (_, link, message) => {
+    const entries = entriesOf(own);
+    put(entries);
+    window.gymdiaryMove = await link();
+    render(<App />);
+    await planShown('Plan de aquí');
+    expect(toastText()).toBe(message);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(snapshot()).toEqual(entries);
+    expect(window.gymdiaryMove).toBeUndefined();
+  });
+
+  it('con los mismos datos que ya hay no pregunta ni escribe', async () => {
+    const stored = { plans: incoming.plans, sessions: incoming.sessions.map(s => ({ ...s, notes: {} })) };
+    const entries = entriesOf(stored, { 'reps-unit': 'kg' });
+    put(entries);
+    await arrive(stored);
+    render(<App />);
+    await planShown('Plan que llega');
+    expect(toastText()).toBe('✓ Tus datos ya estaban aquí');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(snapshot()).toEqual(entries);
+  });
+
+  const sameAsIncoming = { plans: incoming.plans, sessions: incoming.sessions.map(s => ({ ...s, notes: {} })) };
+
+  it('si ya está todo y aquí no se había elegido unidad, se queda con la que llega', async () => {
+    const entries = entriesOf(sameAsIncoming);
+    put(entries);
+    await arrive();
+    render(<App />);
+    await planShown('Plan que llega');
+    expect(toastText()).toBe('✓ Tus datos ya estaban aquí');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(snapshot()).toEqual({ ...entries, 'reps-unit': 'lb' });
+    await userEvent.setup().click(screen.getByRole('button', { name: /^Día 1/ }));
+    expect(screen.getByText('142,5 lb')).toBeTruthy();
+  });
+
+  it('en inglés, si ya está todo, no pregunta la unidad que llega con los datos', async () => {
+    const entries = entriesOf(sameAsIncoming, { 'reps-lang': 'en' });
+    put(entries);
+    await arrive();
+    render(<App lang="en" />);
+    await planShown('Plan que llega');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(toastText()).toBe('✓ Your data was already here');
+    expect(snapshot()).toEqual({ ...entries, 'reps-unit': 'lb' });
+  });
+
+  it('un día con un color que no es un color llega cambiado, y el segundo toque lo reconoce', async () => {
+    const [plan] = incoming.plans.plans;
+    const days = plan.days.map((day, i) => (i === 0 ? { ...day, color: 'url(https://example.invalid/x.png)' } : day));
+    const odd = { plans: { ...incoming.plans, plans: [{ ...plan, days }] }, sessions: incoming.sessions };
+    await arrive(odd);
+    const { unmount } = render(<App />);
+    await planShown('Plan que llega');
+    expect(localStorage.getItem('reps-plans')).not.toContain('url(');
+    expect(document.body.innerHTML).not.toContain('url(');
+    const imported = snapshot();
+    unmount();
+    await arrive(odd);
+    render(<App />);
+    await planShown('Plan que llega');
+    expect(toastText()).toBe('✓ Tus datos ya estaban aquí');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(snapshot()).toEqual(imported);
+  });
+
+  const moved = {
+    plans: {
+      activePlanId: 'plan2',
+      plans: [...incoming.plans.plans, { ...planNamed('Creado aquí').plans[0], id: 'plan2' }],
+    },
+    sessions: [
+      ...incoming.sessions.map(s => ({ ...s, notes: {} })),
+      { ...daySession('2026-10-15T10:00:00.000Z', '70'), notes: {} },
+    ],
+  };
+
+  it('si ya está todo lo que llega no pregunta, aunque aquí haya entrenos y planes nuevos', async () => {
+    const entries = entriesOf(moved, { 'reps-unit': 'kg' });
+    put(entries);
+    await arrive();
+    render(<App />);
+    await planShown('Creado aquí');
+    expect(toastText()).toBe('✓ Tus datos ya estaban aquí');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(snapshot()).toEqual(entries);
+    expect(window.gymdiaryMove).toBeUndefined();
+  });
+
+  it.each([
+    ['un entreno que aquí no está', {
+      plans: incoming.plans,
+      sessions: [...incoming.sessions, daySession('2026-09-28T10:00:00.000Z', '55')],
+    }],
+    ['un entreno que aquí se corrigió', {
+      plans: incoming.plans,
+      sessions: [daySession('2026-10-05T10:00:00.000Z', '62.5'), incoming.sessions[1]],
+    }],
+    ['un plan que aquí se editó', { plans: planNamed('Antes de editarlo'), sessions: incoming.sessions }],
+  ])('si llega %s pregunta antes', async (_, data) => {
+    const entries = entriesOf(moved, { 'reps-unit': 'kg' });
+    put(entries);
+    await arrive(data);
+    render(<App />);
+    await answer('Cancelar');
+    await planShown('Creado aquí');
+    expect(toastText()).toBeUndefined();
+    expect(snapshot()).toEqual(entries);
+  });
+
+  it('con planes sin guardar nunca da por hecho que el plan de ejemplo que llega ya está', async () => {
+    const entries = entriesOf({ sessions: own.sessions });
+    put(entries);
+    await arrive({ plans: DEFAULT_PLANS, sessions: [] });
+    render(<App />);
+    await answer('Cancelar');
+    await planShown('Full Body');
+    expect(snapshot()).toEqual(entries);
+  });
+
+  it('en inglés la pregunta dice qué se pierde y de dónde llega lo nuevo', async () => {
+    put(entriesOf(own, { 'reps-unit': 'kg', 'reps-lang': 'en' }));
+    await arrive();
+    render(<App lang="en" />);
+    const dialog = await screen.findByRole('alertdialog', { name: 'Replace your data?' });
+    expect(dialog.textContent)
+      .toContain("What you have in this app will be replaced with what's in the old app: 1 plan and 2 workouts.");
+  });
+
+  it('en inglés no pregunta la unidad si llega con los datos', async () => {
+    await arrive();
+    render(<App lang="en" />);
+    await planShown('Plan que llega');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(toastText()).toBe('✓ Data imported');
+    await userEvent.setup().click(screen.getByRole('button', { name: /^Día 1/ }));
+    expect(screen.getByText('142.5 lb')).toBeTruthy();
+    expectImported(snapshot());
+  });
+
+  it('en inglés, con un enlace roto, pregunta la unidad y después avisa', async () => {
+    window.gymdiaryMove = '#move=zAAAA';
+    render(<App lang="en" />);
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Pounds (lb)' }));
+    await planShown('Full Body');
+    expect(toastText()).toMatch(/^✗ The link has no valid data/);
+  });
+
+  it('con un entreno a medias avisa de que se perderá y al cancelar ofrece retomarlo', async () => {
+    const entries = entriesOf({}, unfinished);
+    put(entries);
+    await arrive();
+    render(<App />);
+    expect((await question()).textContent)
+      .toContain('Lo que tienes en esta app se reemplazará por lo de la app anterior: 1 plan y 2 entrenos. Se perderá también tu entreno a medias.');
+    await answer('Cancelar');
+    expect(await screen.findByRole('alertdialog', { name: 'Tienes un entreno sin terminar' })).toBeTruthy();
+    expect(snapshot()).toEqual(entries);
+  });
+
+  it('al aceptar descarta el entreno a medias', async () => {
+    put(entriesOf(own, unfinished));
+    await arrive();
+    render(<App />);
+    await answer('Reemplazar');
+    await planShown('Plan que llega');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(localStorage.getItem('reps-wip')).toBeNull();
+    expect(localStorage.getItem('reps-rest')).toBeNull();
+    expectImported(snapshot());
   });
 });

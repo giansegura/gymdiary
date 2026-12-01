@@ -195,6 +195,8 @@ export const saveAllData = async ({ plans, sessions }: StoredData) => {
   });
 };
 
+export const hasStoredData = () => readRaw(PLANS_KEY) !== null || (readRaw(SESSIONS_KEY) ?? '[]') !== '[]';
+
 export const loadData = async ({ onCorrupt, fallback }: OnCorrupt & { fallback?: PlansState } = {}): Promise<LoadStatus> => {
   if (isReadOnly()) return { status: 'newer' };
   recoverJournal({ onCorrupt });

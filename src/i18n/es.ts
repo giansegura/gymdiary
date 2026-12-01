@@ -381,6 +381,17 @@ export const es = {
     how: 'iPhone: Compartir → Añadir a pantalla de inicio · Android: menú ⋮ → Instalar app',
     dismiss: 'Entendido',
   },
+  move: {
+    title: 'Nos mudamos',
+    text: 'Abre la nueva app con tus datos. Aquí no se borra nada.',
+    textEmpty: 'Abre la nueva app en gymdiary.pages.dev.',
+    tooBig: 'Tus datos no caben en el enlace. Exporta una copia e impórtala en la nueva app.',
+    open: 'Abrir la nueva app',
+    invalid: '✗ El enlace no trae datos válidos. Usa «Exportar copia» en la app anterior e impórtala aquí',
+    already: '✓ Tus datos ya estaban aquí',
+    replaceText: (summary: string) => `Lo que tienes en esta app se reemplazará por lo de la app anterior: ${summary}.`,
+    withWorkout: 'Se perderá también tu entreno a medias.',
+  },
   history: {
     title: 'Historial de entrenamientos · gymdiary',
     exported: 'Exportado',

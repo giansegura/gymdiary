@@ -11,6 +11,8 @@ import StartupImages from '../../../components/StartupImages.astro';
 import { AppRoot } from '../../../AppRoot.tsx';
 import { LANGS, type Lang } from '../../../i18n/langs.ts';
 import { messages } from '../../../i18n/messages.ts';
+import { isOldAddress } from '../../../lib/addresses.ts';
+import { MOVE_PREFIX } from '../../../lib/move.ts';
 
 export const getStaticPaths = () => LANGS.map(lang => ({ params: { lang } }));
 
@@ -21,6 +23,17 @@ const t = messages[lang].meta;
 <html lang={lang}>
   <head>
     <meta charset="UTF-8" />
+    {!isOldAddress() && (
+      <script is:inline define:vars={{ prefix: MOVE_PREFIX }}>
+        if (location.hash.startsWith(prefix)) {
+          window.gymdiaryMove = location.hash;
+          history.replaceState(history.state, '', location.pathname + location.search);
+        }
+        window.addEventListener('hashchange', () => {
+          if (location.hash.startsWith(prefix)) location.reload();
+        });
+      </script>
+    )}
     <script is:inline>
       window.addEventListener('beforeinstallprompt', (event) => {
         event.preventDefault();

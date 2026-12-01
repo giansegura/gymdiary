@@ -15,7 +15,10 @@ at `/app/es/` and `/app/en/`. The addresses `/` and `/app/` send you to the
 right language.
 
 The previous address, https://giansegura.github.io/reps/, keeps working for
-now, with the data saved there.
+now, with the data saved there. Its app shows a notice that takes that data to
+the new address in one tap: it travels in the link after `#`, so no server sees
+it, and nothing is changed or deleted in the old app. The file backup works too
+(see *Your data*), and the notice offers it when the data doesn't fit in a link.
 
 ## Install on your phone
 
@@ -84,7 +87,9 @@ branch of this repository (not forks or Dependabot) gets a preview at
 index it.
 
 `DEPLOY_TARGET=github-pages npm run build` builds the previous address into
-`dist-github-pages`; the same variable works with `npx playwright test`.
+`dist-github-pages`; the same variable works with `npx playwright test`, which
+also needs the default build (`npm run build`) because `e2e/move.spec.js` serves
+`dist` as the new address.
 
 ## Contributing
 

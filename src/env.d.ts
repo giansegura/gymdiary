@@ -6,6 +6,7 @@ declare global {
   interface Window {
     webkitAudioContext?: typeof AudioContext;
     repsInstallPrompt?: InstallPromptEvent;
+    gymdiaryMove?: string;
   }
   interface WindowEventMap {
     beforeinstallprompt: InstallPromptEvent;
