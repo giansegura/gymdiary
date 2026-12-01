@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  OtherWindowError,
   ReadOnlyError,
   addSession,
   changeSession,
   clearWIP,
   collectRawData,
   dismissInstallHint,
+  isDataKey,
   isInstallHintDismissed,
   loadData,
   loadPlans,
@@ -23,6 +25,7 @@ import {
   saveSessions,
   saveUnit,
   saveWIP,
+  setWritesAllowed,
   writeAll,
 } from './storage.ts';
 import { defaultPlans } from '../data/plan.ts';
@@ -509,6 +512,72 @@ describe('solo lectura', () => {
     localStorage.setItem('reps-version', '4');
     await expect(savePlans({ ...plans, activePlanId: 'otro' })).rejects.toThrow(ReadOnlyError);
     expect(JSON.parse(localStorage.getItem('reps-plans')!)).toEqual(plans);
+  });
+});
+
+describe('otra ventana', () => {
+  afterEach(() => setWritesAllowed(true));
+
+  const snapshot = () => Object.fromEntries(
+    Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!).map(key => [key, localStorage.getItem(key)]),
+  );
+
+  it('sin la vez, ninguna escritura de datos llega a localStorage', async () => {
+    localStorage.setItem('reps-plans', 'x');
+    const before = snapshot();
+    setWritesAllowed(false);
+    await expect(savePlans(plans)).rejects.toThrow(OtherWindowError);
+    await expect(saveSessions([])).rejects.toThrow(OtherWindowError);
+    await expect(saveAllData({ plans, sessions: [] })).rejects.toThrow(OtherWindowError);
+    await expect(addSession([], { dayId: 'd1', date: '2026-10-01T10:00:00.000Z', exercises: {} })).rejects.toThrow(OtherWindowError);
+    await expect(changeSession([], { dayId: 'd1', date: '2026-10-01T10:00:00.000Z', exercises: {} }, null)).rejects.toThrow(OtherWindowError);
+    expect(() => writeAll({ 'reps-plans': 'y' })).toThrow(OtherWindowError);
+    expect(snapshot()).toEqual(before);
+  });
+
+  it('sin la vez, las escrituras suaves no cambian nada', () => {
+    localStorage.setItem('reps-wip', 'x');
+    localStorage.setItem('reps-rest', 'y');
+    const before = snapshot();
+    setWritesAllowed(false);
+    saveWIP('p1', 'd1', {});
+    clearWIP();
+    saveRest(1_700_000_000_000, { startedAt: 1_700_000_000_000, alertSeconds: 60 });
+    saveUnit('lb');
+    saveLang('en');
+    dismissInstallHint();
+    expect(snapshot()).toEqual(before);
+  });
+
+  it('sin la vez, el diario sin cerrar se queda como está', () => {
+    localStorage.setItem('reps-journal', JSON.stringify({ 'reps-plans': null }));
+    localStorage.setItem('reps-plans', 'x');
+    setWritesAllowed(false);
+    recoverJournal();
+    expect(localStorage.getItem('reps-journal')).toBe(JSON.stringify({ 'reps-plans': null }));
+    expect(localStorage.getItem('reps-plans')).toBe('x');
+  });
+
+  it('sin la vez, una copia dañada no se guarda', async () => {
+    localStorage.setItem('reps-sessions', '{no es json');
+    setWritesAllowed(false);
+    await loadSessions();
+    expect(localStorage.getItem('reps-sessions-corrupt')).toBeNull();
+  });
+
+  it('con la vez vuelve a escribir', async () => {
+    setWritesAllowed(false);
+    setWritesAllowed(true);
+    await savePlans(plans);
+    saveUnit('lb');
+    expect(JSON.parse(localStorage.getItem('reps-plans')!)).toEqual(plans);
+    expect(localStorage.getItem('reps-unit')).toBe('lb');
+  });
+
+  it('isDataKey reconoce las claves de datos y deja fuera el idioma', () => {
+    ['reps-plans', 'reps-sessions', 'reps-wip', 'reps-rest', 'reps-version', 'reps-journal', 'reps-unit', null]
+      .forEach(key => expect(isDataKey(key)).toBe(true));
+    ['reps-lang', 'otra-clave'].forEach(key => expect(isDataKey(key)).toBe(false));
   });
 });
 

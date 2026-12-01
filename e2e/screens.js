@@ -30,6 +30,7 @@ export const TEXTS = {
     close: 'Cerrar',
     index: /Ver todos los ejercicios/,
     exit: 'Salir sin guardar',
+    exitTitle: '¿Salir sin guardar?',
     keep: 'Seguir entrenando',
     next: 'Ejercicio siguiente',
     previous: 'Ejercicio anterior',
@@ -47,6 +48,10 @@ export const TEXTS = {
     saved: 'Entreno guardado',
     later: 'Ahora no',
     update: 'Actualiza gymdiary',
+    elsewhere: 'gymdiary está abierta en otra ventana',
+    useHere: 'Usar aquí',
+    addDay: 'Añadir día',
+    doneToday: /^Hecho hoy/,
   },
   en: {
     plan: 'Full Body',
@@ -75,6 +80,7 @@ export const TEXTS = {
     close: 'Close',
     index: /See all exercises/,
     exit: 'Leave without saving',
+    exitTitle: 'Leave without saving?',
     keep: 'Keep training',
     next: 'Next exercise',
     previous: 'Previous exercise',
@@ -92,6 +98,10 @@ export const TEXTS = {
     saved: 'Workout saved',
     later: 'Not now',
     update: 'Update gymdiary',
+    elsewhere: 'gymdiary is open in another window',
+    useHere: 'Use here',
+    addDay: 'Add day',
+    doneToday: /^Done today/,
   },
 };
 

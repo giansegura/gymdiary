@@ -22,6 +22,22 @@ export class ReadOnlyError extends Error {
   }
 }
 
+export class OtherWindowError extends Error {
+  constructor() {
+    super('gymdiary está en uso en otra ventana');
+    this.name = 'OtherWindowError';
+  }
+}
+
+let writesAllowed = true;
+
+export const setWritesAllowed = (allowed: boolean) => {
+  writesAllowed = allowed;
+};
+
+export const isDataKey = (key: string | null) =>
+  key === null || (key.startsWith(PREFIX) && key !== LANG_KEY);
+
 const readRaw = (key: string) => {
   try {
     return localStorage.getItem(key);
@@ -48,10 +64,12 @@ export const readVersion = () => {
 
 const isReadOnly = () => (readVersion() ?? 1) > CURRENT_VERSION;
 
+const mayWrite = () => writesAllowed && !isReadOnly();
+
 type OnCorrupt = { onCorrupt?: () => void };
 
 const keepCorruptCopy = (key: string, raw: string, onCorrupt?: () => void) => {
-  if (isReadOnly()) return;
+  if (!mayWrite()) return;
   const copyKey = `${key}-corrupt`;
   if (localStorage.getItem(copyKey) === raw) return;
   localStorage.setItem(copyKey, raw);
@@ -90,6 +108,7 @@ const isJournal = (data: unknown): data is Record<string, string | null> =>
   && Object.entries(data).every(([key, value]) => key.startsWith(PREFIX) && (value === null || typeof value === 'string'));
 
 export const recoverJournal = ({ onCorrupt }: OnCorrupt = {}) => {
+  if (!writesAllowed) return;
   const raw = readRaw(JOURNAL_KEY);
   if (!raw) return;
   const data = parseJSON(raw);
@@ -99,6 +118,7 @@ export const recoverJournal = ({ onCorrupt }: OnCorrupt = {}) => {
 };
 
 const beginWrite = () => {
+  if (!writesAllowed) throw new OtherWindowError();
   if (isReadOnly()) throw new ReadOnlyError();
   recoverJournal();
   if (isReadOnly()) throw new ReadOnlyError();
@@ -214,7 +234,7 @@ export const saveWIP = (
   baseline?: Workout,
 ) => {
   try {
-    if (isReadOnly()) return;
+    if (!mayWrite()) return;
     const wip: Wip = {
       planId,
       dayId,
@@ -232,7 +252,7 @@ export const saveWIP = (
 
 export const clearWIP = () => {
   try {
-    if (isReadOnly()) return;
+    if (!mayWrite()) return;
     localStorage.removeItem(WIP_KEY);
     localStorage.removeItem(REST_KEY);
   } catch {
@@ -242,7 +262,7 @@ export const clearWIP = () => {
 
 export const saveRest = (workoutStartedAt: number, rest: Rest) => {
   try {
-    if (isReadOnly()) return;
+    if (!mayWrite()) return;
     localStorage.setItem(REST_KEY, JSON.stringify({ workoutStartedAt, ...rest }));
   } catch {
     return;
@@ -262,7 +282,7 @@ export const isInstallHintDismissed = () => {
 
 export const dismissInstallHint = () => {
   try {
-    if (isReadOnly()) return;
+    if (!mayWrite()) return;
     localStorage.setItem(INSTALL_HINT_KEY, 'dismissed');
   } catch {
     return;
@@ -271,7 +291,7 @@ export const dismissInstallHint = () => {
 
 export const saveLang = (lang: Lang) => {
   try {
-    if (isReadOnly()) return;
+    if (!mayWrite()) return;
     localStorage.setItem(LANG_KEY, lang);
   } catch {
     return;
@@ -285,7 +305,7 @@ export const loadUnit = (): Unit | null => {
 
 export const saveUnit = (unit: Unit) => {
   try {
-    if (isReadOnly()) return;
+    if (!mayWrite()) return;
     localStorage.setItem(UNIT_KEY, unit);
   } catch {
     return;

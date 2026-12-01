@@ -226,12 +226,12 @@ test('una copia importada se corrige, se exporta y vuelve igual', async ({ page 
   expect(await stored(page)).toEqual(corrected);
 });
 
-test('con dos ventanas abiertas no se pierde lo que guarda la otra', async ({ page, context }) => {
+test('con dos ventanas por turnos no se pierde lo que guarda la otra', async ({ page, context }) => {
   await open(page, storedData(history));
-  await openProgress(page);
   const other = await context.newPage();
   await other.clock.setFixedTime(NOW);
   await other.goto('./app/es/');
+  await other.getByRole('button', { name: 'Usar aquí' }).click();
   await other.getByRole('button', { name: 'Empezar entreno' }).click();
   await logCurrentSet(other);
   await other.getByRole('button', { name: 'Terminar', exact: true }).click();
@@ -239,11 +239,20 @@ test('con dos ventanas abiertas no se pierde lo que guarda la otra', async ({ pa
   await expect(other.getByText('Entreno guardado')).toBeVisible();
   const withNew = await stored(other);
   expect(withNew).toHaveLength(4);
+  await page.getByRole('button', { name: 'Usar aquí' }).click();
+  await openProgress(page);
+  await expect(rows(page)).toHaveCount(3);
   await rows(page).last().click();
   await deleteWorkout(page);
   await expect(page.getByText('Entreno borrado')).toBeVisible();
   expect(await stored(page)).toEqual(withNew.slice(1));
-  await other.reload();
+  await rows(page).filter({ hasText: 'lun 23 nov' }).click();
+  await reps(page, 1).fill('2');
+  await expect(sheet(page)).toBeVisible();
+  await other.getByRole('button', { name: 'Usar aquí' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'gymdiary está abierta en otra ventana' })).toBeVisible();
+  await expect(sheet(page)).toHaveCount(0);
+  expect(await stored(page)).toEqual(withNew.slice(1));
   await openProgress(other);
   await other.getByRole('combobox', { name: 'Ejercicio' }).selectOption('day1:squat');
   await rows(other).filter({ hasText: 'lun 23 nov' }).click();
@@ -251,11 +260,12 @@ test('con dos ventanas abiertas no se pierde lo que guarda la otra', async ({ pa
   await sheet(other).getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(other.getByText('Entreno corregido')).toBeVisible();
   const latest = await stored(other);
+  expect(latest).toHaveLength(3);
+  expect(JSON.parse(latest[1]).exercises.squat[1].reps).toBe('3');
+  await page.getByRole('button', { name: 'Usar aquí' }).click();
+  await openProgress(page);
   await rows(page).filter({ hasText: 'lun 23 nov' }).click();
-  await reps(page, 1).fill('2');
-  await sheet(page).getByRole('button', { name: 'Guardar cambios' }).click();
-  await expect(page.getByText('Este entreno ha cambiado en otra ventana. Recarga la app')).toBeVisible();
-  await expect(reps(page, 1)).toHaveValue('2');
+  await expect(reps(page, 1)).toHaveValue('3');
   expect(await stored(page)).toEqual(latest);
 });
 
@@ -464,6 +474,8 @@ const LANGS = [
     remove: /^Borrar todo el entreno/,
     confirm: 'Borrar entreno',
     deleted: 'Entreno borrado',
+    useHere: 'Usar aquí',
+    repeat: 'Repetir este día',
     start: 'Empezar entreno',
     finish: 'Terminar',
     save: /^Guardar entreno/,
@@ -486,6 +498,8 @@ const LANGS = [
     remove: /^Delete the whole workout/,
     confirm: 'Delete workout',
     deleted: 'Workout deleted',
+    useHere: 'Use here',
+    repeat: 'Repeat this day',
     start: 'Start workout',
     finish: 'Finish',
     save: /^Save workout/,
@@ -544,14 +558,21 @@ for (const t of LANGS) {
       await expect(sheet(page).getByRole('spinbutton', { name: t.reps(1) })).toHaveValue('');
     });
 
-    test('al terminar en una ventana abierta de antes no se deshace lo hecho en la otra', async ({ page, context }) => {
+    test('al pasarse la vez entre ventanas no se deshace lo hecho en la otra', async ({ page, context }) => {
       await open(page, storedData(history, { 'reps-unit': t.unit }), t.lang);
       const other = await context.newPage();
       await other.clock.setFixedTime(NOW);
       await other.goto(`./app/${t.lang}/`);
+      await other.getByRole('button', { name: t.useHere }).click();
       await other.getByRole('button', { name: t.start }).click();
       await logCurrentSet(other);
+      await other.getByRole('button', { name: t.finish, exact: true }).click();
+      await other.getByRole('button', { name: t.save }).click();
+      await expect(other.getByText(t.saved)).toBeVisible();
+      expect(await stored(other)).toHaveLength(4);
+      await page.getByRole('button', { name: t.useHere }).click();
       await openProgress(page, t.progress);
+      await expect(rows(page)).toHaveCount(3);
       await rows(page).first().click();
       await sheet(page).getByRole('spinbutton', { name: t.reps(1) }).fill('4');
       await sheet(page).getByRole('button', { name: t.saveChanges }).click();
@@ -559,33 +580,33 @@ for (const t of LANGS) {
       await rows(page).last().click();
       await deleteWorkout(page, t.remove, t.confirm);
       await expect(page.getByText(t.deleted)).toBeVisible();
-      await page.getByRole('button', { name: t.today, exact: true }).click();
-      await page.clock.setFixedTime(new Date(NOW.getTime() + 300_000));
-      await page.getByRole('button', { name: t.start }).click();
-      await logCurrentSet(page);
-      await page.getByRole('button', { name: t.finish, exact: true }).click();
-      await page.getByRole('button', { name: t.save }).click();
-      await expect(page.getByText(t.saved)).toBeVisible();
       const first = await stored(page);
       expect(first).toHaveLength(3);
       expect(first[0]).toBe(text(history[1]));
       expect(JSON.parse(first[1]).exercises.squat[1].reps).toBe('4');
+      expect(JSON.parse(first[2]).date).toBe(NOW.toISOString());
+      await other.getByRole('button', { name: t.useHere }).click();
+      await other.getByRole('button', { name: t.progress, exact: true }).click();
+      await expect(rows(other)).toHaveCount(2);
+      await other.getByRole('button', { name: t.today, exact: true }).click();
+      await other.clock.setFixedTime(new Date(NOW.getTime() + 300_000));
+      await other.getByRole('button', { name: t.repeat }).click();
+      await logCurrentSet(other);
       await other.getByRole('button', { name: t.finish, exact: true }).click();
       await other.getByRole('button', { name: t.save }).click();
       await expect(other.getByText(t.saved)).toBeVisible();
       const both = await stored(other);
       expect(both).toHaveLength(4);
       expect(both.slice(0, 3)).toEqual(first);
-      expect(JSON.parse(both[3]).date).toBe(NOW.toISOString());
-      const shown = [];
-      for (const window of [page, other]) {
-        await window.reload();
-        await openProgress(window, t.progress);
-        await expect(rows(window).first()).toBeVisible();
-        shown.push(await rows(window).allInnerTexts());
-        expect(await stored(window)).toEqual(both);
-      }
-      expect(shown[0]).toEqual(shown[1]);
+      expect(JSON.parse(both[3]).date).toBe(new Date(NOW.getTime() + 300_000).toISOString());
+      await other.reload();
+      await other.getByRole('button', { name: t.progress, exact: true }).click();
+      const shown = await rows(other).allInnerTexts();
+      await page.getByRole('button', { name: t.useHere }).click();
+      await openProgress(page, t.progress);
+      await expect(rows(page).first()).toBeVisible();
+      expect(await rows(page).allInnerTexts()).toEqual(shown);
+      expect(await stored(page)).toEqual(both);
     });
   });
 }

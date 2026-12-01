@@ -8,6 +8,8 @@ import { DEFAULT_PLANS } from './data/plan.ts';
 import { createPlanFile } from './lib/planFile.ts';
 import type { PlanFile, PlansState, Session, Wip } from './lib/types.ts';
 
+const corruptPlans = '{"activePlanId":"p1","plans":[{"id":"p1"}]}';
+
 const storedPlans = () => JSON.parse(localStorage.getItem('reps-plans')!) as PlansState;
 
 const openPlans = async (user: UserEvent) => {
@@ -71,10 +73,54 @@ describe('App · datos dañados', () => {
   });
 
   it('arranca con el plan de ejemplo si los planes están dañados', async () => {
-    localStorage.setItem('reps-plans', '{"activePlanId":"p1","plans":[{"id":"p1"}]}');
+    localStorage.setItem('reps-plans', corruptPlans);
     render(<App />);
     expect(await screen.findByRole('button', { name: 'Full Body' })).toBeTruthy();
     expect(await screen.findByText(/datos dañados/)).toBeTruthy();
+  });
+});
+
+describe('App · aviso', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('al desmontar no deja programado el temporizador del aviso', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    localStorage.setItem('reps-plans', corruptPlans);
+    const { unmount } = render(<App />);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(document.querySelector('.toast.show')!.textContent).toMatch(/datos dañados/);
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('el aviso se oculta a los dos segundos', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    localStorage.setItem('reps-plans', corruptPlans);
+    render(<App />);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(document.querySelector('.toast.show')).toBeTruthy();
+    void act(() => vi.advanceTimersByTime(1999));
+    expect(document.querySelector('.toast.show')).toBeTruthy();
+    void act(() => vi.advanceTimersByTime(1));
+    expect(document.querySelector('.toast.show')).toBeNull();
+  });
+
+  it('un aviso nuevo vuelve a contar dos segundos', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    localStorage.setItem('reps-plans', corruptPlans);
+    render(<App />);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    void act(() => vi.advanceTimersByTime(1500));
+    fireEvent.click(screen.getByRole('button', { name: 'Planes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Exportar historial para IA' }));
+    expect(document.querySelector('.toast.show')!.textContent).toBe('Aún no hay entrenos que exportar');
+    void act(() => vi.advanceTimersByTime(1999));
+    expect(document.querySelector('.toast.show')).toBeTruthy();
+    void act(() => vi.advanceTimersByTime(1));
+    expect(document.querySelector('.toast.show')).toBeNull();
   });
 });
 

@@ -47,6 +47,8 @@ export const createBackStack = (win: Window) => {
 
   return {
     start: () => {
+      moving = false;
+      cameBack = false;
       win.history.scrollRestoration = 'manual';
       win.addEventListener('popstate', onPopState);
       schedule();

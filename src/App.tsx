@@ -140,17 +140,16 @@ export default function App({ lang = 'es' }: Props) {
   const [newerData, setNewerData] = useState(false);
   const [toast, setToast] = useState({ msg: '', visible: false });
 
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(false);
   const canInstall = useCanInstall();
 
-  const showToast = (msg: string) => {
-    setToast({ msg, visible: true });
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => {
-      setToast(t => ({ ...t, visible: false }));
-    }, 2000);
-  };
+  useEffect(() => {
+    if (!toast.visible) return;
+    const id = setTimeout(() => setToast(t => ({ ...t, visible: false })), 2000);
+    return () => clearTimeout(id);
+  }, [toast]);
+
+  const showToast = (msg: string) => setToast({ msg, visible: true });
 
   const hideToast = () => setToast(current => ({ ...current, visible: false }));
 

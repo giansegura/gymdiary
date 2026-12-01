@@ -361,6 +361,11 @@ export const en: Messages = {
     reload: 'Reload',
     download: 'Download data',
   },
+  otherWindow: {
+    title: 'gymdiary is open in another window',
+    text: "gymdiary works in one window at a time, so one window can't overwrite what you save in another. Nothing you've saved is lost, including an unfinished workout.",
+    useHere: 'Use here',
+  },
   install: {
     title: 'Keep gymdiary handy',
     text: 'It opens like an app and works offline.',

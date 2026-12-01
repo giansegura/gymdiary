@@ -398,6 +398,7 @@ ol, ul { list-style: none; }
 .summary-sets { font-family: var(--display); font-weight: 700; font-size: min(1.5rem, calc(var(--col) * 0.1)); line-height: 1.75rem; }
 .summary.saved .workout-main { padding: 32px 20px calc(32px + var(--safe-bottom)); }
 .summary-title:focus { outline: none; }
+main.app:focus { outline: none; }
 .offer { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--radius); background: var(--surface); }
 .offer-title { font-family: var(--display); font-weight: 700; font-size: 1.75rem; line-height: 1.1; }
 .offer-text { font-size: 1rem; color: var(--fg-2); }

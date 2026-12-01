@@ -77,6 +77,25 @@ describe('createBackStack', () => {
     expect(history.scrollRestoration).toBe('manual');
   });
 
+  it('tras pararse con algo abierto y volver a arrancar, vuelve a añadir la guarda', () => {
+    const { stack, stop, tick, land, history, index } = setUp();
+    const remove = stack.add({ current: () => {} });
+    tick();
+    expect(index()).toBe(1);
+    remove();
+    stop();
+    tick();
+    land();
+    expect(index()).toBe(0);
+    stack.start();
+    tick();
+    stack.add({ current: () => {} });
+    tick();
+    expect(history.state).toEqual(GUARD);
+    expect(index()).toBe(1);
+    expect(history.pushState).toHaveBeenCalledTimes(2);
+  });
+
   it('añade una sola entrada aunque se abran varias cosas', () => {
     const { open, history } = setUp();
     open();
