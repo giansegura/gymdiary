@@ -1,1 +1,1 @@
-if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/reps/sw.js', { scope: '/reps/app/' })})}
+if('serviceWorker' in navigator) {const base = new URL('./', document.currentScript.src).href;window.addEventListener('load', () => {navigator.serviceWorker.register(`${base}sw.js`, { scope: `${base}app/` })})}

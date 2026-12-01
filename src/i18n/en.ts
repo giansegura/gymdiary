@@ -436,6 +436,12 @@ export const en: Messages = {
     appDescription: "Log your sets, and next time you'll know what you lifted.",
     appTitle: 'gymdiary',
   },
+  notFound: {
+    title: 'Page not found',
+    text: "This address doesn't exist on gymdiary.",
+    home: 'Go to the home page',
+    app: 'Open the app',
+  },
   landing: {
     navLabel: 'Main',
     navHow: 'How it works',

@@ -8,12 +8,14 @@ gymdiary is a tiny workout logger. Pick today's day, and every exercise is
 pre-filled with the weight and reps from last time. No ads, no account, no
 subscription, no tracking — your data stays on your device.
 
-**Open it:** https://giansegura.github.io/reps/ — it opens in your browser's
-language, in Spanish (`/reps/es/`) or English (`/reps/en/`), and there is a
+**Open it:** https://gymdiary.pages.dev/ — it opens in your browser's
+language, in Spanish (`/es/`) or English (`/en/`), and there is a
 switch on the landing page and in the app (Plans → *Your data*). The app lives
-at `/reps/app/es/` and `/reps/app/en/`. The old addresses (`/reps/` and
-`/reps/app/`) still work: they send you to the right language, and the
-installed app keeps its data.
+at `/app/es/` and `/app/en/`. The addresses `/` and `/app/` send you to the
+right language.
+
+The previous address, https://giansegura.github.io/reps/, keeps working for
+now, with the data saved there.
 
 ## Install on your phone
 
@@ -67,14 +69,22 @@ Requires Node 26 (`nvm use`). Built with Astro and React in TypeScript; `npm run
 
 ```bash
 npm install
-npm run dev      # landing at http://localhost:4321/reps/es/ and /reps/en/, app at /reps/app/es/ and /reps/app/en/
+npm run dev      # landing at http://localhost:4321/es/ and /en/, app at /app/es/ and /app/en/
 npm test         # unit and component tests (Vitest)
 npm run test:e2e # end-to-end tests (Playwright); first run: npx playwright install chromium
 npm run lint
 npm run build && npm run preview
 ```
 
-Pushing to `main` deploys to GitHub Pages.
+When CI passes, pushing to `main` deploys to Cloudflare Pages
+(https://gymdiary.pages.dev, base `/`) and, from its own build with base
+`/reps/`, to GitHub Pages (the previous address). Every pull request from a
+branch of this repository (not forks or Dependabot) gets a preview at
+`https://pr-<number>.gymdiary.pages.dev`, which asks search engines not to
+index it.
+
+`DEPLOY_TARGET=github-pages npm run build` builds the previous address into
+`dist-github-pages`; the same variable works with `npx playwright test`.
 
 ## Contributing
 

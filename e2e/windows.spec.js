@@ -1,5 +1,6 @@
 import { expect, test } from './test.js';
 import { NOW, TEXTS, button, seed, startDay, storedData } from './screens.js';
+import { pageUrl } from './target.js';
 
 const PAIRS = [['es', 'en'], ['en', 'es']];
 
@@ -121,7 +122,7 @@ for (const [first, second] of PAIRS) {
       await title(page, a.progress);
       await page.goBack();
       await expect(button(page, a.start)).toBeVisible();
-      await expect(page).toHaveURL(new RegExp(`/reps/app/${first}/$`));
+      await expect(page).toHaveURL(pageUrl(`app/${first}/`));
     });
 
     test('tras Usar aquí el botón Atrás con un entreno abierto no sale de la app', async ({ page, context }) => {
@@ -138,7 +139,7 @@ for (const [first, second] of PAIRS) {
       await expect.poll(() => page.evaluate(() => history.state)).toEqual({ guard: 'reps-back' });
       await page.goBack();
       await expect(page.getByRole('alertdialog', { name: a.exitTitle })).toBeVisible();
-      await expect(page).toHaveURL(new RegExp(`/reps/app/${first}/$`));
+      await expect(page).toHaveURL(pageUrl(`app/${first}/`));
       await expect(page.locator('.workout')).toBeVisible();
       await expect.poll(() => page.evaluate(() => history.state)).toEqual({ guard: 'reps-back' });
       expect(await doneSets(page)).toBe(1);
@@ -222,7 +223,7 @@ for (const lang of Object.keys(TEXTS)) {
     await context.setOffline(true);
     const other = await context.newPage();
     await other.goto('./app/');
-    await expect(other).toHaveURL(new RegExp(`/reps/app/${lang}/$`));
+    await expect(other).toHaveURL(pageUrl(`app/${lang}/`));
     await title(other, t.elsewhere);
     await takeHere(other, lang);
     await expect(button(other, t.start)).toBeVisible();

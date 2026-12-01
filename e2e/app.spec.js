@@ -1,4 +1,5 @@
 import { IPHONE, expect, test } from './test.js';
+import { BASE, pageUrl } from './target.js';
 
 const pngSize = (file) => ({ width: file.readUInt32BE(16), height: file.readUInt32BE(20) });
 
@@ -37,9 +38,9 @@ test('publica un manifest instalable', async ({ page }) => {
   expect(response.ok()).toBe(true);
   const manifest = await response.json();
   expect(manifest).toMatchObject({
-    id: '/reps/',
-    start_url: '/reps/app/',
-    scope: '/reps/app/',
+    id: BASE,
+    start_url: `${BASE}app/`,
+    scope: `${BASE}app/`,
     name: 'gymdiary',
     short_name: 'gymdiary',
     display: 'standalone',
@@ -89,18 +90,19 @@ test('ni las capturas ni las pantallas de arranque se guardan para usar sin cone
   const worker = await (await page.request.get('sw.js')).text();
   expect(worker).toContain('app/es/index.html');
   expect(worker).not.toMatch(/screenshots\/|splash\//);
+  expect(worker).not.toContain('404.html');
 });
 
 for (const lang of ['es', 'en']) {
   test(`registra el mismo service worker en ${lang}`, async ({ page }) => {
     await page.goto(`./app/${lang}/`);
-    const registration = await page.evaluate(async () => {
+    const registration = await page.evaluate(async (scope) => {
       await navigator.serviceWorker.ready;
-      const found = await navigator.serviceWorker.getRegistration('/reps/app/');
+      const found = await navigator.serviceWorker.getRegistration(scope);
       return { scriptURL: found.active?.scriptURL, scope: found.scope };
-    });
-    expect(registration.scriptURL).toMatch(/\/reps\/sw\.js$/);
-    expect(registration.scope).toMatch(/\/reps\/app\/$/);
+    }, `${BASE}app/`);
+    expect(registration.scriptURL).toBe(pageUrl('sw.js'));
+    expect(registration.scope).toBe(pageUrl('app/'));
   });
 }
 
@@ -141,7 +143,7 @@ test('la dirección antigua de la app abre sin conexión y lleva a la app en esp
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);
   await page.goto('./app/');
-  await expect(page).toHaveURL(/\/reps\/app\/es\/$/);
+  await expect(page).toHaveURL(pageUrl('app/es/'));
   await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
 });
 

@@ -439,6 +439,12 @@ export const es = {
     appDescription: 'Apunta tus series y la próxima vez sabrás cuánto levantaste.',
     appTitle: 'gymdiary',
   },
+  notFound: {
+    title: 'Página no encontrada',
+    text: 'Esta dirección no existe en gymdiary.',
+    home: 'Ir a la portada',
+    app: 'Abrir la app',
+  },
   landing: {
     navLabel: 'Principal',
     navHow: 'Cómo funciona',

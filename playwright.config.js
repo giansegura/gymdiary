@@ -1,6 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-
-const baseURL = 'http://localhost:4173/reps/';
+import { BASE_URL as baseURL } from './e2e/target.js';
 
 export default defineConfig({
   testDir: 'e2e',

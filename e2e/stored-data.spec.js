@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { IPHONE, expect, test } from './test.js';
+import { pageUrl } from './target.js';
 
 const fixture = (name) => JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixtures', name), 'utf8'));
 
@@ -25,7 +26,7 @@ const seed = async (page, data, lang = 'es') => {
     Object.entries(entries).forEach(([key, value]) => localStorage.setItem(key, value));
   }, data);
   await page.goto('./app/');
-  await expect(page).toHaveURL(new RegExp(`/reps/app/${lang}/$`));
+  await expect(page).toHaveURL(pageUrl(`app/${lang}/`));
 };
 
 const storedSessions = async (page) => JSON.parse((await snapshot(page))['reps-sessions']);
