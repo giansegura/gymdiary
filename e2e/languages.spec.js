@@ -79,7 +79,7 @@ test('el interruptor de la app cambia de idioma y lo recuerda', async ({ page })
 
 for (const [lang, title, description] of [
   ['es', /Apunta lo que levantas/, 'Una app sencilla para registrar tus series y tus rutinas'],
-  ['en', /workout log/i, 'Reps is a free workout log'],
+  ['en', /workout log/i, 'gymdiary is a free workout log'],
 ]) {
   test(`la portada en ${lang} declara idioma, canonical y alternativas`, async ({ page }) => {
     await page.goto(`./${lang}/`);

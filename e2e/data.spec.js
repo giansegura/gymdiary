@@ -58,7 +58,7 @@ test('exporta el historial para IA en markdown', async ({ page }) => {
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^reps-historial-\d{4}-\d{2}-\d{2}\.md$/);
   const text = fs.readFileSync(await download.path(), 'utf8');
-  expect(text).toContain('# Historial de entrenamientos · Reps');
+  expect(text).toContain('# Historial de entrenamientos · gymdiary');
   expect(text).toContain('Entrenos: 1 (del 2026-03-01 al 2026-03-01)');
   expect(text).toContain('### Full Body\n- Día 1: Sentadilla (3×8)');
   expect(text).toContain('### 2026-03-01 · domingo 10:15 · Full Body › Día 1\n- Sentadilla: 60 kg × 8, 62.5 kg × 6\n  Nota: "Buenas sensaciones"\n');

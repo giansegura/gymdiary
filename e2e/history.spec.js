@@ -59,7 +59,7 @@ test('deshace una escritura que se quedó a medias', async ({ page }) => {
 test('con datos de una versión más nueva bloquea la app y no escribe nada', async ({ page }) => {
   const entries = { 'reps-version': '4', 'reps-sessions': '{"formato":"nuevo"}' };
   await seed(page, entries);
-  await expect(page.getByRole('heading', { name: 'Actualiza Reps' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Actualiza gymdiary' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Descargar datos' })).toBeVisible();
   expect(await page.evaluate(() => ({ ...localStorage }))).toEqual(entries);
 });

@@ -71,7 +71,7 @@ describe('OneWindow', () => {
     await otherDocument(locks).claimed;
     render(<OneWindow><Child /></OneWindow>);
     await settle();
-    expect(screen.getByRole('heading', { name: 'Reps está abierta en otra ventana' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'gymdiary está abierta en otra ventana' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Usar aquí' })).toBeTruthy();
     expect(screen.queryByText('contenido')).toBeNull();
     saveWIP('p1', 'd1', {});
@@ -103,7 +103,7 @@ describe('OneWindow', () => {
     });
     expect(screen.queryByText('contenido')).toBeNull();
     expect(unmounts).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('heading', { name: 'Reps está abierta en otra ventana' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'gymdiary está abierta en otra ventana' })).toBeTruthy();
     saveWIP('p1', 'd1', {});
     expect(localStorage.length).toBe(0);
   });
@@ -215,7 +215,7 @@ describe('OneWindow', () => {
       </LocaleContext.Provider>,
     );
     await settle();
-    expect(screen.getByRole('heading', { name: 'Reps is open in another window' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'gymdiary is open in another window' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Use here' })).toBeTruthy();
   });
 });

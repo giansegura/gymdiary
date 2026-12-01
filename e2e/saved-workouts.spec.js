@@ -397,7 +397,7 @@ test('si otra ventana toma la vez con la hoja abierta, esta no escribe y lo corr
   await rows(other).first().click();
   await correctSetOne(other, 'Remo');
   const latest = await raw(other);
-  await expect(page.getByRole('heading', { level: 1, name: 'Reps está abierta en otra ventana' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'gymdiary está abierta en otra ventana' })).toBeVisible();
   await expect(sheet(page)).toHaveCount(0);
   expect(await raw(page)).toBe(latest);
   await page.getByRole('button', { name: 'Usar aquí' }).click();

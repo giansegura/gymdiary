@@ -250,7 +250,7 @@ test('con dos ventanas por turnos no se pierde lo que guarda la otra', async ({ 
   await reps(page, 1).fill('2');
   await expect(sheet(page)).toBeVisible();
   await other.getByRole('button', { name: 'Usar aquí' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Reps está abierta en otra ventana' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'gymdiary está abierta en otra ventana' })).toBeVisible();
   await expect(sheet(page)).toHaveCount(0);
   expect(await stored(page)).toEqual(withNew.slice(1));
   await openProgress(other);

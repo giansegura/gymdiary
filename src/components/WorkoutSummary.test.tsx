@@ -195,8 +195,8 @@ describe('WorkoutSummary · guardado', () => {
   };
 
   it.each([
-    ['es', 'Entreno guardado', 'Ten Reps a mano', 'Se abre como una app y funciona sin conexión.', 'Instalar la app', 'Ahora no'],
-    ['en', 'Workout saved', 'Keep Reps handy', 'It opens like an app and works offline.', 'Install the app', 'Not now'],
+    ['es', 'Entreno guardado', 'Ten gymdiary a mano', 'Se abre como una app y funciona sin conexión.', 'Instalar la app', 'Ahora no'],
+    ['en', 'Workout saved', 'Keep gymdiary handy', 'It opens like an app and works offline.', 'Install the app', 'Not now'],
   ] as const)('en %s enseña la oferta encima de la lista y solo sus dos botones', (lang, title, offer, text, install, later) => {
     const { onInstall, onLater } = renderSaved(lang);
     expect(screen.getByRole('heading', { level: 1, name: title })).toBeTruthy();

@@ -96,6 +96,6 @@ describe('textos', () => {
   it('el título inglés de la portada usa las búsquedas del estudio', () => {
     expect(messages.en.meta.landingTitle).toMatch(/workout log/i);
     expect(messages.en.meta.landingDescription).toMatch(/workout log/i);
-    expect(messages.es.meta.landingTitle).toBe('Reps · Apunta lo que levantas');
+    expect(messages.es.meta.landingTitle).toBe('gymdiary · Apunta lo que levantas');
   });
 });

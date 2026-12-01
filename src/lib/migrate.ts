@@ -8,7 +8,7 @@ export const CURRENT_VERSION = 3;
 
 export class NewerVersionError extends Error {
   constructor(version: number) {
-    super(`Los datos son de la versión ${version} y Reps solo conoce hasta la ${CURRENT_VERSION}`);
+    super(`Los datos son de la versión ${version} y gymdiary solo conoce hasta la ${CURRENT_VERSION}`);
     this.name = 'NewerVersionError';
   }
 }
