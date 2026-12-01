@@ -11,4 +11,5 @@ Please report vulnerabilities privately through
 instead of opening a public issue.
 
 You can expect a first response within a week. Only the latest version
-deployed at https://giansegura.github.io/reps/ is supported.
+deployed at https://gymdiary.pages.dev/ is supported, and also at
+https://giansegura.github.io/reps/ until the move is finished.

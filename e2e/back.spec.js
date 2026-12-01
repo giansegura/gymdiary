@@ -1,4 +1,5 @@
 import { expect, test } from './test.js';
+import { pageUrl } from './target.js';
 
 const TEXTS = {
   es: {
@@ -111,7 +112,7 @@ for (const [lang, t] of Object.entries(TEXTS)) {
 
     test('en Hoy sale de la app', async ({ page }) => {
       await back(page);
-      await expect(page).toHaveURL(new RegExp(`/reps/${lang}/$`));
+      await expect(page).toHaveURL(pageUrl(`${lang}/`));
     });
 
     test('en Progreso y en Planes vuelve a Hoy y después sale', async ({ page }) => {
@@ -123,7 +124,7 @@ for (const [lang, t] of Object.entries(TEXTS)) {
         await onBase(page);
       }
       await back(page);
-      await expect(page).toHaveURL(new RegExp(`/reps/${lang}/$`));
+      await expect(page).toHaveURL(pageUrl(`${lang}/`));
     });
 
     test('tras volver a Hoy tocando, Atrás sale a la primera', async ({ page }) => {
@@ -132,7 +133,7 @@ for (const [lang, t] of Object.entries(TEXTS)) {
       await tab(page, t.today);
       await onBase(page);
       await back(page);
-      await expect(page).toHaveURL(new RegExp(`/reps/${lang}/$`));
+      await expect(page).toHaveURL(pageUrl(`${lang}/`));
     });
 
     test('en el editor de planes sube un nivel cada vez', async ({ page }) => {
@@ -274,7 +275,7 @@ for (const [lang, t] of Object.entries(TEXTS)) {
       await expect(page.getByRole('button', { name: t.start })).toBeVisible();
       await onBase(page);
       await back(page);
-      await expect(page).toHaveURL(new RegExp(`/reps/${lang}/$`));
+      await expect(page).toHaveURL(pageUrl(`${lang}/`));
     });
 
     test('en una hoja del entreno la cierra', async ({ page }) => {
@@ -327,7 +328,7 @@ for (const [lang, t] of Object.entries(TEXTS)) {
       await onBase(page);
       const wip = await page.evaluate(() => localStorage.getItem('reps-wip'));
       await back(page);
-      await expect(page).toHaveURL(new RegExp(`/reps/${lang}/$`));
+      await expect(page).toHaveURL(pageUrl(`${lang}/`));
       expect(await page.evaluate(() => localStorage.getItem('reps-wip'))).toBe(wip);
     });
   });

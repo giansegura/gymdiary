@@ -1,5 +1,6 @@
 import { devices } from '@playwright/test';
 import { IPHONE, expect, test } from './test.js';
+import { pageUrl } from './target.js';
 
 const LANGS = [
   {
@@ -269,7 +270,7 @@ for (const target of LANGS) {
         await expect(savedTitle(page, ui)).toBeVisible();
         await page.goBack();
         await expectHome(page, ui);
-        await expect(page).toHaveURL(new RegExp(`/reps/app/${lang}/$`));
+        await expect(page).toHaveURL(pageUrl(`app/${lang}/`));
         expect(await stored(page)).toEqual({ sessions: 1, wip: null, hint: null });
         await saveWorkout(page, ui, ui.repeat);
         await expect(savedTitle(page, ui)).toBeVisible();

@@ -5,8 +5,9 @@ import react from '@astrojs/react';
 import { AstroPWAIntegration } from '@vite-pwa/astro';
 import type { AstroIntegration } from 'astro';
 import { defineConfig } from 'astro/config';
+import { deployTarget } from './deploy-target.ts';
 
-const base = '/reps/';
+const { site, base, outDir } = deployTarget();
 
 const cssName = (originalFileNames: readonly string[]) => {
   if (originalFileNames.some(name => name.includes('src/pages/app/'))) return 'app';
@@ -59,8 +60,9 @@ const preloadAppChunks = (): AstroIntegration => ({
 });
 
 export default defineConfig({
-  site: 'https://giansegura.github.io',
+  site,
   base,
+  outDir,
   i18n: {
     locales: ['es', 'en'],
     defaultLocale: 'es',
@@ -83,12 +85,12 @@ export default defineConfig({
     AstroPWAIntegration({
       registerType: 'autoUpdate',
       injectRegister: false,
-      scope: '/reps/app/',
+      scope: `${base}app/`,
       includeAssets: ['icon.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
-        id: '/reps/',
-        start_url: '/reps/app/',
-        scope: '/reps/app/',
+        id: base,
+        start_url: `${base}app/`,
+        scope: `${base}app/`,
         name: 'gymdiary',
         short_name: 'gymdiary',
         description: 'Apunta tus series y la próxima vez sabrás cuánto levantaste.',
@@ -114,6 +116,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         globIgnores: [
           'index.html',
+          '404.html',
           'es/**',
           'en/**',
           'sitemap.xml',
@@ -125,7 +128,7 @@ export default defineConfig({
         ],
         cleanupOutdatedCaches: true,
         navigateFallback: 'app/index.html',
-        navigateFallbackAllowlist: [/^\/reps\/app\//],
+        navigateFallbackAllowlist: [new RegExp(`^${base}app/`)],
         manifestTransforms: [dedupeEntries],
       },
     }),
