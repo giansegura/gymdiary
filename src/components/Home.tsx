@@ -117,7 +117,7 @@ export function Home({ plan, plans, planId, planName, sessions, now = new Date()
           <span>{planName}</span>
           <Icon name="down" size={18} />
         </button>
-        <p className="brand" translate="no">gymdiary</p>
+        <p className="brand" translate="no">{t.meta.appTitle}</p>
       </header>
       <h1 className="sr-only">{t.home.title}</h1>
       <InstallHint />
