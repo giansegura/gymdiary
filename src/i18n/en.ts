@@ -378,6 +378,17 @@ export const en: Messages = {
     how: 'iPhone: Share → Add to Home Screen · Android: menu ⋮ → Install app',
     dismiss: 'Got it',
   },
+  move: {
+    title: "We've moved",
+    text: 'Open the new app with your data. Nothing is deleted here.',
+    textEmpty: 'Open the new app at gymdiary.pages.dev.',
+    tooBig: "Your data doesn't fit in the link. Export a backup and import it in the new app.",
+    open: 'Open the new app',
+    invalid: '✗ The link has no valid data. Use “Export backup” in the old app and import it here',
+    already: '✓ Your data was already here',
+    replaceText: (summary: string) => `What you have in this app will be replaced with what's in the old app: ${summary}.`,
+    withWorkout: 'Your unfinished workout will be lost too.',
+  },
   history: {
     title: 'Workout history · gymdiary',
     exported: 'Exported',

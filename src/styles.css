@@ -169,6 +169,17 @@ ol, ul { list-style: none; }
 .install-hint-how { font-size: 0.9375rem; color: var(--fg-2); }
 .install-hint .btn { align-self: flex-start; margin-top: 6px; }
 
+.move {
+  display: flex; align-items: center; gap: 12px; min-height: 64px; margin-bottom: 24px; padding: 8px 16px;
+  border-radius: var(--radius); background: var(--surface); color: var(--fg); line-height: 1.25; text-decoration: none;
+}
+.move-main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.move-title { font-size: 1rem; font-weight: 600; }
+.move-text { font-size: 0.9375rem; color: var(--fg-2); }
+.move.too-big { flex-direction: column; align-items: stretch; gap: 6px; padding-block: 14px; }
+.move-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.move-actions .btn { text-decoration: none; }
+
 .hero { display: flex; flex-direction: column; }
 .hero-title {
   margin-top: 6px; font-family: var(--display); font-weight: 700; font-size: min(3.5rem, calc(var(--col) * 0.18)); line-height: 1;

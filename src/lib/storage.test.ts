@@ -7,6 +7,7 @@ import {
   clearWIP,
   collectRawData,
   dismissInstallHint,
+  hasStoredData,
   isDataKey,
   isInstallHintDismissed,
   loadData,
@@ -169,6 +170,28 @@ describe('copia de datos dañados', () => {
     localStorage.setItem('reps-sessions', '[null]');
     failingCopy();
     await expect(loadSessions()).rejects.toThrow('QuotaExceededError');
+  });
+});
+
+describe('hasStoredData', () => {
+  it.each([
+    ['una app sin estrenar', {}],
+    ['una app abierta que no ha guardado nada', { 'reps-version': '3', 'reps-sessions': '[]' }],
+    ['solo preferencias y copias aparte', { 'reps-unit': 'lb', 'reps-lang': 'es', 'reps-plans-corrupt': '{roto', 'reps-sessions-corrupt': '[null]' }],
+  ])('%s no tiene datos que perder', (_, entries) => {
+    Object.entries(entries).forEach(([key, value]) => localStorage.setItem(key, value));
+    expect(hasStoredData()).toBe(false);
+  });
+
+  it.each([
+    ['planes', 'reps-plans', JSON.stringify(defaultPlans('es'))],
+    ['planes dañados', 'reps-plans', '{roto'],
+    ['entrenos', 'reps-sessions', '[{"dayId":"day1","date":"2026-10-01T10:00:00.000Z","exercises":{}}]'],
+    ['entrenos que no se pueden leer', 'reps-sessions', '[{"bad":1}]'],
+    ['entrenos que ni siquiera son una lista', 'reps-sessions', 'roto'],
+  ])('con %s guardados sí', (_, key, value) => {
+    localStorage.setItem(key, value);
+    expect(hasStoredData()).toBe(true);
   });
 });
 

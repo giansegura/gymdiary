@@ -1,6 +1,8 @@
+import { NEW_ADDRESS, OLD_ADDRESS } from './src/lib/addresses.ts';
+
 const TARGETS = {
-  'cloudflare-pages': { site: 'https://gymdiary.pages.dev', base: '/', outDir: 'dist' },
-  'github-pages': { site: 'https://giansegura.github.io', base: '/reps/', outDir: 'dist-github-pages' },
+  'cloudflare-pages': { ...NEW_ADDRESS, outDir: 'dist' },
+  'github-pages': { ...OLD_ADDRESS, outDir: 'dist-github-pages' },
 } as const;
 
 export const deployTarget = (name: string = process.env.DEPLOY_TARGET || 'cloudflare-pages') => {
