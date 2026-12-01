@@ -56,6 +56,7 @@ jobs:
         with:
           path: dist-github-pages
           retention-days: 30
+      - run: exit 1
 
   cloudflare-pages:
     if: >-
