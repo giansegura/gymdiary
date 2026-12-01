@@ -2233,6 +2233,42 @@ describe('App · mudanza desde la dirección antigua', () => {
     expect(localStorage.getItem('reps-plans')).toBeNull();
   });
 
+  it('con datos dañados, si no hay espacio dice que no se ha importado en vez de avisar del daño', async () => {
+    const entries: Record<string, string> = entriesOf({}, { 'reps-plans': corruptPlans });
+    const data = noRoomForIncoming(entries);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await arrive();
+    render(<App />);
+    await answer('Reemplazar');
+    await planShown('Full Body');
+    expect(toastText()).toBe('✗ No hay espacio para importar');
+    expect(Object.fromEntries(data)).toEqual({ ...entries, 'reps-plans-corrupt': corruptPlans });
+  });
+
+  it('con datos dañados, si no puede guardar porque llegan datos más nuevos lo dice en vez de avisar del daño', async () => {
+    put(entriesOf({}, { 'reps-plans': corruptPlans }));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await arrive();
+    render(<App />);
+    await question();
+    localStorage.setItem('reps-version', '4');
+    const newer = snapshot();
+    await answer('Reemplazar');
+    await planShown('Full Body');
+    expect(toastText()).toBe('✗ Tus datos son de una versión más nueva de gymdiary. Recarga la app');
+    expect(snapshot()).toEqual(newer);
+  });
+
+  it('con datos dañados, al importar sigue avisando del daño', async () => {
+    put(entriesOf({}, { 'reps-plans': corruptPlans }));
+    await arrive();
+    render(<App />);
+    await answer('Reemplazar');
+    await planShown('Plan que llega');
+    expect(toastText()).toMatch(/datos dañados/);
+    expectImported(snapshot());
+  });
+
   it('al aceptar reemplaza los datos', async () => {
     put(entriesOf(own, { 'reps-unit': 'kg' }));
     await arrive();
@@ -2245,8 +2281,7 @@ describe('App · mudanza desde la dirección antigua', () => {
     expect(screen.getByText('142,5 lb')).toBeTruthy();
   });
 
-  it('si no hay espacio deja los datos que había y avisa', async () => {
-    const entries: Record<string, string> = entriesOf(own, { 'reps-unit': 'kg' });
+  const noRoomForIncoming = (entries: Record<string, string>) => {
     const { data, storage } = fakeStorage(entries);
     vi.stubGlobal('localStorage', {
       ...storage,
@@ -2255,6 +2290,12 @@ describe('App · mudanza desde la dirección antigua', () => {
         storage.setItem(key, value);
       },
     });
+    return data;
+  };
+
+  it('si no hay espacio deja los datos que había y avisa', async () => {
+    const entries: Record<string, string> = entriesOf(own, { 'reps-unit': 'kg' });
+    const data = noRoomForIncoming(entries);
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await arrive();
     render(<App />);

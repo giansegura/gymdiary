@@ -158,6 +158,10 @@ describe('encodeMove y decodeMove', () => {
     'linear-gradient(red, blue)',
     'red;background-image:url(x.png)',
     'red\nurl(x.png)',
+    '#ab',
+    '#abcde',
+    '#abcdeff',
+    '#abcdefabc',
     '',
   ])('cambia el color %j por uno de la paleta', async (color) => {
     expect(await colorsAfterMoving([color])).toEqual([PALETTE[0]]);

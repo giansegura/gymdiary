@@ -124,7 +124,7 @@ const askToResume = async (ask: Ask, t: Messages, text: string, markedSets: numb
   }
 };
 
-type Received = { imported?: BackupOk; unit?: Unit; message?: string };
+type Received = { imported?: BackupOk; unit?: Unit; message?: string; failure?: string };
 
 const includesAll = (stored: unknown[], received: unknown[]) => {
   const known = new Set(stored.map(item => JSON.stringify(item)));
@@ -152,7 +152,7 @@ const receiveMove = async (hash: string, ask: Ask, t: Messages, stored: StoredDa
     await saveAllData({ plans: received.plans, sessions: received.sessions });
   } catch (e) {
     console.error(e);
-    return { message: saveErrorToast(t, e, t.app.noSpace) };
+    return { failure: saveErrorToast(t, e, t.app.noSpace) };
   }
   clearWIP();
   if (received.unit) saveUnit(received.unit);
@@ -547,7 +547,7 @@ export default function App({ lang = 'es' }: Props) {
       }
       setPlansState(activeState);
       setReady(true);
-      const message = corrupt ? t.app.corrupt : moved.message;
+      const message = moved.failure ?? (corrupt ? t.app.corrupt : moved.message);
       if (message) showToast(message);
     })().catch(setLoadError);
   }, [lang, t, unit]);

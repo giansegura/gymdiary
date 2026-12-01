@@ -14,7 +14,7 @@ const GZIP = 'z';
 const PLAIN = 'j';
 const BASE64URL = /^[A-Za-z0-9_-]+$/;
 const CHARS_AT_ONCE = 0x8000;
-const PLAIN_COLOR = /^(?:#[\da-f]{3,8}|[a-z]+|(?:rgb|hsl)a?\([\d\s.,%/-]+\))$/i;
+const PLAIN_COLOR = /^(?:#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|[a-z]+|(?:rgb|hsl)a?\([\d\s.,%/-]+\))$/i;
 const INVALID = { ok: false, reason: 'invalid' } as const;
 
 const toBase64Url = (bytes: Uint8Array) => {
