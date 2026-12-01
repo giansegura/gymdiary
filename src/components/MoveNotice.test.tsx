@@ -1,13 +1,13 @@
 import { randomBytes } from 'node:crypto';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultPlans } from '../data/plan.ts';
 import { LocaleContext } from '../i18n/context.ts';
 import type { Lang } from '../i18n/langs.ts';
 import { messages } from '../i18n/messages.ts';
-import { decodeMove } from '../lib/move.ts';
-import type { Session } from '../lib/types.ts';
+import { buildMoveLink, decodeMove } from '../lib/move.ts';
+import type { PlansState, Session } from '../lib/types.ts';
 import type { Unit } from '../lib/units.ts';
 import { MoveNotice } from './MoveNotice.tsx';
 
@@ -97,6 +97,101 @@ describe('MoveNotice', () => {
     expect(await ready()).toBe('https://gymdiary.pages.dev/app/es/');
     rerender(noticeIn('es', [session()]));
     await waitFor(() => expect(notice().getAttribute('href')).toContain('#move='));
+  });
+
+  type Inputs = { lang: Lang; unit: Unit; plans: PlansState; sessions: Session[] };
+
+  const noticeWith = ({ lang, unit, plans, sessions }: Inputs) => (
+    <LocaleContext.Provider value={{ lang, unit, t: messages[lang] }}>
+      <MoveNotice plans={plans} sessions={sessions} onExport={vi.fn()} />
+    </LocaleContext.Provider>
+  );
+
+  const start = (sessions: Session[] = [session()]): Inputs =>
+    ({ lang: 'es', unit: 'kg', plans: defaultPlans('es'), sessions });
+
+  const big = () => [session(randomBytes(90_000).toString('base64'))];
+
+  const card = () => document.querySelector('.move.too-big');
+
+  it.each<[string, Partial<Inputs>]>([
+    ['los entrenos', { sessions: [session('otro')] }],
+    ['los planes', { plans: defaultPlans('en') }],
+    ['la unidad', { unit: 'lb' }],
+    ['el idioma', { lang: 'en' }],
+  ])('al cambiar %s el enlace anterior no se puede abrir hasta que está el nuevo', async (_, change) => {
+    const first = start();
+    const second = { ...first, ...change };
+    const { rerender } = render(noticeWith(first));
+    const before = await ready();
+    rerender(noticeWith(second));
+    expect(notice().hasAttribute('href')).toBe(false);
+    expect(screen.queryByRole('link')).toBeNull();
+    const after = await ready();
+    expect(after).not.toBe(before);
+    expect(new URL(after).pathname).toBe(`/app/${second.lang}/`);
+    expect(await decodeMove(new URL(after).hash))
+      .toMatchObject({ ok: true, plans: second.plans, sessions: second.sessions, unit: second.unit });
+  });
+
+  it('si se vuelve a pintar con los mismos datos el enlace sigue ahí', async () => {
+    const inputs = start();
+    const { rerender } = render(noticeWith(inputs));
+    const before = await ready();
+    rerender(noticeWith({ ...inputs }));
+    expect(notice().getAttribute('href')).toBe(before);
+  });
+
+  it('mientras rehace el enlace no cambia el texto', async () => {
+    const empty = start([]);
+    const { rerender } = render(noticeWith(empty));
+    await ready();
+    const shown = notice().textContent;
+    expect(shown).toContain('Abre la nueva app en gymdiary.pages.dev.');
+    rerender(noticeWith({ ...empty, sessions: [session()] }));
+    expect(notice().hasAttribute('href')).toBe(false);
+    expect(notice().textContent).toBe(shown);
+    await ready();
+    expect(notice().textContent).toContain('Abre la nueva app con tus datos.');
+  });
+
+  it.each<[string, () => Session[]]>([
+    ['siguen sin caber', big],
+    ['ya caben', () => [session()]],
+  ])('si no cabían y los nuevos datos %s, el aviso grande no parpadea mientras rehace el enlace', async (_, next) => {
+    const tooBig = start(big());
+    const { rerender } = render(noticeWith(tooBig));
+    await screen.findByRole('button', { name: 'Exportar copia' });
+    const before = card();
+    rerender(noticeWith({ ...tooBig, lang: 'en', sessions: next() }));
+    expect(card()).toBe(before);
+    expect(screen.getByRole('button', { name: 'Export backup' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Open the new app' }).getAttribute('href'))
+      .toBe('https://gymdiary.pages.dev/app/en/');
+  });
+
+  it('si los nuevos datos ya caben acaba enlazándolos', async () => {
+    const tooBig = start(big());
+    const { rerender } = render(noticeWith(tooBig));
+    await screen.findByRole('button', { name: 'Exportar copia' });
+    rerender(noticeWith({ ...tooBig, sessions: [session()] }));
+    await waitFor(() => expect(card()).toBeNull());
+    expect(await ready()).toContain('#move=');
+  });
+
+  it('un enlace que termina de prepararse tarde no pisa al actual', async () => {
+    const first = start();
+    const slow = { ...first, sessions: [session(randomBytes(2_000_000).toString('base64'))] };
+    const { rerender } = render(noticeWith(first));
+    await ready();
+    rerender(noticeWith(slow));
+    rerender(noticeWith({ ...first, sessions: [] }));
+    expect(await ready()).toBe('https://gymdiary.pages.dev/app/es/');
+    await act(async () => {
+      expect((await buildMoveLink(slow)).kind).toBe('file');
+    });
+    expect(card()).toBeNull();
+    expect(notice().getAttribute('href')).toBe('https://gymdiary.pages.dev/app/es/');
   });
 
   it('no toca el almacenamiento', async () => {
