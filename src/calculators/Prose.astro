@@ -1,0 +1,21 @@
+---
+import type { Lang } from '../i18n/langs.ts';
+import { pageEntry, pageHref, pageText, type PageId } from '../seo/pages.ts';
+import { splitLinks } from './richText.ts';
+
+type Props = { lang: Lang; title: string; text: readonly string[]; related?: boolean };
+
+const { lang, title, text, related: showRelated = true } = Astro.props;
+const pieces = text.map(splitLinks);
+const related = [...new Set(pieces.flat().flatMap(piece => ('page' in piece ? [piece.page] : [])))] as PageId[];
+---
+<section class="calc-section">
+  <h2 class="calc-heading">{title}</h2>
+  {pieces.map(paragraph => <p>{paragraph.map(piece => ('page' in piece ? piece.label : piece.text))}</p>)}
+  <slot />
+  {showRelated && related.length > 0 && (
+    <ul class="policy-links">
+      {related.map(id => <li><a href={pageHref(id, lang)} hreflang={lang}>{pageText(pageEntry(id), lang).name}</a></li>)}
+    </ul>
+  )}
+</section>

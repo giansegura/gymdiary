@@ -1,0 +1,50 @@
+---
+import '../landing/landing.css';
+import Page from '../layouts/Page.astro';
+import LandingFonts from '../components/LandingFonts.astro';
+import SaveLang from '../components/SaveLang.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { appPath, type Lang } from '../i18n/langs.ts';
+import { messages } from '../i18n/messages.ts';
+import { pageHref, pageEntry, pageText } from '../seo/pages.ts';
+import { CALCULATOR_IDS, CALCULATOR_KEY, type CalculatorId } from './ids.ts';
+
+type Props = { page: CalculatorId; lang: Lang };
+
+const { page, lang } = Astro.props;
+const t = messages[lang].calculators[CALCULATOR_KEY[page]];
+const { shared } = messages[lang].calculators;
+const others = CALCULATOR_IDS.filter(id => id !== page);
+---
+<Page page={page} lang={lang} themeColor="#ecebe7">
+  <Fragment slot="head">
+    <LandingFonts />
+  </Fragment>
+  <div class="page">
+    <SiteHeader lang={lang} page={page} />
+    <main class="calc">
+      <h1 class="section-title">{t.title}</h1>
+      <p class="calc-lead">{t.lead}</p>
+      <slot name="tool" />
+      <slot />
+      <section class="calc-app">
+        <h2 class="calc-heading">{shared.appTitle}</h2>
+        <p>{shared.appText}</p>
+        <a class="cta" href={appPath(lang)}>{shared.appCta}</a>
+      </section>
+      <section class="calc-section">
+        <h2 class="calc-heading">{shared.othersTitle}</h2>
+        <ul class="policy-links">
+          {others.map(id => <li><a href={pageHref(id, lang)} hreflang={lang}>{pageText(pageEntry(id), lang).name}</a></li>)}
+        </ul>
+      </section>
+      <section class="calc-section">
+        <h2 class="calc-heading">{shared.sourcesTitle}</h2>
+        <ul class="policy-links calc-sources">
+          {t.sources.map(source => <li><a href={source.href}>{source.label}</a></li>)}
+        </ul>
+      </section>
+    </main>
+  </div>
+  <SaveLang />
+</Page>

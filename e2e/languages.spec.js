@@ -1,6 +1,6 @@
 import { ROUTINE_PAGES, routinePagePath } from '../src/data/routinePages.ts';
 import { expect, test } from './test.js';
-import { ALTERNATIVE, GUIDES, PRIVACY, pageUrl, siteUrl } from './target.js';
+import { ALTERNATIVE, CALCULATORS, GUIDES, PRIVACY, pageUrl, siteUrl } from './target.js';
 import { chooseFullBody } from './screens.js';
 
 const BROWSERS = [
@@ -138,6 +138,7 @@ test('el sitemap lista las páginas de contenido con sus alternativas', async ({
       { es: routinePagePath(routine, 'es'), en: routinePagePath(routine, 'en') },
       routinePagePath(routine, 'en'),
     ]),
+    ...Object.values(CALCULATORS).map(paths => [paths, paths.en]),
     [{ en: ALTERNATIVE }, ALTERNATIVE],
     ...GUIDES.map(({ es, en }) => [{ es, en }, en]),
   ];

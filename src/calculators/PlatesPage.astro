@@ -1,0 +1,19 @@
+---
+import CalculatorPage from './CalculatorPage.astro';
+import Prose from './Prose.astro';
+import { PlateCalculator } from './PlateCalculator.tsx';
+import type { Lang } from '../i18n/langs.ts';
+import { messages } from '../i18n/messages.ts';
+
+type Props = { lang: Lang };
+
+const { lang } = Astro.props;
+const { plates: t, shared } = messages[lang].calculators;
+---
+<CalculatorPage page="plates" lang={lang}>
+  <PlateCalculator slot="tool" client:load lang={lang} t={{ ...shared.form, ...t.form }} />
+  <Prose lang={lang} title={t.bar.title} text={t.bar.text} />
+  <Prose lang={lang} title={t.how.title} text={t.how.text} />
+  <Prose lang={lang} title={t.sets.title} text={t.sets.text} />
+  <Prose lang={lang} title={t.near.title} text={t.near.text} related={false} />
+</CalculatorPage>

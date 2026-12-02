@@ -1,10 +1,9 @@
 import type { SetEntry } from './types.ts';
-import { LOCALE_TAG } from '../i18n/langs.ts';
 import { DEFAULT_LOCALE, textsOf, type Locale } from '../i18n/locale.ts';
+import { formatNumber } from './numberFormat.ts';
 import { displayWeight, parseWeight, weightGain } from './units.ts';
 
-const weightNumber = (value: number, { lang }: Locale) =>
-  new Intl.NumberFormat(LOCALE_TAG[lang], { maximumFractionDigits: 2 }).format(value);
+const weightNumber = (value: number, { lang }: Locale) => formatNumber(value, lang);
 
 export const formatWeight = (value: string | number | undefined, locale: Locale = DEFAULT_LOCALE) => {
   if (value === 'PC') return textsOf(locale).common.bodyWeight;
