@@ -104,7 +104,9 @@ image (`og/<name>.png`, drawn at build time) and the links in the footer;
 `robots.txt` is generated too. `e2e/seo.spec.js` goes through every page of the
 build and fails if one of them lacks any of these. Pages without a language
 chooser point `x-default` to their English version. The footer's styles live in
-`src/landing/landing.css`, so the pages of the website import it; the app does
+`src/landing/landing.css`, so the pages of the website import it and put
+`<LandingFonts />` in the `head` slot of the layout, as the landing and the
+privacy pages do (the fonts only load through that component); the app does
 not, and passes `footer={false}` to the layout.
 
 ## Contributing
