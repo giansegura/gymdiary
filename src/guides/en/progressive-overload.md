@@ -7,7 +7,7 @@ The 2026 ACSM position stand describes progressive overload as a concept conside
 It also adds caveats worth knowing:
 
 - The authors note that progression is not necessary to get beneficial outcomes. Increasing the stimulus is likely a requirement mainly for people who want continued, longer-term progress.
-- In some populations that must start with very low loads, for example because of inexperience or for safety, progression is needed to get a meaningful benefit.
+- In some populations, because of inexperience (and potential safety concerns), loads have to be necessarily low and progression is needed to get a meaningful benefit.
 - Continuing to progress can be a personal decision. Not everyone wants or needs to keep going up.
 
 In other words: if you want to keep improving, you have to ask a little more of the muscle from time to time, and to know what "a little more" means you have to know where you started.

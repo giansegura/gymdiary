@@ -7,7 +7,7 @@ La posición del ACSM de 2026 describe la sobrecarga progresiva como un concepto
 También pone matices que conviene conocer:
 
 - Los autores señalan que la progresión no es necesaria para obtener beneficios. Aumentar el estímulo sería un requisito sobre todo para quien busca seguir mejorando a largo plazo.
-- En algunas poblaciones que deben empezar con cargas muy bajas, por ejemplo por falta de experiencia o por seguridad, la progresión sí hace falta para notar un beneficio real.
+- En algunas poblaciones, por falta de experiencia (y posibles problemas de seguridad), las cargas tienen que ser necesariamente bajas y la progresión sí hace falta para notar un beneficio real.
 - Seguir progresando puede ser una decisión personal. No todo el mundo quiere o necesita subir siempre.
 
 Dicho de otro modo: si quieres seguir mejorando, tienes que pedirle algo más al músculo de vez en cuando, y para saber qué es «algo más» tienes que saber cuál era el punto de partida.
