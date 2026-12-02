@@ -37,6 +37,8 @@ of websites you haven't opened in a while, but installed apps are exempt.
 
 - Everything is stored in your browser (`localStorage`). There is no server.
 - The app makes no requests to third parties — fonts and icons are bundled.
+- What is stored and where, in detail: [privacy policy](https://gymdiary.pages.dev/en/privacy/)
+  ([en español](https://gymdiary.pages.dev/es/privacidad/)).
 - **Back up regularly:** Plans → *Exportar copia* (*Export backup* in English)
   saves a JSON file; *Importar copia* (*Import backup*) restores it (replacing
   current data). Use it to move to a new phone too.

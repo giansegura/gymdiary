@@ -119,6 +119,16 @@ for (const lang of ['es', 'en']) {
   });
 }
 
+for (const lang of ['es', 'en']) {
+  test(`el service worker guarda las hojas de estilo de la app en ${lang}`, async ({ page }) => {
+    const sw = await (await page.request.get('sw.js')).text();
+    await page.goto(`./app/${lang}/`);
+    const sheets = await page.locator('link[rel=stylesheet]').evaluateAll(links => links.map(link => new URL(link.href).pathname));
+    expect(sheets.length).toBeGreaterThan(0);
+    for (const sheet of sheets) expect(sw, sheet).toContain(sheet.split('/').pop());
+  });
+}
+
 test('abre sin conexión', async ({ page, context }) => {
   await page.goto('./app/es/');
   await page.evaluate(() => navigator.serviceWorker.ready);

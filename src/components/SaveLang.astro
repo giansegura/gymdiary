@@ -1,0 +1,11 @@
+<script is:inline>
+  document.querySelectorAll('[data-save-lang]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      try {
+        localStorage.setItem('reps-lang', link.dataset.saveLang);
+      } catch (e) {
+        return;
+      }
+    });
+  });
+</script>

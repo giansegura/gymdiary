@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appPath, isLang, landingPath, otherLang, pickLang } from './langs.ts';
+import { appPath, isLang, landingPath, otherLang, pickLang, privacyPath } from './langs.ts';
 
 describe('pickLang', () => {
   it('gana el idioma guardado', () => {
@@ -32,6 +32,11 @@ describe('rutas', () => {
   it('cuelgan de la base', () => {
     expect(landingPath('es')).toBe('/es/');
     expect(appPath('en')).toBe('/app/en/');
+  });
+
+  it('la política tiene la dirección de cada idioma', () => {
+    expect(privacyPath('es')).toBe('/es/privacidad/');
+    expect(privacyPath('en')).toBe('/en/privacy/');
   });
 
   it('isLang y otherLang', () => {
