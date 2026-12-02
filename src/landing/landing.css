@@ -403,6 +403,9 @@ a.logo { text-decoration: none; display: inline-flex; align-items: center; min-h
   line-height: 1;
   text-transform: uppercase;
   text-wrap: balance;
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
 }
 .policy section { display: flex; flex-direction: column; gap: 12px; }
 .policy-list { list-style: none; margin: 0; padding: 0 0 16px; border-bottom: 3px solid var(--ink); display: flex; flex-direction: column; gap: 16px; }
