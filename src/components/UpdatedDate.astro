@@ -1,0 +1,9 @@
+---
+import { LOCALE_TAG, type Lang } from '../i18n/langs.ts';
+
+type Props = { lang: Lang; label: string; iso: string };
+
+const { lang, label, iso } = Astro.props;
+const formatted = new Intl.DateTimeFormat(LOCALE_TAG[lang], { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+---
+<p class="policy-updated">{label} <time datetime={iso}>{formatted}</time></p>

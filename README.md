@@ -116,6 +116,12 @@ chooser point `x-default` to their English version. The footer's styles live in
 privacy pages do (the fonts only load through that component); the app does
 not, and passes `footer={false}` to the layout.
 
+The guides are Markdown, in `src/guides/<language>/<id>.md`, drawn by
+`src/components/GuidePage.astro`; their long text stays out of
+`src/i18n/` so it does not travel in the app's bundle. The `.xlsx` of the
+workout log template is written at build time by `src/guides/xlsx.ts`, with no
+dependencies.
+
 The routine pages are generated from `src/data/routinePages.ts` (their
 addresses) and `src/data/routines.ts` (the same data the app uses, so the table
 on a page is the routine you get). The page's button opens

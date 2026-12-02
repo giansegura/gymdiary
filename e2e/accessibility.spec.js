@@ -1,5 +1,5 @@
-import { IPHONE, expect, test } from './test.js';
-import { TEXTS, button, checkFootClear, checkLongTimes, runAxe, screenProblems, seed, spilledTiles, startDay, storedData, walkScreens } from './screens.js';
+import { IPHONE, expect, runAxe, test } from './test.js';
+import { TEXTS, button, checkFootClear, checkLongTimes, screenProblems, seed, spilledTiles, startDay, storedData, walkScreens } from './screens.js';
 
 for (const lang of Object.keys(TEXTS)) {
   test.describe(`accesibilidad (${lang})`, () => {

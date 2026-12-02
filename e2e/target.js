@@ -13,4 +13,18 @@ export const siteUrl = (path = '') => new URL(`${BASE}${path}`, SITE).href;
 
 export const PRIVACY = { es: 'es/privacidad/', en: 'en/privacy/' };
 
+export const GUIDES = [
+  { id: 'how-much-to-lift', es: 'es/cuanto-peso-levantar/', en: 'en/how-much-to-lift/' },
+  { id: 'log-template', es: 'es/plantilla-entrenamiento/', en: 'en/workout-log-template/' },
+  { id: 'progressive-overload', es: 'es/sobrecarga-progresiva/', en: 'en/progressive-overload/' },
+  { id: 'track-workouts', es: 'es/como-registrar-entrenamientos/', en: 'en/how-to-track-workouts/' },
+];
+
+export const GUIDE_PATHS = GUIDES.flatMap((guide) => [guide.es, guide.en]);
+
+export const LOG_TEMPLATE_FILE = {
+  es: 'es/plantilla-entrenamiento-gymdiary.xlsx',
+  en: 'en/workout-log-template-gymdiary.xlsx',
+};
+
 export const ALTERNATIVE = 'en/hevy-strong-alternative/';

@@ -161,6 +161,40 @@ describe('alternativa a Hevy y Strong', () => {
   });
 });
 
+describe('guías', () => {
+  const GUIDES = [
+    ['how-much-to-lift', 'es/cuanto-peso-levantar/', 'en/how-much-to-lift/', 'Cuánto peso levantar'],
+    ['log-template', 'es/plantilla-entrenamiento/', 'en/workout-log-template/', 'Plantilla de registro'],
+    ['progressive-overload', 'es/sobrecarga-progresiva/', 'en/progressive-overload/', 'Sobrecarga progresiva'],
+    ['track-workouts', 'es/como-registrar-entrenamientos/', 'en/how-to-track-workouts/', 'Cómo registrar entrenos'],
+  ] as const;
+
+  it.each(GUIDES)('%s tiene su ruta en cada idioma y es un artículo', (id, es, en) => {
+    const entry = pageEntry(id);
+    expect(entry.paths).toEqual({ es, en });
+    expect(entry.article).toBeDefined();
+  });
+
+  it.each(GUIDES)('%s va debajo de la portada', (id, es, _en, name) => {
+    expect(breadcrumb(pageEntry(id), 'es', SITE)).toEqual([
+      { name: 'Inicio', url: `${SITE}/es/` },
+      { name, url: `${SITE}/${es}` },
+    ]);
+  });
+
+  it('cada guía tiene título, descripción y titular propios', () => {
+    const texts = GUIDES.flatMap(([id]) => LANGS.map(lang => pageText(pageEntry(id), lang)));
+    for (const key of ['title', 'description', 'headline'] as const) {
+      expect(new Set(texts.map(text => text[key])).size).toBe(texts.length);
+    }
+    texts.forEach(text => {
+      expect(text.headline.length).toBeLessThanOrEqual(60);
+      expect(text.description.length).toBeGreaterThanOrEqual(130);
+      expect(text.description.length).toBeLessThanOrEqual(160);
+    });
+  });
+});
+
 describe('shareImageName', () => {
   it.each([
     ['', 'index'],
@@ -185,17 +219,23 @@ describe('pageText del selector', () => {
 describe('sitemapXml', () => {
   it('lista solo las páginas de contenido, cada una con sus alternativas', () => {
     const xml = sitemapXml(SITE);
-    const listed = publishedPages().filter(({ lang }) => lang !== undefined);
-    expect(xml.match(/<url>/g)).toHaveLength(listed.length);
-    expect(xml.match(/<loc>/g)).toHaveLength(listed.length);
+    const urls = PAGES.reduce((total, entry) => total + pageLangs(entry).length, 0);
+    expect(xml.match(/<url>/g)).toHaveLength(urls);
+    expect(xml.match(/<loc>/g)).toHaveLength(urls);
     expect(xml).toContain(`<loc>${SITE}/app/en/</loc>`);
     expect(xml).toContain(`<loc>${SITE}/en/hevy-strong-alternative/</loc>`);
     expect(xml).toContain(`<loc>${SITE}/en/privacy/</loc>`);
     expect(xml).toContain(`hreflang="x-default" href="${SITE}/en/privacy/"`);
     expect(xml).not.toContain(`<loc>${SITE}/</loc>`);
     expect(xml).not.toContain(`<loc>${SITE}/app/</loc>`);
-    expect(xml.match(/hreflang="x-default"/g)).toHaveLength(listed.length);
-    expect(xml.match(/<xhtml:link/g)).toHaveLength(listed.reduce((total, { entry }) => total + pageLangs(entry).length + 1, 0));
+    const links = PAGES.reduce((total, entry) => total + pageLangs(entry).length * alternates(entry, SITE).length, 0);
+    const defaults = PAGES.reduce(
+      (total, entry) => total + pageLangs(entry).length * alternates(entry, SITE).filter(({ hreflang }) => hreflang === 'x-default').length,
+      0,
+    );
+    expect(xml.match(/hreflang="x-default"/g)).toHaveLength(defaults);
+    expect(defaults).toBe(urls);
+    expect(xml.match(/<xhtml:link/g)).toHaveLength(links);
   });
 
   it('escapa lo que rompería el XML', () => {

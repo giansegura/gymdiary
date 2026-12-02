@@ -2,8 +2,8 @@ import { ROUTINE_PAGES, routinePagePath } from '../src/data/routinePages.ts';
 import { routinePlan } from '../src/data/routines.ts';
 import { messages } from '../src/i18n/messages.ts';
 import { BASE, pageUrl } from './target.js';
-import { runAxe, seed, storedData } from './screens.js';
-import { expect, test } from './test.js';
+import { seed, storedData } from './screens.js';
+import { expect, runAxe, test } from './test.js';
 
 const LANGS = ['es', 'en'];
 
