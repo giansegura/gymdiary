@@ -31,5 +31,7 @@ dev-dist
 docs/superpowers
 /test-results/
 /playwright-report/
+/lighthouse-report/
+/.lighthouseci/
 /blob-report/
 .astro/

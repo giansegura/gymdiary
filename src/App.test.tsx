@@ -1022,6 +1022,24 @@ describe('App · progreso', () => {
     await user.click(screen.getByRole('button', { name: 'Progreso' }));
     expect(screen.getByRole('button', { name: 'Mes' }).getAttribute('aria-pressed')).toBe('true');
   });
+  it('abre en Peso máx. y recuerda el ejercicio al cambiar de pestaña y al volver a abrir la app', async () => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', JSON.stringify([daySession(new Date().toISOString(), '60')]));
+    const user = userEvent.setup();
+    const first = render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Progreso' }));
+    expect(screen.getByRole('button', { name: 'Peso máx.' }).getAttribute('aria-pressed')).toBe('true');
+    const select = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Ejercicio' });
+    expect(select().value).toBe('day1:squat');
+    await user.selectOptions(select(), 'day1:bench');
+    await user.click(screen.getByRole('button', { name: 'Hoy' }));
+    await user.click(screen.getByRole('button', { name: 'Progreso' }));
+    expect(select().value).toBe('day1:bench');
+    first.unmount();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Progreso' }));
+    expect(select().value).toBe('day1:bench');
+  });
 });
 
 describe('App · progreso en el entreno', () => {

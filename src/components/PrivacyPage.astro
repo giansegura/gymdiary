@@ -2,6 +2,7 @@
 import '../landing/landing.css';
 import Page from '../layouts/Page.astro';
 import SaveLang from './SaveLang.astro';
+import LandingFonts from './LandingFonts.astro';
 import { LANG_NAMES, LOCALE_TAG, appPath, landingPath, otherLang, privacyPath, type Lang } from '../i18n/langs.ts';
 import { messages } from '../i18n/messages.ts';
 
@@ -16,6 +17,9 @@ const landing = messages[lang].landing;
 const updated = new Intl.DateTimeFormat(LOCALE_TAG[lang], { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${PRIVACY_UPDATED}T00:00:00Z`));
 ---
 <Page page="privacy" lang={lang} themeColor="#ecebe7">
+  <Fragment slot="head">
+    <LandingFonts />
+  </Fragment>
     <div class="page">
       <header class="top">
         <a class="logo" href={landingPath(lang)} translate="no">{messages[lang].meta.appTitle}</a>

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   exerciseUnit,
-  formatChange,
+  formatDifference,
   formatProgressValue,
+  lastWorkout,
   periodAriaLabel,
   periodLabel,
   progressDisplayValue,
@@ -57,46 +58,71 @@ describe('progressSeries · periodos', () => {
   });
 });
 
-describe('progressSeries · cambio', () => {
-  it('compara con el mismo tramo de la semana anterior', () => {
-    const result = series([
-      session(new Date(2026, 9, 13, 10), [set('50', '8')]),
-      session(new Date(2026, 9, 15, 10), [set('50', '8')]),
-      session(new Date(2026, 9, 19, 10), [set('60', '8')]),
-    ]);
-    expect(result.previous).toBe(400);
-    expect(result.current).toBe(480);
-    expect(result.change).toBe(20);
-    expect(result.periods.at(-2)!.value).toBe(800);
+const lastOf = (
+  sessions: Session[],
+  options: Partial<Parameters<typeof lastWorkout>[2]> = {},
+  ex: Pick<Exercise, 'reps'> = exercise,
+) => lastWorkout(entries(sessions), ex, { metric: 'max', ...options });
+
+describe('lastWorkout', () => {
+  const log = [
+    session(new Date(2026, 9, 5, 10), [set('50', '8')]),
+    session(new Date(2026, 9, 12, 10), [set('55', '8'), set('55', '8')]),
+    session(new Date(2026, 9, 19, 10), [set('60', '8'), set('62.5', '5')]),
+  ];
+
+  it('da el último entreno y el anterior con el peso máximo', () => {
+    expect(lastOf(log)).toEqual({
+      unit: 'kg',
+      date: new Date(2026, 9, 19, 10).toISOString(),
+      value: 62.5,
+      previous: 55,
+      record: true,
+    });
   });
 
-  it('mes anterior más corto', () => {
-    const result = series(
-      [
-        session(new Date(2026, 1, 27, 10), [set('50', '8')]),
-        session(new Date(2026, 2, 2, 10), [set('60', '8')]),
-      ],
-      { period: 'month', now: new Date(2026, 2, 31, 12) },
-    );
-    expect(result.previous).toBe(400);
-    expect(result.change).toBe(20);
+  it('con el volumen suma el entreno y no marca récord', () => {
+    expect(lastOf(log, { metric: 'volume' })).toMatchObject({ value: 792.5, previous: 880, record: false });
   });
 
-  it('el último día del mes anterior más corto cuenta entero', () => {
-    const result = series(
-      [
-        session(new Date(2026, 1, 28, 20), [set('50', '8')]),
-        session(new Date(2026, 2, 2, 10), [set('60', '8')]),
-      ],
-      { period: 'month', now: new Date(2026, 2, 31, 12) },
-    );
-    expect(result.previous).toBe(400);
-    expect(result.change).toBe(20);
+  it('no depende de cuánto hace del último entreno', () => {
+    const old = [session(new Date(2024, 0, 8, 10), [set('50', '8')]), session(new Date(2025, 0, 6, 10), [set('55', '8')])];
+    expect(lastOf(old)).toMatchObject({ date: new Date(2025, 0, 6, 10).toISOString(), value: 55, previous: 50 });
   });
 
-  it('sin cambio si el periodo actual está vacío o el tramo anterior vale 0', () => {
-    expect(series([session(new Date(2026, 9, 13, 10), [set('50', '8')])]).change).toBeNull();
-    expect(series([session(new Date(2026, 9, 19, 10), [set('50', '8')])]).change).toBeNull();
+  it('con un solo entreno no hay anterior', () => {
+    expect(lastOf([log[0]])).toMatchObject({ value: 50, previous: null, record: false });
+  });
+
+  it('salta los entrenos que valen 0', () => {
+    const sessions = [session(new Date(2026, 9, 12, 10), [set('60', '8')]), session(new Date(2026, 9, 19, 10), [set('PC', '10')])];
+    expect(lastOf(sessions)).toMatchObject({ unit: 'kg', value: 60, previous: null });
+  });
+
+  it('suma dos ejercicios del mismo nombre en un entreno', () => {
+    const both: Session = {
+      ...session(new Date(2026, 9, 19, 10), [set('60', '8')]),
+      exercises: { e1: { 1: set('60', '8') }, e2: { 1: set('50', '8') } },
+    };
+    const own = [{ session: both, exerciseId: 'e1' }, { session: both, exerciseId: 'e2' }];
+    expect(lastWorkout(own, exercise, { metric: 'volume' })).toMatchObject({ value: 880, previous: null });
+    expect(lastWorkout(own, exercise, { metric: 'max' })).toMatchObject({ value: 60 });
+  });
+
+  it('sin series contadas da null', () => {
+    expect(lastOf([])).toBeNull();
+    expect(lastOf([session(new Date(2026, 9, 19, 10), [set('60', '8', false)])])).toBeNull();
+  });
+
+  it.each([
+    ['repeticiones', exercise, 'reps'],
+    ['segundos', { reps: '30-45s' }, 's'],
+  ] as const)('con peso corporal da las %s del mejor set', (_, ex, unit) => {
+    const sessions = [
+      session(new Date(2026, 9, 12, 10), [set('PC', '40'), set('PC', '30')]),
+      session(new Date(2026, 9, 19, 10), [set('PC', '45'), set('PC', '20')]),
+    ];
+    expect(lastOf(sessions, {}, ex)).toMatchObject({ unit, value: 45, previous: 40, record: true });
   });
 });
 
@@ -108,36 +134,37 @@ describe('progressSeries · series y unidades', () => {
       set('60', ''),
       set('60', '0'),
     ])]);
-    expect(result.current).toBe(480);
+    expect(result.periods.at(-1)!.value).toBe(480);
   });
 
   it('lee la coma decimal', () => {
-    expect(series([session(new Date(2026, 9, 19, 10), [set('62,5', '8')])]).current).toBe(500);
+    expect(series([session(new Date(2026, 9, 19, 10), [set('62,5', '8')])]).periods.at(-1)!.value).toBe(500);
   });
 
   it('PC no suma en kilos', () => {
     const sessions = [session(new Date(2026, 9, 19, 10), [set('60', '8'), set('PC', '10')])];
     expect(exerciseUnit(entries(sessions), exercise)).toBe('kg');
-    expect(series(sessions).current).toBe(480);
+    expect(series(sessions).periods.at(-1)!.value).toBe(480);
   });
 
   it('solo peso corporal cuenta repeticiones', () => {
     const sessions = [session(new Date(2026, 9, 19, 10), [set('PC', '10'), set('PC', '8')])];
     expect(exerciseUnit(entries(sessions), exercise)).toBe('reps');
-    expect(series(sessions).current).toBe(18);
-    expect(series(sessions, { metric: 'max' }).current).toBe(10);
+    expect(series(sessions).periods.at(-1)!.value).toBe(18);
+    expect(series(sessions, { metric: 'max' }).periods.at(-1)!.value).toBe(10);
   });
 
   it('objetivo en segundos cuenta segundos', () => {
     const plank = { id: 'e1', reps: '30-45s' };
     const sessions = [session(new Date(2026, 9, 19, 10), [set('PC', '40')])];
     expect(exerciseUnit(entries(sessions), plank)).toBe('s');
-    expect(series(sessions, {}, plank)).toMatchObject({ unit: 's', current: 40 });
+    expect(series(sessions, {}, plank)).toMatchObject({ unit: 's' });
+    expect(series(sessions, {}, plank).periods.at(-1)!.value).toBe(40);
   });
 
   it('peso máximo', () => {
     const sessions = [session(new Date(2026, 9, 19, 10), [set('60', '8'), set('70', '5')])];
-    expect(series(sessions, { metric: 'max' }).current).toBe(70);
+    expect(series(sessions, { metric: 'max' }).periods.at(-1)!.value).toBe(70);
   });
 
   it('ignora otros planes y otros ejercicios', () => {
@@ -145,7 +172,7 @@ describe('progressSeries · series y unidades', () => {
       session(new Date(2026, 9, 19, 10), [set('60', '8')], { planId: 'p2' }),
       session(new Date(2026, 9, 19, 10), [set('60', '8')], { exId: 'e2' }),
     ]);
-    expect(result.current).toBe(0);
+    expect(result.periods.at(-1)!.value).toBe(0);
     expect(result.empty).toBe(true);
   });
 
@@ -157,16 +184,18 @@ describe('progressSeries · series y unidades', () => {
 });
 
 describe('formateadores', () => {
+  it('formatProgressValue pone «rep» en singular solo con una repetición', () => {
+    expect(formatProgressValue(1, 'reps')).toBe('1 rep');
+    expect(formatProgressValue(1, 'reps', { lang: 'en', unit: 'kg' })).toBe('1 rep');
+    expect(formatProgressValue(0, 'reps')).toBe('0 reps');
+    expect(formatProgressValue(2, 'reps')).toBe('2 reps');
+    expect(formatProgressValue(1, 's')).toBe('1 s');
+  });
+
   it('formatProgressValue', () => {
     expect(formatProgressValue(1080, 'kg')).toBe('1.080 kg');
     expect(formatProgressValue(32, 'reps')).toBe('32 reps');
     expect(formatProgressValue(150, 's')).toBe('150 s');
-  });
-
-  it('formatChange', () => {
-    expect(formatChange(20)).toBe('▲ 20 %');
-    expect(formatChange(-4)).toBe('▼ 4 %');
-    expect(formatChange(0)).toBe('= 0 %');
   });
 
   it('periodLabel', () => {
@@ -178,6 +207,49 @@ describe('formateadores', () => {
   it('periodAriaLabel', () => {
     expect(periodAriaLabel(new Date(2026, 9, 5), 'week')).toBe('Semana del 5 oct');
     expect(periodAriaLabel(new Date(2026, 9, 1), 'month')).toBe('octubre de 2026');
+  });
+});
+
+describe('formatDifference', () => {
+  const es = { lang: 'es', unit: 'kg' } as const;
+  const en = { lang: 'en', unit: 'kg' } as const;
+  const enLb = { lang: 'en', unit: 'lb' } as const;
+
+  it('el peso máximo sube o baja en kilos', () => {
+    expect(formatDifference(62.5, 60, 'kg', es, 'max')).toEqual({ trend: 'up', text: '▲ 2,5 kg' });
+    expect(formatDifference(60, 62.5, 'kg', es, 'max')).toEqual({ trend: 'down', text: '▼ 2,5 kg' });
+    expect(formatDifference(62.5, 60, 'kg', en, 'max')).toEqual({ trend: 'up', text: '▲ 2.5 kg' });
+  });
+
+  it('el peso máximo se queda igual con menos de 0,1 kg o con el mismo número a la vista', () => {
+    expect(formatDifference(5.099, 5, 'kg', es, 'max')).toEqual({ trend: 'flat', text: null });
+    expect(formatDifference(5, 5.099, 'kg', es, 'max')).toEqual({ trend: 'flat', text: null });
+    expect(formatDifference(60.4, 60, 'kg', enLb, 'max')).toEqual({ trend: 'flat', text: null });
+    expect(formatDifference(60.4, 60, 'kg', es, 'max')).toEqual({ trend: 'up', text: '▲ 0,4 kg' });
+  });
+
+  it('el peso máximo en libras se da en libras', () => {
+    expect(formatDifference(62.5, 60, 'kg', enLb, 'max')).toEqual({ trend: 'up', text: '▲ 5 lb' });
+  });
+
+  it('el volumen se da en la unidad del idioma con un decimal', () => {
+    expect(formatDifference(2500, 1000, 'kg', es)).toEqual({ trend: 'up', text: '▲ 1.500 kg' });
+    expect(formatDifference(1000, 2500, 'kg', en)).toEqual({ trend: 'down', text: '▼ 1,500 kg' });
+    expect(formatDifference(1000, 500, 'kg', enLb)).toEqual({ trend: 'up', text: '▲ 1,102.3 lb' });
+    expect(formatDifference(1000, 1000, 'kg', es)).toEqual({ trend: 'flat', text: null });
+  });
+
+  it('una sola repetición va en singular', () => {
+    expect(formatDifference(11, 10, 'reps', es, 'max')).toEqual({ trend: 'up', text: '▲ 1 rep' });
+    expect(formatDifference(10, 11, 'reps', en, 'max')).toEqual({ trend: 'down', text: '▼ 1 rep' });
+    expect(formatDifference(5, 6, 's', es, 'max')).toEqual({ trend: 'down', text: '▼ 1 s' });
+  });
+
+  it('las repeticiones y los segundos se dan tal cual', () => {
+    expect(formatDifference(12, 10, 'reps', es, 'max')).toEqual({ trend: 'up', text: '▲ 2 reps' });
+    expect(formatDifference(10, 8, 'reps', en, 'max')).toEqual({ trend: 'up', text: '▲ 2 reps' });
+    expect(formatDifference(35, 40, 's', es, 'max')).toEqual({ trend: 'down', text: '▼ 5 s' });
+    expect(formatDifference(40, 40, 's', es, 'max')).toEqual({ trend: 'flat', text: null });
   });
 });
 
@@ -229,13 +301,6 @@ describe('progreso en inglés y en libras', () => {
     expect(progressUnitLabel('reps', enLb)).toBe('reps');
   });
 
-  it('el cambio lleva el porcentaje del idioma', () => {
-    expect(formatChange(47, en)).toBe('▲ 47%');
-    expect(formatChange(-65, en)).toBe('▼ 65%');
-    expect(formatChange(0, en)).toBe('= 0%');
-    expect(formatChange(47)).toBe('▲ 47 %');
-  });
-
   it('las etiquetas de periodo siguen el idioma', () => {
     const monday = new Date(2026, 9, 5);
     expect(periodAriaLabel(monday, 'week', en)).toBe('Week of Oct 5');
@@ -256,105 +321,98 @@ describe('progreso con entrenos en kg y en lb', () => {
   const enKg = { lang: 'en', unit: 'kg' } as const;
 
   it('peso máximo y volumen salen en la unidad elegida', () => {
-    const max = series(log, { metric: 'max' });
-    expect(formatProgressValue(max.current, max.unit, enLb, 'max')).toBe('140 lb');
-    expect(formatProgressValue(max.current, max.unit, enKg, 'max')).toBe('63.5 kg');
-    expect(formatProgressValue(max.previous, max.unit, enLb, 'max')).toBe('137.5 lb');
-    expect(formatProgressValue(max.previous, max.unit, enKg, 'max')).toBe('62.5 kg');
-    const volume = series(log);
-    expect(formatProgressValue(volume.current, volume.unit, enLb)).toBe('1,120 lb');
-    expect(formatProgressValue(volume.current, volume.unit, enKg)).toBe('508 kg');
-    expect(formatProgressValue(volume.previous, volume.unit, enKg)).toBe('500 kg');
-    expect(volume.change).toBe(2);
+    const max = lastOf(log)!;
+    expect(formatProgressValue(max.value, max.unit, enLb, 'max')).toBe('140 lb');
+    expect(formatProgressValue(max.value, max.unit, enKg, 'max')).toBe('63.5 kg');
+    expect(formatProgressValue(max.previous!, max.unit, enLb, 'max')).toBe('137.5 lb');
+    expect(formatProgressValue(max.previous!, max.unit, enKg, 'max')).toBe('62.5 kg');
+    expect(formatDifference(max.value, max.previous!, max.unit, enLb, 'max')).toEqual({ trend: 'up', text: '▲ 2.5 lb' });
+    expect(formatDifference(max.value, max.previous!, max.unit, enKg, 'max')).toEqual({ trend: 'up', text: '▲ 1 kg' });
+    const volume = lastOf(log, { metric: 'volume' })!;
+    expect(formatProgressValue(volume.value, volume.unit, enLb)).toBe('1,120 lb');
+    expect(formatProgressValue(volume.value, volume.unit, enKg)).toBe('508 kg');
+    expect(formatProgressValue(volume.previous!, volume.unit, enKg)).toBe('500 kg');
+    expect(formatDifference(volume.value, volume.previous!, volume.unit, enKg)).toEqual({ trend: 'up', text: '▲ 8 kg' });
   });
 
   it('las sesiones recientes salen en kg desde cualquier unidad', () => {
     expect(recentSessions(entries(log)).map(r => r.sets[0].weight)).toEqual(['63.5029318', '62.5']);
   });
 
-  const topChange = (previous: Session, current: Session, displayUnit: 'kg' | 'lb') =>
-    series([previous, current], { metric: 'max', displayUnit }).change;
-
   const lastWeek = (weight: string, unit: 'kg' | 'lb' = 'kg'): Session =>
     ({ ...session(new Date(2026, 9, 13, 10), [set(weight, '8')]), unit });
   const thisWeek = (weight: string, unit: 'kg' | 'lb' = 'kg'): Session =>
     ({ ...session(new Date(2026, 9, 19, 10), [set(weight, '8')]), unit });
 
+  const topTrend = (previous: Session, current: Session, unit: 'kg' | 'lb') => {
+    const last = lastOf([previous, current], { displayUnit: unit })!;
+    return formatDifference(last.value, last.previous!, last.unit, { lang: 'es', unit }, 'max').trend;
+  };
+
   it('el peso máximo no cambia con menos de 0,1 kg de diferencia', () => {
-    expect(topChange(lastWeek('5'), thisWeek('5.099'), 'kg')).toBe(0);
-    expect(topChange(lastWeek('5.099'), thisWeek('5'), 'kg')).toBe(0);
+    expect(topTrend(lastWeek('5'), thisWeek('5.099'), 'kg')).toBe('flat');
+    expect(topTrend(lastWeek('5.099'), thisWeek('5'), 'kg')).toBe('flat');
   });
 
   it('el peso máximo no cambia si se ve el mismo número', () => {
-    expect(topChange(lastWeek('35', 'lb'), thisWeek('16'), 'kg')).toBe(0);
-    expect(topChange(lastWeek('60'), thisWeek('60.4'), 'lb')).toBe(0);
-    expect(topChange(lastWeek('60'), thisWeek('60.4'), 'kg')).toBe(1);
+    expect(topTrend(lastWeek('35', 'lb'), thisWeek('16'), 'kg')).toBe('flat');
+    expect(topTrend(lastWeek('60'), thisWeek('60.4'), 'lb')).toBe('flat');
+    expect(topTrend(lastWeek('60'), thisWeek('60.4'), 'kg')).toBe('up');
   });
 
-  it('sin unidad indicada compara como en kg', () => {
-    expect(series([lastWeek('35', 'lb'), thisWeek('16')], { metric: 'max' }).change).toBe(0);
-  });
-
-  it('por encima del margen el cambio del peso máximo es el de siempre', () => {
-    expect(topChange(lastWeek('5'), thisWeek('5.1'), 'kg')).toBe(2);
-    expect(topChange(lastWeek('62.5'), thisWeek('140', 'lb'), 'kg')).toBe(2);
-    expect(topChange(lastWeek('140', 'lb'), thisWeek('62.5'), 'lb')).toBe(-2);
+  it('por encima del margen el peso máximo sube o baja', () => {
+    expect(topTrend(lastWeek('5'), thisWeek('5.1'), 'kg')).toBe('up');
+    expect(topTrend(lastWeek('62.5'), thisWeek('140', 'lb'), 'kg')).toBe('up');
+    expect(topTrend(lastWeek('140', 'lb'), thisWeek('62.5'), 'lb')).toBe('down');
   });
 
   it('el margen no se aplica al volumen ni a las repeticiones', () => {
-    expect(series([lastWeek('5'), thisWeek('5.099')], { metric: 'volume' }).change).toBe(2);
-    expect(series([
+    const volume = lastOf([lastWeek('5'), thisWeek('5.099')], { metric: 'volume' })!;
+    expect(formatDifference(volume.value, volume.previous!, volume.unit, undefined, 'volume')).toEqual({ trend: 'up', text: '▲ 0,8 kg' });
+    const reps = lastOf([
       session(new Date(2026, 9, 13, 10), [set('', '200')]),
       session(new Date(2026, 9, 19, 10), [set('', '201')]),
-    ], { metric: 'max' }).change).toBe(1);
+    ])!;
+    expect(formatDifference(reps.value, reps.previous!, reps.unit, undefined, 'max')).toEqual({ trend: 'up', text: '▲ 1 rep' });
   });
 });
 
-describe('progressSeries · récord', () => {
+describe('lastWorkout · récord', () => {
   const earlier = session(new Date(2026, 9, 13, 10), [set('60', '8')]);
-  const thisWeek = (weight: string, reps = '8', day = 19) => session(new Date(2026, 9, day, 10), [set(weight, reps)]);
+  const later = (weight: string, reps = '8', day = 19) => session(new Date(2026, 9, day, 10), [set(weight, reps)]);
   const record = (
     sessions: Session[],
-    options: Partial<Parameters<typeof progressSeries>[2]> = {},
+    options: Partial<Parameters<typeof lastWorkout>[2]> = {},
     ex: Pick<Exercise, 'reps'> = exercise,
-  ) => series(sessions, { metric: 'max', ...options }, ex).record;
+  ) => lastOf(sessions, options, ex)?.record;
 
-  it.each(['week', 'month'] as const)('con peso máximo marca el récord del periodo (%s)', (period) => {
-    expect(record([earlier, thisWeek('62.5')], { period })).toBe(true);
+  it('con peso máximo marca el récord del último entreno', () => {
+    expect(record([earlier, later('62.5')])).toBe(true);
   });
 
   it('no lo marca junto al volumen', () => {
-    expect(record([earlier, thisWeek('62.5')], { metric: 'volume' })).toBe(false);
+    expect(record([earlier, later('62.5')], { metric: 'volume' })).toBe(false);
   });
 
-  it('no lo marca sin entrenos este periodo', () => {
-    const result = series([earlier, session(new Date(2026, 9, 14, 10), [set('62.5', '8')])], { metric: 'max' });
-    expect(result.current).toBe(0);
-    expect(result.record).toBe(false);
+  it('lo marca aunque el último entreno sea de otra semana', () => {
+    expect(record([earlier, later('62.5', '8', 14)])).toBe(true);
   });
 
   it('el primer entreno no es récord', () => {
-    expect(record([thisWeek('62.5')])).toBe(false);
+    expect(record([later('62.5')])).toBe(false);
   });
 
-  it('un entreno fechado después del periodo no marca', () => {
-    const nextWeek = session(new Date(2026, 9, 27, 10), [set('65', '8')]);
-    expect(series([earlier, nextWeek], { metric: 'max' })).toMatchObject({ current: 0, record: false });
+  it('solo cuenta el último entreno', () => {
+    expect(record([earlier, later('65'), later('62.5', '8', 20)])).toBe(false);
   });
 
-  it('un récord de un periodo anterior no cuenta en este', () => {
-    const log = [session(new Date(2026, 9, 6, 10), [set('60', '8')]), session(new Date(2026, 9, 13, 10), [set('65', '8')]), thisWeek('62.5')];
+  it('tras un récord, un entreno con menos no lo es', () => {
+    const log = [session(new Date(2026, 9, 6, 10), [set('60', '8')]), session(new Date(2026, 9, 13, 10), [set('65', '8')]), later('62.5')];
     expect(record(log)).toBe(false);
-    expect(record(log, { period: 'month' })).toBe(true);
-    expect(record(log, { period: 'month', now: new Date(2026, 10, 3, 12) })).toBe(false);
-  });
-
-  it('basta con que un entreno del periodo fuera récord, aunque no sea el último', () => {
-    expect(record([earlier, thisWeek('65'), thisWeek('62.5', '8', 20)])).toBe(true);
   });
 
   it('sin subir no hay récord', () => {
-    expect(record([earlier, thisWeek('60')])).toBe(false);
+    expect(record([earlier, later('60')])).toBe(false);
   });
 
   it.each([
@@ -362,29 +420,39 @@ describe('progressSeries · récord', () => {
     ['segundos', { reps: '30-45s' }],
   ])('con peso corporal marca más %s', (_, ex) => {
     const before = session(new Date(2026, 9, 13, 10), [set('PC', '40')]);
-    expect(record([before, thisWeek('PC', '41')], {}, ex)).toBe(true);
-    expect(record([before, thisWeek('PC', '40')], {}, ex)).toBe(false);
-    expect(record([before, thisWeek('PC', '41')], { metric: 'volume' }, ex)).toBe(false);
+    expect(record([before, later('PC', '41')], {}, ex)).toBe(true);
+    expect(record([before, later('PC', '40')], {}, ex)).toBe(false);
+    expect(record([before, later('PC', '41')], { metric: 'volume' }, ex)).toBe(false);
   });
 
   it('junto a la cifra en kilos no marca un récord de repeticiones', () => {
     const before = session(new Date(2026, 9, 13, 10), [set('PC', '11'), set('10', '5')]);
-    const result = series([before, thisWeek('PC', '12')], { metric: 'max' });
-    expect(result.unit).toBe('kg');
-    expect(result.record).toBe(false);
+    expect(lastOf([before, later('PC', '12')])).toMatchObject({ unit: 'kg', value: 10, record: false });
   });
 
   it('junto a la cifra en kilos tampoco, aunque el entreno lleve peso sin récord', () => {
     const before = session(new Date(2026, 9, 13, 10), [set('PC', '11'), set('10', '5')]);
     const mixed = session(new Date(2026, 9, 19, 10), [set('PC', '12'), set('5', '5')]);
-    expect(series([before, mixed], { metric: 'max' })).toMatchObject({ unit: 'kg', current: 5, record: false });
+    expect(lastOf([before, mixed])).toMatchObject({ unit: 'kg', value: 5, record: false });
   });
 
   it('60,4 tras 60 es récord en kg y no en lb', () => {
-    const log = [earlier, thisWeek('60.4')];
+    const log = [earlier, later('60.4')];
     expect(record(log, { displayUnit: 'kg' })).toBe(true);
     expect(record(log, { displayUnit: 'lb' })).toBe(false);
     expect(record(log)).toBe(true);
+  });
+
+  it('marca récord en el primer entreno de un plan duplicado si supera al plan viejo', () => {
+    const squat = { id: 'x1', name: 'Sentadilla' };
+    const sessions: Session[] = [
+      { ...session(new Date(2026, 9, 12, 10), [set('60', '8')], { planId: 'p1' }), names: { e1: 'Sentadilla' } },
+      { ...session(new Date(2026, 9, 19, 10), [set('62.5', '8')], { planId: 'p2', exId: 'x1' }), names: { x1: 'Sentadilla' } },
+    ];
+    expect(lastWorkout(exerciseEntries(sessions, [], 'p2', squat), exercise, {
+      metric: 'max',
+      history: allEntries(sessions, [], 'p2', squat),
+    })).toMatchObject({ value: 62.5, previous: null, record: true });
   });
 
   it('compara con un historial más amplio que el que dibuja', () => {
@@ -395,13 +463,12 @@ describe('progressSeries · récord', () => {
     ];
     const toEntry = (logged: Session) => ({ session: logged, exerciseId: 'e1' });
     const own = copy.map(toEntry);
-    const options = { period: 'week', metric: 'max', now } as const;
-    expect(progressSeries(own, exercise, options).record).toBe(true);
-    expect(progressSeries(own, exercise, { ...options, history: [toEntry(original), ...own] }).record).toBe(false);
+    expect(lastWorkout(own, exercise, { metric: 'max' })!.record).toBe(true);
+    expect(lastWorkout(own, exercise, { metric: 'max', history: [toEntry(original), ...own] })!.record).toBe(false);
   });
 });
 
-describe('progressSeries · el récord es la cifra de al lado', () => {
+describe('lastWorkout · el récord es la cifra de al lado', () => {
   const named = (date: Date, sets: SetEntry[], where: { planId?: string; exId?: string } = {}): Session => ({
     ...session(date, sets, where),
     names: { [where.exId ?? 'e1']: 'Sentadilla' },
@@ -409,10 +476,8 @@ describe('progressSeries · el récord es la cifra de al lado', () => {
 
   const shown = (sessions: Session[], planId = 'p1', id = 'e1') => {
     const squat = { id, name: 'Sentadilla' };
-    return progressSeries(exerciseEntries(sessions, [], planId, squat), exercise, {
-      period: 'week',
+    return lastWorkout(exerciseEntries(sessions, [], planId, squat), exercise, {
       metric: 'max',
-      now,
       history: allEntries(sessions, [], planId, squat),
     });
   };
@@ -425,26 +490,26 @@ describe('progressSeries · el récord es la cifra de al lado', () => {
     ['un plan duplicado', { planId: 'p2', exId: 'x1' }],
   ])('no lo marca si ya se ha superado en %s', (_, where) => {
     const sessions = [lastWeek, monday, named(new Date(2026, 9, 20, 10), [set('70', '8')], where)];
-    expect(shown(sessions)).toMatchObject({ current: 65, record: false });
-    expect(shown(sessions, where.planId, where.exId)).toMatchObject({ current: 70, record: true });
+    expect(shown(sessions)).toMatchObject({ value: 65, record: false });
+    expect(shown(sessions, where.planId, where.exId)).toMatchObject({ value: 70, record: true });
   });
 
   it.each(['62.5', '65', '65.05'])('lo mantiene si después en otro día se hacen %s kg, que no son récord', (weight) => {
     const other = named(new Date(2026, 9, 20, 10), [set(weight, '8')], { exId: 'e3' });
-    expect(shown([lastWeek, monday, other])).toMatchObject({ current: 65, record: true });
+    expect(shown([lastWeek, monday, other])).toMatchObject({ value: 65, record: true });
   });
 
   it.each([
     ['40', 40, false],
     ['12', 12, true],
     ['5', 12, true],
-  ])('con una serie sin peso de %s reps que no cuenta, la cifra es %i y la etiqueta %s', (reps, current, record) => {
+  ])('con una serie sin peso de %s reps que no cuenta, la cifra es %i y la etiqueta %s', (reps, value, record) => {
     const sessions = [
       named(new Date(2026, 9, 6, 10), [set('60', '8')], { exId: 'e3' }),
       named(new Date(2026, 9, 13, 10), [set('PC', '11')]),
       named(new Date(2026, 9, 19, 10), [set('PC', '12'), set('', reps)]),
     ];
-    expect(shown(sessions)).toMatchObject({ unit: 'reps', current, record });
+    expect(shown(sessions)).toMatchObject({ unit: 'reps', value, record });
   });
 
   it.each([
@@ -458,17 +523,17 @@ describe('progressSeries · el récord es la cifra de al lado', () => {
       named(new Date(2026, 9, 19, 10), [set('PC', '12')]),
       named(new Date(2026, 9, 20, 10), [set('70', '5'), set('PC', reps)], { exId: 'e3' }),
     ];
-    expect(shown(sessions)).toMatchObject({ unit: 'reps', current: 12, record });
-    expect(shown(sessions, 'p1', 'e3')).toMatchObject({ unit: 'kg', current: 70, record: true });
+    expect(shown(sessions)).toMatchObject({ unit: 'reps', value: 12, record });
+    expect(shown(sessions, 'p1', 'e3')).toMatchObject({ unit: 'kg', value: 70, record: true });
   });
 
-  it('no marca unas repeticiones si otro entreno del periodo tiene una cifra mayor que no es récord', () => {
+  it('no marca unas repeticiones si otro entreno posterior tiene una cifra mayor que no es récord', () => {
     const sessions = [
       named(new Date(2026, 9, 6, 10), [set('60', '8')], { exId: 'e3' }),
       named(new Date(2026, 9, 13, 10), [set('PC', '11')]),
       named(new Date(2026, 9, 19, 10), [set('PC', '12')]),
       named(new Date(2026, 9, 20, 10), [set('', '40')]),
     ];
-    expect(shown(sessions)).toMatchObject({ unit: 'reps', current: 40, record: false });
+    expect(shown(sessions)).toMatchObject({ unit: 'reps', value: 40, record: false });
   });
 });

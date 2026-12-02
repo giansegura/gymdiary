@@ -2,6 +2,7 @@
 import '../../landing/landing.css';
 import SaveLang from '../../components/SaveLang.astro';
 import StartupImages from '../../components/StartupImages.astro';
+import LandingFonts from '../../components/LandingFonts.astro';
 import Page from '../../layouts/Page.astro';
 import { LANGS, LANG_NAMES, appPath, landingPath, otherLang, privacyPath, type Lang } from '../../i18n/langs.ts';
 import { messages } from '../../i18n/messages.ts';
@@ -16,6 +17,7 @@ const meta = messages[lang].meta;
 ---
 <Page page="landing" lang={lang} themeColor="#ecebe7">
   <Fragment slot="head">
+    <LandingFonts />
     <StartupImages />
     <script is:inline define:vars={{ app }}>
       if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
@@ -23,7 +25,7 @@ const meta = messages[lang].meta;
       }
     </script>
     <link rel="manifest" href={`${import.meta.env.BASE_URL}manifest.webmanifest`} />
-    {import.meta.env.PROD && <script is:inline id="vite-plugin-pwa:register-sw" src={`${import.meta.env.BASE_URL}registerSW.js`}></script>}
+    {import.meta.env.PROD && <script is:inline id="vite-plugin-pwa:register-sw" src={`${import.meta.env.BASE_URL}registerSW.js`} defer></script>}
   </Fragment>
     <div class="page">
       <header class="top">
