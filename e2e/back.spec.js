@@ -33,6 +33,13 @@ const TEXTS = {
     unitButton: null,
     allWorkouts: /^Todos los entrenos \(/,
     allTitle: 'Todos los entrenos',
+    useFullBody: 'Usar esta rutina: Full Body',
+    routinesTitle: '¿Cuántos días entrenas?',
+    viewRoutine: 'Ver Torso-Pierna',
+    routine: 'Torso-Pierna',
+    routines: 'Rutinas',
+    newPlan: 'Nuevo plan',
+    createOwn: 'Crear la mía',
   },
   en: {
     progress: 'Progress',
@@ -65,6 +72,13 @@ const TEXTS = {
     unitButton: 'Kilograms (kg)',
     allWorkouts: /^All workouts \(/,
     allTitle: 'All workouts',
+    useFullBody: 'Use this routine: Full Body',
+    routinesTitle: 'How many days do you train?',
+    viewRoutine: 'View Upper/Lower',
+    routine: 'Upper/Lower',
+    routines: 'Routines',
+    newPlan: 'New plan',
+    createOwn: 'Create my own',
   },
 };
 
@@ -93,6 +107,7 @@ for (const [lang, t] of Object.entries(TEXTS)) {
       await page.goto(`./${lang}/`);
       await page.goto(`./app/${lang}/`);
       if (t.unitButton) await page.getByRole('button', { name: t.unitButton }).click();
+      await page.getByRole('button', { name: t.useFullBody }).click();
       await expect(page.getByRole('button', { name: t.start })).toBeVisible();
     });
 
@@ -134,6 +149,41 @@ for (const [lang, t] of Object.entries(TEXTS)) {
       await onBase(page);
       await back(page);
       await expect(page).toHaveURL(pageUrl(`${lang}/`));
+    });
+
+    test('en una rutina vuelve a la lista y de ahí sale', async ({ page }) => {
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      if (t.unitButton) await page.getByRole('button', { name: t.unitButton }).click();
+      await expect(heading(page, t.routinesTitle)).toBeVisible();
+      await onBase(page);
+      await page.getByRole('button', { name: t.viewRoutine }).click();
+      await expect(heading(page, t.routine)).toBeVisible();
+      await onGuard(page);
+      await back(page);
+      await expect(heading(page, t.routinesTitle)).toBeVisible();
+      await onBase(page);
+      await back(page);
+      await expect(page).toHaveURL(pageUrl(`${lang}/`));
+    });
+
+    test('en las rutinas abiertas desde Planes vuelve a Planes y en el editor del borrador vuelve a las rutinas', async ({ page }) => {
+      await tab(page, t.plans);
+      await tab(page, t.newPlan);
+      await expect(heading(page, t.routinesTitle)).toBeVisible();
+      await onGuard(page);
+      await tab(page, t.createOwn);
+      await expect(heading(page, t.planTitle)).toBeVisible();
+      await onGuard(page);
+      await back(page);
+      await expect(heading(page, t.routinesTitle)).toBeVisible();
+      await onGuard(page);
+      await back(page);
+      await expect(heading(page, t.plans)).toBeVisible();
+      await onGuard(page);
+      await back(page);
+      await expect(page.getByRole('button', { name: t.start })).toBeVisible();
+      await onBase(page);
     });
 
     test('en el editor de planes sube un nivel cada vez', async ({ page }) => {
@@ -337,6 +387,7 @@ for (const [lang, t] of Object.entries(TEXTS)) {
 test('cerrar una hoja con Atrás no mueve el scroll', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 500 });
   await page.goto('./app/es/');
+  await page.getByRole('button', { name: 'Usar esta rutina: Full Body' }).click();
   await page.getByRole('button', { name: 'Planes', exact: true }).click();
   await onGuard(page);
   const more = page.getByRole('button', { name: 'Más opciones de Full Body' });

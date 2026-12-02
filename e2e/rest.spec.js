@@ -1,4 +1,5 @@
 import { expect, test } from './test.js';
+import { chooseFullBody } from './screens.js';
 
 const TEXTS = {
   es: {
@@ -78,6 +79,7 @@ for (const [lang, t] of Object.entries(TEXTS)) {
         await secondsAfterMark(page, 0);
         await page.goto(`./app/${lang}/`);
         if (t.unitButton) await page.getByRole('button', { name: t.unitButton }).click();
+        await chooseFullBody(page, lang);
         await page.getByRole('button', { name: t.start }).click();
         await page.getByRole('textbox', { name: t.weight }).fill('60');
         await page.getByRole('spinbutton', { name: t.reps }).fill('8');

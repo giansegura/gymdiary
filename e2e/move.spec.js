@@ -136,8 +136,6 @@ test.describe('desde la dirección antigua', () => {
   };
 
   const importFile = async (page, lang, file) => {
-    const t = TEXTS[lang];
-    await button(page, t.plans).click();
     await page.locator('input[type="file"]').setInputFiles(file);
     await question(page, MOVE[lang].replaceTitle).getByRole('button', { name: MOVE[lang].replace }).click();
     await expect(page.getByText(MOVE[lang].imported)).toBeVisible();
@@ -231,7 +229,7 @@ test.describe('desde la dirección antigua', () => {
         await link.click();
         await expect(page).toHaveURL(`${NEW}/app/${lang}/`);
         if (lang === 'en') await expect(page.getByRole('dialog')).toBeVisible();
-        else await expect(button(page, t.start)).toBeVisible();
+        else await expect(page.getByRole('heading', { level: 1, name: t.firstTitle, exact: true })).toBeVisible();
       });
 
       test('quien eligió libras y no tiene entrenos llega en libras', async ({ page, context, baseURL }) => {
@@ -360,7 +358,7 @@ test.describe('en la dirección nueva', () => {
 
     test('sin datos importa sin preguntar el enlace que le llega', async ({ page }) => {
       await page.goto('./app/es/');
-      await expect(button(page, t.start)).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: t.firstTitle, exact: true })).toBeVisible();
       await follow(page, linkWith(storedData('es')));
       await expect(page.getByText(move.imported)).toBeVisible();
       await clean(page, 'es');
@@ -401,7 +399,7 @@ test.describe('en la dirección nueva', () => {
 
   test('no toca otra almohadilla', async ({ page }) => {
     await arrive(page, 'es', '#otra');
-    await expect(button(page, TEXTS.es.start)).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: TEXTS.es.firstTitle, exact: true })).toBeVisible();
     await expect(page).toHaveURL(pageUrl('app/es/#otra'));
     expect(await page.evaluate(() => window.gymdiaryMove)).toBeUndefined();
   });
@@ -524,7 +522,7 @@ test.describe('en la dirección nueva', () => {
       test('con la app abierta en otra ventana, importa al usarla aquí', async ({ page, context }) => {
         await page.goto(`./app/${lang}/`);
         if (lang === 'en') await button(page, 'Kilograms (kg)').click();
-        await expect(button(page, t.start)).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1, name: t.firstTitle, exact: true })).toBeVisible();
         const other = await context.newPage();
         const data = ownData(lang);
         await arrive(other, lang, linkWith(data));

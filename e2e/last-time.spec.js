@@ -74,7 +74,7 @@ const history = [workout('2026-11-09', NOTE), workout('2026-11-16', NOTE)];
 
 const open = async (page, lang, state, sessions = []) => {
   await page.goto(`./app/${lang}/`);
-  await expect(page.locator('.tabbar, [role=dialog]').first()).toBeVisible();
+  await expect(page.locator('.tabbar, [role=dialog], .days-row').first()).toBeVisible();
   await page.evaluate((data) => {
     localStorage.clear();
     Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value));

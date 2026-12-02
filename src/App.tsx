@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { defaultPlans } from './data/plan.ts';
+import { routinePlan, type RoutineId } from './data/routines.ts';
 import { LocaleContext } from './i18n/context.ts';
 import type { Lang } from './i18n/langs.ts';
 import { messages, type Messages } from './i18n/messages.ts';
@@ -22,6 +23,7 @@ import {
   isInstallHintDismissed,
   dismissInstallHint,
   hasStoredData,
+  hasCorruptCopy,
 } from './lib/storage.ts';
 import type { Unit } from './lib/units.ts';
 import { exerciseNames, workoutInUnit, workoutTotals } from './lib/session.ts';
@@ -55,11 +57,9 @@ import {
   duplicatePlan,
   addPlan,
   removePlan,
-  renamePlan,
   replacePlan,
   withFreshIds,
   setActivePlan,
-  updatePlanDays,
   getActivePlan,
   findPlanByDay,
 } from './lib/plans.ts';
@@ -76,6 +76,8 @@ import { PlanList } from './components/PlanList.tsx';
 import { PlanDay } from './components/PlanDay.tsx';
 import { PlanExercise } from './components/PlanExercise.tsx';
 import { PlanImport } from './components/PlanImport.tsx';
+import { RoutineView } from './components/RoutineView.tsx';
+import { Routines } from './components/Routines.tsx';
 import { TabBar, type View } from './components/TabBar.tsx';
 import { Toast } from './components/Toast.tsx';
 import { UnitSheet } from './components/UnitSheet.tsx';
@@ -84,7 +86,9 @@ import { useBack } from './components/useBack.ts';
 import { useCanInstall } from './components/useCanInstall.ts';
 import { WorkoutSummary } from './components/WorkoutSummary.tsx';
 
-type ViewName = View | 'workout' | 'saved' | 'planList' | 'planDay' | 'planExercise' | 'planImport';
+type ViewName = View | 'workout' | 'saved' | 'planList' | 'planDay' | 'planExercise' | 'planImport' | 'routines' | 'routine';
+
+type RoutinesFrom = 'first' | 'plans';
 
 type SavedWorkout = { day: Day; workout: WorkoutData; sessions: Session[]; startedAt: number; savedAt: number };
 
@@ -93,6 +97,10 @@ const TABS: ViewName[] = ['home', 'progress', 'plans'];
 const isTab = (view: ViewName): view is View => TABS.includes(view);
 
 const NOTHING_LOGGED: Logged = { workout: {}, baseline: {} };
+
+const DEFAULT_ROUTINE_DAYS = 3;
+
+const hasNamedExercise = (plan: Plan) => plan.days.some(d => d.exercises.some(e => e.name.trim()));
 
 type Ask = (options: ConfirmOptions) => Promise<boolean>;
 
@@ -167,6 +175,10 @@ export default function App({ lang = 'es' }: Props) {
   const [plansState, setPlansState] = useState<PlansState>(() => defaultPlans(lang));
   const [unit, setUnit] = useState<Unit | null>(() => loadUnit() ?? (lang === 'es' ? 'kg' : null));
   const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
+  const [routinesFrom, setRoutinesFrom] = useState<RoutinesFrom>('first');
+  const [routineDays, setRoutineDays] = useState(DEFAULT_ROUTINE_DAYS);
+  const [routineId, setRoutineId] = useState<RoutineId | null>(null);
+  const [draft, setDraft] = useState<Plan | null>(null);
   const [view, setView] = useState<ViewName>('home');
   const [activeDay, setActiveDay] = useState<Day | null>(null);
   const [logged, setLogged] = useState(NOTHING_LOGGED);
@@ -225,7 +237,8 @@ export default function App({ lang = 'es' }: Props) {
 
   const activePlan = getActivePlan(plansState);
   const plan = activePlan.days;
-  const editingPlan = plansState.plans.find(p => p.id === editingPlanId);
+  const editingDraft = draft !== null && draft.id === editingPlanId;
+  const editingPlan = editingDraft ? draft : plansState.plans.find(p => p.id === editingPlanId);
   const editingDays = editingPlan?.days ?? [];
   const editingDay = editingDays.find(d => d.id === editingDayId);
   const editingExercise = editingDay?.exercises.find(e => e.id === editingExerciseId);
@@ -242,8 +255,25 @@ export default function App({ lang = 'es' }: Props) {
     persistPlans(nextState);
   };
 
-  const commitDays = (nextDays: Day[]) =>
-    commitPlans(updatePlanDays(plansState, editingPlanId!, () => nextDays));
+  const stateWith = (plan: Plan): PlansState => (editingDraft && routinesFrom === 'first'
+    ? { activePlanId: plan.id, plans: [plan] }
+    : addPlan(plansState, plan));
+
+  const changeEditingPlan = (change: (plan: Plan) => Plan) => {
+    if (!editingDraft) {
+      commitPlans(replacePlan(plansState, change(editingPlan!)));
+      return;
+    }
+    const next = change(draft);
+    if (!hasNamedExercise(next)) {
+      setDraft(next);
+      return;
+    }
+    commitPlans(stateWith(next));
+    setDraft(null);
+  };
+
+  const commitDays = (nextDays: Day[]) => changeEditingPlan(p => ({ ...p, days: nextDays }));
 
   const commitExercises = (fn: (exercises: Exercise[]) => Exercise[]) =>
     commitDays(editingDays.map(d => (d.id === editingDayId ? { ...d, exercises: fn(d.exercises) } : d)));
@@ -260,13 +290,40 @@ export default function App({ lang = 'es' }: Props) {
 
   const closePlan = () => {
     setEditingPlanId(null);
+    if (editingDraft) {
+      setDraft(null);
+      setView('routines');
+      return;
+    }
     setView('plans');
   };
 
-  const createNewPlan = () => {
-    const newPlan = createPlan(plansState.plans, '', t.app.planName(plansState.plans.length + 1));
-    commitPlans(setActivePlan(addPlan(plansState, newPlan), newPlan.id));
-    openPlanEditor(newPlan.id);
+  const openRoutines = () => {
+    setRoutinesFrom('plans');
+    setView('routines');
+  };
+
+  const viewRoutine = (id: RoutineId) => {
+    setRoutineId(id);
+    setView('routine');
+  };
+
+  const chooseRoutine = async (id: RoutineId) => {
+    const chosen = routinePlan(id, lang);
+    let state: PlansState;
+    if (routinesFrom === 'first') state = { activePlanId: chosen.id, plans: [chosen] };
+    else if (plansState.plans.some(p => p.id === chosen.id)) state = setActivePlan(plansState, chosen.id);
+    else state = setActivePlan(addPlan(plansState, chosen), chosen.id);
+    if (!(await savePlansNow(state))) return;
+    setPlansState(state);
+    setView('home');
+  };
+
+  const createOwnPlan = () => {
+    const base = routinesFrom === 'first' ? [] : plansState.plans;
+    const own = createPlan(base, '', t.app.planName(base.length + 1));
+    setDraft(own);
+    openPlanEditor(own.id);
   };
 
   const duplicateExistingPlan = (planId: string) => {
@@ -307,9 +364,16 @@ export default function App({ lang = 'es' }: Props) {
     setView('planExercise');
   };
 
-  const closePlanExercise = () => {
+  const leavePlanExercise = () => {
     setEditingExerciseId(null);
     setView('planDay');
+  };
+
+  const closePlanExercise = () => {
+    if (editingExercise && !editingExercise.name.trim()) {
+      commitExercises(exercises => unlinkSuperset(exercises, editingExerciseId!).filter(e => e.id !== editingExerciseId));
+    }
+    leavePlanExercise();
   };
 
   const addPlanExercise = () => {
@@ -320,7 +384,7 @@ export default function App({ lang = 'es' }: Props) {
 
   const removePlanExercise = () => {
     commitExercises(exercises => unlinkSuperset(exercises, editingExerciseId!).filter(e => e.id !== editingExerciseId));
-    closePlanExercise();
+    leavePlanExercise();
     showToast(t.app.exerciseDeleted);
   };
 
@@ -381,9 +445,10 @@ export default function App({ lang = 'es' }: Props) {
     });
     if (!accepted) return;
     const fresh = withFreshIds(imported);
-    const state = addPlan(plansState, fresh);
+    const state = stateWith(fresh);
     if (!(await savePlansNow(state))) return;
     setPlansState(state);
+    setDraft(null);
     openPlanEditor(fresh.id);
     showToast(t.app.planAdded);
   };
@@ -399,7 +464,7 @@ export default function App({ lang = 'es' }: Props) {
       showToast(errors[result.reason]);
       return;
     }
-    const target = resolveImportTarget(plansState, editingPlanId!, result.plan);
+    const target = resolveImportTarget(editingDraft ? stateWith(draft) : plansState, editingPlanId!, result.plan);
     if (target.kind === 'other') {
       showToast(t.app.otherPlan(target.name));
       return;
@@ -419,6 +484,20 @@ export default function App({ lang = 'es' }: Props) {
   };
 
   const applyPlanImport = async () => {
+    if (editingDraft) {
+      const next = planImport!.plan;
+      if (hasNamedExercise(next)) {
+        const state = stateWith(next);
+        if (!(await savePlansNow(state))) return;
+        setPlansState(state);
+        setDraft(null);
+      } else {
+        setDraft(next);
+      }
+      closePlanImport();
+      showToast(t.app.planUpdated);
+      return;
+    }
     const state = replacePlan(plansState, planImport!.plan);
     if (!(await savePlansNow(state))) return;
     setPlansState(state);
@@ -492,6 +571,8 @@ export default function App({ lang = 'es' }: Props) {
     planDay: closePlanDay,
     planExercise: closePlanExercise,
     planImport: closePlanImport,
+    routines: routinesFrom === 'plans' ? () => setView('plans') : undefined,
+    routine: () => setView('routines'),
   };
 
   useBack(ready ? up[view] : null);
@@ -523,6 +604,7 @@ export default function App({ lang = 'es' }: Props) {
       if (moved.unit) setUnit(moved.unit);
       else if (unit === null) await pickUnit();
       const wip = loadWIP();
+      const firstTime = !corrupt && !hasCorruptCopy() && !hasStoredData() && wip === null;
       const wipPlan = wip && findPlanByDay(activeState, wip.dayId);
       const wipDay = wipPlan?.days.find(d => d.id === wip!.dayId && d.exercises.length > 0);
       const resume = !!wipDay
@@ -546,6 +628,10 @@ export default function App({ lang = 'es' }: Props) {
         clearWIP();
       }
       setPlansState(activeState);
+      if (firstTime) {
+        setRoutinesFrom('first');
+        setView('routines');
+      }
       setReady(true);
       const message = moved.failure ?? (corrupt ? t.app.corrupt : moved.message);
       if (message) showToast(message);
@@ -711,6 +797,26 @@ export default function App({ lang = 'es' }: Props) {
             notice={isOldAddress() && <MoveNotice plans={plansState} sessions={sessions} onExport={exportData} />}
           />
         )}
+        {view === 'routines' && (
+          <Routines
+            from={routinesFrom}
+            days={routineDays}
+            onDaysChange={setRoutineDays}
+            notice={isOldAddress() && <MoveNotice plans={plansState} sessions={sessions} onExport={exportData} />}
+            onUse={(id) => void chooseRoutine(id)}
+            onView={viewRoutine}
+            onCreate={createOwnPlan}
+            onImport={routinesFrom === 'first' ? importData : undefined}
+            onBack={routinesFrom === 'plans' ? () => setView('plans') : undefined}
+          />
+        )}
+        {view === 'routine' && routineId && (
+          <RoutineView
+            plan={routinePlan(routineId, lang)}
+            onBack={() => setView('routines')}
+            onUse={() => void chooseRoutine(routineId)}
+          />
+        )}
         {view === 'progress' && (
           <Progress
             plan={activePlan}
@@ -772,7 +878,7 @@ export default function App({ lang = 'es' }: Props) {
             onEdit={openPlanEditor}
             onDuplicate={duplicateExistingPlan}
             onRemove={removeExistingPlan}
-            onCreate={createNewPlan}
+            onCreate={openRoutines}
             onExport={exportData}
             onExportHistory={exportHistory}
             onImport={importData}
@@ -784,8 +890,9 @@ export default function App({ lang = 'es' }: Props) {
           <PlanList
             plan={editingDays}
             planName={editingPlan.name}
+            backLabel={editingDraft ? t.routines.back : undefined}
             onBack={closePlan}
-            onRename={(name) => commitPlans(renamePlan(plansState, editingPlanId!, name))}
+            onRename={(name) => changeEditingPlan(p => ({ ...p, name }))}
             onOpenDay={openPlanDay}
             onAdd={addPlanDay}
             onMove={(dayId, delta) => commitDays(moveDay(editingDays, dayId, delta))}

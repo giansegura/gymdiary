@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import { LANGS } from '../i18n/langs.ts';
+import { messages } from '../i18n/messages.ts';
+import { defaultPlans } from './plan.ts';
+import { ROUTINES, recommendedRoutine, routineOrder, routinePlan, type RoutineId } from './routines.ts';
+
+const shape = (id: RoutineId) =>
+  routinePlan(id, 'es').days.map(day => ({ id: day.id, exercises: day.exercises.map(e => e.id) }));
+
+describe('routinePlan', () => {
+  it('Full Body es el plan de siempre, con sus identificadores', () => {
+    LANGS.forEach(lang => expect(routinePlan('full-body', lang)).toEqual(defaultPlans(lang).plans[0]));
+    expect(routinePlan('full-body', 'es').id).toBe('plan1');
+  });
+
+  it('Torso-Pierna tiene identificadores fijos', () => {
+    expect(routinePlan('upper-lower', 'es').id).toBe('upper-lower');
+    expect(shape('upper-lower')).toEqual([
+      { id: 'upper-lower-1', exercises: ['upper-lower-1-bench', 'upper-lower-1-row', 'upper-lower-1-ohp', 'upper-lower-1-latPulldown'] },
+      { id: 'upper-lower-2', exercises: ['upper-lower-2-squat', 'upper-lower-2-rdl', 'upper-lower-2-lunge'] },
+      { id: 'upper-lower-3', exercises: ['upper-lower-3-incline', 'upper-lower-3-cableRow', 'upper-lower-3-lateral', 'upper-lower-3-curl'] },
+      { id: 'upper-lower-4', exercises: ['upper-lower-4-legPress', 'upper-lower-4-hipthrust', 'upper-lower-4-legCurl'] },
+    ]);
+  });
+
+  it('Push-Pull-Legs tiene identificadores fijos', () => {
+    expect(routinePlan('push-pull-legs', 'es').id).toBe('push-pull-legs');
+    expect(shape('push-pull-legs')).toEqual([
+      {
+        id: 'push-pull-legs-1',
+        exercises: ['bench', 'ohp', 'incline', 'lateral', 'tricep'].map(key => `push-pull-legs-1-${key}`),
+      },
+      {
+        id: 'push-pull-legs-2',
+        exercises: ['pullup', 'row', 'facepull', 'curl', 'hammer'].map(key => `push-pull-legs-2-${key}`),
+      },
+      {
+        id: 'push-pull-legs-3',
+        exercises: ['squat', 'rdl', 'legPress', 'legCurl', 'calfRaise'].map(key => `push-pull-legs-3-${key}`),
+      },
+    ]);
+  });
+
+  it('los identificadores son los mismos en los dos idiomas', () => {
+    ROUTINES.forEach(id => {
+      const ids = (lang: 'es' | 'en') => routinePlan(id, lang).days.flatMap(d => [d.id, ...d.exercises.map(e => e.id)]);
+      expect(ids('en')).toEqual(ids('es'));
+    });
+  });
+
+  it('ningún identificador de día ni de ejercicio se repite entre las tres', () => {
+    const ids = ROUTINES.flatMap(id => routinePlan(id, 'es').days.flatMap(d => [d.id, ...d.exercises.map(e => e.id)]));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('todos los nombres, etiquetas y repeticiones están llenos en los dos idiomas', () => {
+    LANGS.forEach(lang => ROUTINES.forEach(id => {
+      const plan = routinePlan(id, lang);
+      expect(plan.name.trim()).not.toBe('');
+      plan.days.forEach(day => {
+        expect(day.label.trim()).not.toBe('');
+        expect(day.exercises.length).toBeGreaterThan(0);
+        day.exercises.forEach(ex => {
+          expect(ex.name.trim()).not.toBe('');
+          expect(ex.reps.trim()).not.toBe('');
+          expect(ex.sets).toBe(3);
+        });
+      });
+    }));
+  });
+
+  it('los nombres salen del idioma pedido', () => {
+    expect(routinePlan('upper-lower', 'es').name).toBe(messages.es.routines.upperLower);
+    expect(routinePlan('upper-lower', 'en').name).toBe('Upper/Lower');
+    expect(routinePlan('push-pull-legs', 'en').days.map(d => d.label)).toEqual(['Push', 'Pull', 'Legs']);
+  });
+
+  it('solo las dominadas se pueden hacer con peso corporal', () => {
+    const bodyweight = routinePlan('push-pull-legs', 'es').days.flatMap(d => d.exercises).filter(e => e.allowBW);
+    expect(bodyweight.map(e => e.id)).toEqual(['push-pull-legs-2-pullup']);
+    expect(routinePlan('upper-lower', 'es').days.flatMap(d => d.exercises).some(e => e.allowBW)).toBe(false);
+  });
+
+  it('las zancadas llevan sus repeticiones por pierna en cada idioma', () => {
+    expect(routinePlan('upper-lower', 'es').days[1].exercises[2].reps).toBe('10/pierna');
+    expect(routinePlan('upper-lower', 'en').days[1].exercises[2].reps).toBe('10/leg');
+  });
+});
+
+describe('recommendedRoutine y routineOrder', () => {
+  it('recomienda según los días', () => {
+    expect([2, 3, 4, 5, 6].map(recommendedRoutine)).toEqual([
+      'full-body', 'full-body', 'upper-lower', 'push-pull-legs', 'push-pull-legs',
+    ]);
+  });
+
+  it('pone primera la recomendada y no repite ninguna', () => {
+    [2, 3, 4, 5, 6].forEach(days => {
+      const order = routineOrder(days);
+      expect(order[0]).toBe(recommendedRoutine(days));
+      expect([...order].sort()).toEqual([...ROUTINES].sort());
+    });
+  });
+});

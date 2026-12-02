@@ -77,10 +77,18 @@ describe('Home · qué toca', () => {
   it('sin entrenos propone el primer día y lo empieza con un botón', async () => {
     const onStartWorkout = vi.fn();
     renderHome(week, { onStartWorkout });
-    expect(screen.getByText('Te toca hoy · martes 17 nov')).toBeTruthy();
+    expect(screen.getByText('Tu primer entreno · martes 17 nov')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Día 1' })).toBeTruthy();
+    expect(screen.getByText('Hoy escribes el peso y las reps. La próxima vez saldrán solos.')).toBeTruthy();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Empezar entreno' }));
     expect(onStartWorkout).toHaveBeenCalledWith(week[0]);
+  });
+
+  it('con un entreno de otro plan ya no es el primero', () => {
+    renderHome(week, { sessions: [session('x1', new Date(2026, 10, 10, 10), {}, 'p2')] });
+    expect(screen.getByText('Te toca hoy · martes 17 nov')).toBeTruthy();
+    expect(screen.queryByText(/Tu primer entreno/)).toBeNull();
+    expect(screen.queryByText(/La próxima vez saldrán solos/)).toBeNull();
   });
 
   it('propone el día siguiente al último entrenado', () => {
