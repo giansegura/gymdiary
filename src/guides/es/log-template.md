@@ -26,7 +26,7 @@ La columna de repeticiones en reserva es opcional. Si la usas, apunta cuántas t
 
 ## Cómo usarla para progresar
 
-El registro sirve de poco si no lo miras. Antes de cada ejercicio, busca la última fila y decide con ella: si completaste el tope de repeticiones de tu rango, sube el peso; si no, intenta una repetición más. La guía de [sobrecarga progresiva](../sobrecarga-progresiva/) explica el método paso a paso, y la de [cuánto peso levantar](../cuanto-peso-levantar/), cuándo y cuánto subir. Si dudas sobre qué conviene apuntar, mira [cómo registrar tus entrenamientos](../como-registrar-entrenamientos/).
+El registro sirve de poco si no lo miras. Antes de cada ejercicio, mira todas las series de ese ejercicio en el último entreno y decide con ellas: si completaste el tope de repeticiones de tu rango en todas las series, sube el peso; si no, intenta una repetición más. La guía de [sobrecarga progresiva](../sobrecarga-progresiva/) explica el método paso a paso, y la de [cuánto peso levantar](../cuanto-peso-levantar/), cuándo y cuánto subir. Si dudas sobre qué conviene apuntar, mira [cómo registrar tus entrenamientos](../como-registrar-entrenamientos/).
 
 ## Si prefieres el móvil
 

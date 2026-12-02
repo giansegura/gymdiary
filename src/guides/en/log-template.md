@@ -26,7 +26,7 @@ The reps in reserve column is optional. If you use it, write how many you had le
 
 ## How to use it to make progress
 
-A log is no use if you don't look at it. Before each exercise, find the last row and decide from it: if you completed the top of your rep range, add weight; if not, try for one more rep. The guide to [progressive overload](../progressive-overload/) explains the method step by step, and the one on [how much to lift](../how-much-to-lift/) covers when and by how much to add. If you're unsure what's worth writing down, read [how to track your workouts](../how-to-track-workouts/).
+A log is no use if you don't look at it. Before each exercise, look at all the sets of that exercise from your last workout and decide from them: if you completed the top of your rep range on every set, add weight; if not, try for one more rep. The guide to [progressive overload](../progressive-overload/) explains the method step by step, and the one on [how much to lift](../how-much-to-lift/) covers when and by how much to add. If you're unsure what's worth writing down, read [how to track your workouts](../how-to-track-workouts/).
 
 ## If you prefer your phone
 
