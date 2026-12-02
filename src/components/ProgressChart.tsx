@@ -1,11 +1,12 @@
 import type { Plan, Session } from '../lib/types.ts';
 import { LOCALE_TAG } from '../i18n/langs.ts';
 import { useLocale } from '../i18n/context.ts';
-import { formatShortDate } from '../lib/format.ts';
+import { formatSavedDate, formatShortDate } from '../lib/format.ts';
 import { allEntries, exerciseEntries } from '../lib/exerciseHistory.ts';
 import {
-  formatChange,
+  formatDifference,
   formatProgressValue,
+  lastWorkout,
   periodAriaLabel,
   periodLabel,
   progressDisplayValue,
@@ -24,12 +25,6 @@ const compact = (value: number, tag: string) => {
   const wholeFormat = new Intl.NumberFormat(tag, { useGrouping: 'always', maximumFractionDigits: 0 });
   if (value >= 10_000) return `${decimalFormat.format(value / 1000)}k`;
   return value >= 1000 ? wholeFormat.format(value) : decimalFormat.format(value);
-};
-
-const changeClass = (change: number) => {
-  if (change > 0) return 'up';
-  if (change < 0) return 'down';
-  return 'flat';
 };
 
 type Props = {
@@ -65,13 +60,12 @@ export const ProgressChart = ({
   const { t } = locale;
   const Heading = level === 2 ? 'h2' : 'h3';
   const history = allEntries(sessions, plans, planId, exercise);
-  const options = { period, metric, now, displayUnit: locale.unit, history };
   const entries = exerciseEntries(sessions, plans, planId, exercise);
-  const { unit, empty, periods, current, change, record } = progressSeries(entries, exercise, options);
+  const { unit, empty, periods } = progressSeries(entries, exercise, { period, metric, now });
+  const last = lastWorkout(entries, exercise, { metric, displayUnit: locale.unit, history });
+  const difference = last?.previous != null ? formatDifference(last.value, last.previous, unit, locale, metric) : null;
+  const weighted = unit === 'kg' || (empty && unit !== 's');
   const peak = Math.max(...periods.map(p => p.value));
-  const text = period === 'week'
-    ? { label: t.progress.thisWeek, empty: t.progress.noWorkoutsWeek }
-    : { label: t.progress.thisMonth, empty: t.progress.noWorkoutsMonth };
   const recent = recentSessions(entries);
   const tag = LOCALE_TAG[locale.lang];
   const barValue = (value: number) => progressDisplayValue(value, unit, locale, metric);
@@ -91,7 +85,7 @@ export const ProgressChart = ({
           onChange={onMetricChange}
           options={[
             { value: 'volume', label: t.progress.volume },
-            { value: 'max', label: unit === 'kg' ? t.progress.maxWeight : t.progress.bestSet },
+            { value: 'max', label: weighted ? t.progress.maxWeight : t.progress.bestSet },
           ]}
         />
       </div>
@@ -99,23 +93,27 @@ export const ProgressChart = ({
         <p className="empty-text">{recent.length > 0 ? t.progress.noReps : t.progress.noData}</p>
       ) : (
         <>
-          <div className="stat">
-            <p className="kicker">{text.label}</p>
-            <p className={`stat-value${current === 0 ? ' none' : ''}`}>
-              <span>{current === 0 ? text.empty : formatProgressValue(current, unit, locale, metric)}</span>
-            </p>
-            {(record || change !== null) && (
-              <div className="stat-line">
-                {record && <span className="badge">{t.common.record}</span>}
-                {change !== null && (
-                  <p className={`progress-change ${changeClass(change)}`}>
-                    <span>{formatChange(change, locale)}</span>
-                    <span className="progress-change-text">{period === 'week' ? t.progress.sinceLastWeek : t.progress.sinceLastMonth}</span>
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+          {last && (
+            <div className="stat">
+              <p className="kicker">{t.progress.lastTime(formatSavedDate(new Date(last.date), now, locale))}</p>
+              <p className="stat-value">
+                <span>{formatProgressValue(last.value, unit, locale, metric)}</span>
+              </p>
+              {(last.record || difference) && (
+                <div className="stat-line">
+                  {last.record && <span className="badge">{t.common.record}</span>}
+                  {difference && (difference.text ? (
+                    <p className={`progress-change ${difference.trend}`}>
+                      <span>{difference.text}</span>
+                      <span className="progress-change-text">{t.progress.sinceLastTime}</span>
+                    </p>
+                  ) : (
+                    <p className="progress-change flat"><span>{t.progress.sameAsLastTime}</span></p>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           <ol className="progress-bars" role="list" aria-label={t.progress.evolution}>
             {periods.map((p, i) => {
               const isCurrent = i === periods.length - 1;

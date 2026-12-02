@@ -56,6 +56,8 @@ of websites you haven't opened in a while, but installed apps are exempt.
 - Notes per exercise, shown with their date the next time you do it.
 - Every saved workout can be seen, corrected or deleted from Progress, including
   those from deleted exercises and from other or deleted plans.
+- Progress opens on the exercise you last looked at and shows your last
+  workout's top weight against the one before.
 - A “Record” badge in the workout summary and in Progress when you lift more
   than ever (or do more reps with body weight).
 - Spanish and English, with kg or lb. Each workout keeps the unit it was

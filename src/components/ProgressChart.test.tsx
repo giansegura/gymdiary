@@ -43,11 +43,48 @@ const renderChart = (props: Partial<ComponentProps<typeof ProgressChart>> = {}) 
 const bars = () => within(screen.getByRole('list', { name: 'Evolución' })).getAllByRole('listitem');
 
 describe('ProgressChart', () => {
-  it('muestra el valor de la semana y el cambio', () => {
+  it('muestra el último entreno y lo compara con el anterior', () => {
     renderChart();
-    expect(screen.getByText('Esta semana')).toBeTruthy();
+    expect(screen.getByText('Última vez · lun 19 oct')).toBeTruthy();
     expect(screen.getByText('480 kg')).toBeTruthy();
-    expect(screen.getByText('▲ 20 %')).toBeTruthy();
+    expect(screen.getByText('▲ 80 kg')).toBeTruthy();
+    expect(screen.getByText('que la vez anterior')).toBeTruthy();
+  });
+
+  it('con peso máximo da el peso del último entreno y su diferencia', () => {
+    renderChart({ metric: 'max' });
+    expect(screen.getByText('60 kg')).toBeTruthy();
+    expect(screen.getByText('▲ 10 kg')).toBeTruthy();
+    expect(document.querySelector('.stat .badge')!.textContent).toBe('Récord');
+  });
+
+  it('si baja enseña la bajada y no el récord', () => {
+    renderChart({ metric: 'max', sessions: [session(new Date(2026, 9, 13, 10), '60'), session(new Date(2026, 9, 19, 10), '50')] });
+    expect(screen.getByText('50 kg')).toBeTruthy();
+    expect(screen.getByText('▼ 10 kg')).toBeTruthy();
+    expect(document.querySelector('.stat .badge')).toBeNull();
+  });
+
+  it('cambiar de periodo solo cambia las barras', () => {
+    const { rerender } = renderChart();
+    const stat = () => document.querySelector('.stat')!.textContent;
+    const week = stat();
+    rerender(
+      <ProgressChart
+        sessions={twoWeeks}
+        plans={[]}
+        planId="p1"
+        exercise={exercise}
+        color="#22c55e"
+        period="month"
+        metric="volume"
+        onPeriodChange={vi.fn()}
+        onMetricChange={vi.fn()}
+        now={now}
+      />,
+    );
+    expect(stat()).toBe(week);
+    expect(bars()).toHaveLength(6);
   });
 
   it('pinta 8 barras por semana y 6 por mes', () => {
@@ -68,7 +105,6 @@ describe('ProgressChart', () => {
       />,
     );
     expect(bars()).toHaveLength(6);
-    expect(screen.getByText('Este mes')).toBeTruthy();
   });
 
   it('cada barra lleva su texto dentro para los lectores de pantalla', () => {
@@ -92,9 +128,12 @@ describe('ProgressChart', () => {
     expect(onMetricChange).toHaveBeenCalledWith('max');
   });
 
-  it('sin entrenos este periodo', () => {
+  it('sin entrenos esta semana sigue dando el último entreno', () => {
     renderChart({ sessions: twoWeeks.slice(0, 2) });
-    expect(screen.getByText('Sin entrenos esta semana')).toBeTruthy();
+    expect(screen.getByText('Última vez · jue 15 oct')).toBeTruthy();
+    expect(screen.getByText('400 kg')).toBeTruthy();
+    expect(screen.getByText('Igual que la vez anterior')).toBeTruthy();
+    expect(screen.queryByText(/Sin entrenos/)).toBeNull();
     expect(screen.queryByText(/[▲▼]/)).toBeNull();
   });
 
@@ -160,6 +199,26 @@ describe('ProgressChart', () => {
     expect(items[5].querySelector('.progress-bar-value')!.textContent).toBe('');
   });
 
+  it('una sola repetición más va en singular', () => {
+    renderChart({
+      metric: 'max',
+      sessions: [session(new Date(2026, 9, 12, 10), 'PC', '9'), session(new Date(2026, 9, 19, 10), 'PC', '10')],
+    });
+    expect(screen.getByText('10 reps')).toBeTruthy();
+    expect(screen.getByText('▲ 1 rep')).toBeTruthy();
+  });
+
+  it('sin entrenos de un ejercicio con peso el botón sigue siendo Peso máx.', () => {
+    renderChart({ sessions: [], metric: 'max' });
+    expect(screen.getByRole('button', { name: 'Peso máx.' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByRole('button', { name: 'Mejor serie' })).toBeNull();
+  });
+
+  it('sin entrenos de un ejercicio en segundos el botón es Mejor serie', () => {
+    renderChart({ sessions: [], metric: 'max', exercise: { id: 'e1', name: 'Plancha', reps: '30-45s' } });
+    expect(screen.getByRole('button', { name: 'Mejor serie' })).toBeTruthy();
+  });
+
   it('en repeticiones el segundo botón es Mejor serie', () => {
     renderChart({ sessions: [session(new Date(2026, 9, 19, 10), 'PC', '10')] });
     expect(screen.getByRole('button', { name: 'Mejor serie' })).toBeTruthy();
@@ -184,16 +243,35 @@ describe('ProgressChart · récord', () => {
     expect(document.querySelector('.stat-line .progress-change')).toBeTruthy();
   });
 
-  it('con récord y sin nada con qué comparar enseña solo la etiqueta', () => {
-    renderChart({ metric: 'max', sessions: [session(new Date(2026, 9, 6, 10), '50'), session(new Date(2026, 9, 19, 10), '60')] });
-    expect(badge()).toBe('Récord');
-    expect(document.querySelector('.progress-change')).toBeNull();
-  });
-
   it('sin récord ni cambio no deja una línea vacía', () => {
     renderChart({ metric: 'max', sessions: twoWeeks.slice(2) });
     expect(badge()).toBeNull();
     expect(document.querySelector('.stat-line')).toBeNull();
+  });
+
+  it('el primer entreno de un plan duplicado enseña la etiqueta sin línea de diferencia', () => {
+    const plan = (id: string, exerciseId: string) => ({
+      id,
+      name: id,
+      days: [{ id: `d-${id}`, label: 'A', color: '#22c55e', exercises: [{ id: exerciseId, name: 'Sentadilla', sets: 1, reps: '8' }] }],
+    });
+    const old: Session = { ...session(new Date(2026, 9, 12, 10), '60'), names: { e1: 'Sentadilla' } };
+    const copy: Session = {
+      ...session(new Date(2026, 9, 19, 10), '62.5'),
+      planId: 'p2',
+      exercises: { x1: { 1: { weight: '62.5', reps: '8', done: true } } },
+      names: { x1: 'Sentadilla' },
+    };
+    renderChart({
+      metric: 'max',
+      planId: 'p2',
+      exercise: { id: 'x1', name: 'Sentadilla', reps: '8' },
+      plans: [plan('p1', 'e1'), plan('p2', 'x1')],
+      sessions: [old, copy],
+    });
+    expect(screen.getByText('62,5 kg')).toBeTruthy();
+    expect(badge()).toBe('Récord');
+    expect(document.querySelector('.progress-change')).toBeNull();
   });
 
   it('un mejor peso en otro plan con el mismo nombre lo quita', () => {
@@ -233,7 +311,22 @@ describe('ProgressChart · en libras', () => {
 
   it('no marca subida del peso máximo si en lb se ve el mismo número', () => {
     inLb({ sessions: [session(new Date(2026, 9, 13, 10), '60'), session(new Date(2026, 9, 19, 10), '60.4')] });
-    expect(screen.getByText('= 0%')).toBeTruthy();
+    expect(screen.getByText('Same as last time')).toBeTruthy();
+    expect(screen.getByText('Last time · Mon, Oct 19')).toBeTruthy();
+  });
+
+  it('da la diferencia del peso máximo en libras', () => {
+    inLb({ sessions: [session(new Date(2026, 9, 13, 10), '60'), session(new Date(2026, 9, 19, 10), '62.5')] });
+    expect(screen.getByText('137.5 lb')).toBeTruthy();
+    expect(screen.getByText('▲ 5 lb')).toBeTruthy();
+    expect(screen.getByText('vs last time')).toBeTruthy();
+  });
+
+  it('da la diferencia del volumen en libras', () => {
+    inLb({ metric: 'volume', sessions: [session(new Date(2026, 9, 13, 10), '50'), session(new Date(2026, 9, 19, 10), '60')] });
+    expect(screen.getByText('1,058.2 lb')).toBeTruthy();
+    expect(screen.getByText('▲ 176.4 lb')).toBeTruthy();
+    expect(document.querySelector('.stat .badge')).toBeNull();
   });
 
   it('enseña el récord en inglés', () => {
