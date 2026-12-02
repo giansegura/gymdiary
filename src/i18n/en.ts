@@ -546,6 +546,24 @@ export const en: Messages = {
       description: 'What to write down for each workout and where to do it: paper, spreadsheet or app. A simple log to compare every session with the last and keep progressing.',
       headline: 'How to track your workouts',
     },
+    benchPress: {
+      name: 'Bench press',
+      title: 'How to bench press with good form · gymdiary',
+      description: 'How to bench press with good form: setup, grip, lowering and pressing, common mistakes and variations, with the competition rules and the sources cited.',
+      headline: 'How to bench press, step by step',
+    },
+    squat: {
+      name: 'Squat',
+      title: 'How to squat with good form, with or without a bar · gymdiary',
+      description: 'How to squat with good form, bodyweight, with a dumbbell or with a barbell: stance, depth, common mistakes and variations, with the knee studies cited.',
+      headline: 'How to squat, with or without a barbell',
+    },
+    deadlift: {
+      name: 'Deadlift',
+      title: 'How to deadlift: conventional and Romanian · gymdiary',
+      description: 'How to deadlift step by step: grip, setup, pull and lowering, the Romanian and sumo versions, and the most common mistakes, with the sources cited.',
+      headline: 'How to deadlift, step by step',
+    },
     guide: {
       updated: 'Updated',
       related: 'Keep reading',
@@ -556,7 +574,12 @@ export const en: Messages = {
         'log-template': 'On each exercise you can leave a dated note, such as the machine setting or your grip, and it shows up the next time you do it.',
         'progressive-overload': 'gymdiary shows you what you did last time on every exercise and flags a "Record" when you lift more weight than ever.',
         'track-workouts': 'gymdiary keeps your sets and notes on your device, with no account, and shows them next time you do that exercise.',
+        'bench-press': 'In gymdiary, every time you bench press, the set comes up with the weight and reps from last time.',
+        squat: 'In gymdiary, every time you squat, the set comes up with the weight and reps from last time.',
+        deadlift: 'In gymdiary, every time you deadlift, the set comes up with the weight and reps from last time.',
       },
+      routinesIntro: "You'll find it in these ready-made routines:",
+      routineRest: (rest: string) => `${rest}\u00a0rest`,
     },
   },
   landing: {

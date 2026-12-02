@@ -1,0 +1,9 @@
+---
+import ExerciseRoutines from '../../components/ExerciseRoutines.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import { Content } from '../../guides/es/deadlift.md';
+---
+<GuidePage id="deadlift" lang="es">
+  <Content />
+  <ExerciseRoutines slot="app" id="deadlift" lang="es" />
+</GuidePage>

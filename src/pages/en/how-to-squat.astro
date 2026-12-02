@@ -1,0 +1,9 @@
+---
+import ExerciseRoutines from '../../components/ExerciseRoutines.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import { Content } from '../../guides/en/squat.md';
+---
+<GuidePage id="squat" lang="en">
+  <Content />
+  <ExerciseRoutines slot="app" id="squat" lang="en" />
+</GuidePage>

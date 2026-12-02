@@ -77,6 +77,56 @@ for (const guide of GUIDES) {
   }
 }
 
+const DEADLIFT_NAME = { es: 'Peso muerto rumano', en: 'Romanian deadlift' };
+
+const DEADLIFT_ROWS = {
+  es: [['Full Body', 'Día 2'], ['Torso-Pierna', 'Pierna A'], ['Push-Pull-Legs', 'Pierna']],
+  en: [['Full Body', 'Day 2'], ['Upper/Lower', 'Lower A'], ['Push/Pull/Legs', 'Legs']],
+};
+
+const EXERCISE_NAME = {
+  squat: { es: 'Sentadilla', en: 'Squat' },
+  'bench-press': { es: 'Press de banca', en: 'Bench press' },
+};
+
+const ROUTINE_ROWS = {
+  es: ['Full Body', 'Torso-Pierna', 'Push-Pull-Legs'],
+  en: ['Full Body', 'Upper/Lower', 'Push/Pull/Legs'],
+};
+
+for (const lang of LANGS) {
+  for (const id of ['squat', 'bench-press']) {
+    const path = GUIDES.find((guide) => guide.id === id)[lang];
+
+    test(`${path} lista las rutinas listas y lleva a la app`, async ({ page }) => {
+      await page.goto(`./${path}`);
+      const box = page.locator('.guide-app');
+      const rows = box.locator('.guide-routines li');
+      await expect(rows).toHaveCount(3);
+      for (const [index, name] of ROUTINE_ROWS[lang].entries()) {
+        await expect(rows.nth(index)).toContainText(name);
+        await expect(rows.nth(index)).toContainText(EXERCISE_NAME[id][lang]);
+        await expect(rows.nth(index)).toContainText('3 × 8');
+        await expect(rows.nth(index)).toContainText('2:00');
+      }
+      await expect(box.locator(`a[href="${BASE}app/${lang}/"]`)).toBeVisible();
+    });
+  }
+
+  const deadlift = GUIDES.find((guide) => guide.id === 'deadlift')[lang];
+
+  test(`${deadlift} lista las filas del peso muerto rumano`, async ({ page }) => {
+    await page.goto(`./${deadlift}`);
+    const rows = page.locator('.guide-app .guide-routines li');
+    await expect(rows).toHaveCount(3);
+    for (const [index, [plan, day]] of DEADLIFT_ROWS[lang].entries()) {
+      await expect(rows.nth(index).locator('strong')).toHaveText(plan);
+      await expect(rows.nth(index).locator('span')).toContainText(`${day} — ${DEADLIFT_NAME[lang]}`);
+      await expect(rows.nth(index)).toContainText('3 × 8');
+    }
+  });
+}
+
 for (const lang of LANGS) {
   const path = GUIDES.find((guide) => guide.id === 'log-template')[lang];
 
