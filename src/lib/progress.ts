@@ -2,10 +2,11 @@ import type { Exercise, Session } from './types.ts';
 import { LOCALE_TAG } from '../i18n/langs.ts';
 import { DEFAULT_LOCALE, textsOf, type Locale } from '../i18n/locale.ts';
 import { doneSets } from './history.ts';
-import { displayWeight, fromKg, isSameWeight, parseWeight, type Unit } from './units.ts';
+import { displayWeight, fromKg, parseWeight, type Unit } from './units.ts';
 import { setsInKg } from './session.ts';
 import { countedSets, repsOf, type ExerciseEntry } from './exerciseHistory.ts';
 import { entryRecord, entryRepsRecord } from './records.ts';
+import { formatWeightGain } from './format.ts';
 
 export type ProgressExercise = Pick<Exercise, 'id' | 'name' | 'reps'>;
 
@@ -42,25 +43,6 @@ const shift = (start: Date, period: Period, n: number) => (period === 'week'
   ? new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7 * n)
   : new Date(start.getFullYear(), start.getMonth() + n, 1));
 
-const sameStretchEnd = (now: Date, period: Period) => {
-  if (period === 'week') {
-    const end = new Date(now);
-    end.setDate(end.getDate() - 7);
-    return end;
-  }
-  const lastDay = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-  if (now.getDate() > lastDay) return new Date(startOfMonth(now).getTime() - 1);
-  return new Date(
-    now.getFullYear(),
-    now.getMonth() - 1,
-    now.getDate(),
-    now.getHours(),
-    now.getMinutes(),
-    now.getSeconds(),
-    now.getMilliseconds(),
-  );
-};
-
 const measure = (sets: Point[], unit: string, metric: Metric) => {
   const values = sets
     .filter(s => unit !== 'kg' || s.weight > 0)
@@ -72,18 +54,18 @@ const measure = (sets: Point[], unit: string, metric: Metric) => {
   return metric === 'max' ? Math.max(...values) : values.reduce((sum, v) => sum + v, 0);
 };
 
-type SeriesOptions = { period: Period; metric: Metric; now: Date; displayUnit?: Unit; history?: ExerciseEntry[] };
+type SeriesOptions = { period: Period; metric: Metric; now: Date };
 
 export const newestFirst = (a: Pick<Session, 'date'>, b: Pick<Session, 'date'>) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
 
-type Figure = { from: Date; to: Date; unit: string; value: number; displayUnit: Unit };
+type Figure = { from: Date; unit: string; value: number; displayUnit: Unit };
 
-const isRecordFigure = (entries: ExerciseEntry[], history: ExerciseEntry[], { from, to, unit, value, displayUnit }: Figure) => {
+const isRecordFigure = (entries: ExerciseEntry[], history: ExerciseEntry[], { from, unit, value, displayUnit }: Figure) => {
   const holdsRecord = (entry: ExerciseEntry) => (unit === 'kg'
     ? entryRecord(entry, history, displayUnit) === 'weight'
     : entryRepsRecord(entry, history));
   const newest = history
-    .filter(({ session }) => new Date(session.date) >= from && new Date(session.date) < to)
+    .filter(({ session }) => new Date(session.date) >= from)
     .sort((a, b) => newestFirst(a.session, b.session))
     .find(holdsRecord);
   if (!newest) return false;
@@ -94,7 +76,7 @@ const isRecordFigure = (entries: ExerciseEntry[], history: ExerciseEntry[], { fr
 export const progressSeries = (
   entries: ExerciseEntry[],
   exercise: Pick<Exercise, 'reps'>,
-  { period, metric, now, displayUnit = 'kg', history = entries }: SeriesOptions,
+  { period, metric, now }: SeriesOptions,
 ) => {
   const sets = points(entries);
   const unit = unitFor(sets, exercise);
@@ -105,17 +87,29 @@ export const progressSeries = (
     const start = shift(currentStart, period, i - (count - 1));
     return { start, value: measure(between(start, shift(start, period, 1)), unit, metric) };
   });
-  const previousStart = shift(currentStart, period, -1);
-  const stretchEnd = sameStretchEnd(now, period);
-  const current = periods.at(-1)!.value;
-  const previous = measure(sets.filter(s => s.date >= previousStart && s.date <= stretchEnd), unit, metric);
-  const percent = current === 0 || previous === 0 ? null : Math.round(((current - previous) / previous) * 100);
-  const sameTop = unit === 'kg' && metric === 'max' && isSameWeight(current, previous, displayUnit);
-  const change = percent !== null && sameTop ? 0 : percent;
-  const currentEnd = shift(currentStart, period, 1);
+  return { unit, empty: sets.length === 0, periods };
+};
+
+export const lastWorkout = (
+  entries: ExerciseEntry[],
+  exercise: Pick<Exercise, 'reps'>,
+  { metric, displayUnit = 'kg', history = entries }: { metric: Metric; displayUnit?: Unit; history?: ExerciseEntry[] },
+) => {
+  const unit = unitFor(points(entries), exercise);
+  const bySession = new Map<Session, ExerciseEntry[]>();
+  entries.forEach((entry) => {
+    const own = bySession.get(entry.session);
+    if (own) own.push(entry);
+    else bySession.set(entry.session, [entry]);
+  });
+  const workouts = Array.from(bySession, ([session, own]) => ({ session, own, value: measure(points(own), unit, metric) }))
+    .filter(workout => workout.value > 0)
+    .sort((a, b) => newestFirst(a.session, b.session));
+  const [last, before] = workouts;
+  if (!last) return null;
   const record = metric === 'max'
-    && isRecordFigure(entries, history, { from: currentStart, to: currentEnd, unit, value: current, displayUnit });
-  return { unit, empty: sets.length === 0, periods, current, previous, change, record };
+    && isRecordFigure(last.own, history, { from: new Date(last.session.date), unit, value: last.value, displayUnit });
+  return { unit, date: last.session.date, value: last.value, previous: before ? before.value : null, record };
 };
 
 export const progressDisplayValue = (value: number, unit: string, locale: Locale = DEFAULT_LOCALE, metric: Metric = 'volume') => {
@@ -123,16 +117,38 @@ export const progressDisplayValue = (value: number, unit: string, locale: Locale
   return metric === 'max' ? displayWeight(value, locale.unit) : fromKg(value, locale.unit);
 };
 
-export const progressUnitLabel = (unit: string, locale: Locale = DEFAULT_LOCALE) => (unit === 'kg' ? locale.unit : unit);
+export const progressUnitLabel = (unit: string, locale: Locale = DEFAULT_LOCALE, amount?: number) => {
+  if (unit === 'kg') return locale.unit;
+  return unit === 'reps' && amount === 1 ? textsOf(locale).progress.rep : unit;
+};
 
-export const formatProgressValue = (value: number, unit: string, locale: Locale = DEFAULT_LOCALE, metric: Metric = 'volume') =>
-  `${numberFormat(locale.lang).format(progressDisplayValue(value, unit, locale, metric))} ${progressUnitLabel(unit, locale)}`;
+export const formatProgressValue = (value: number, unit: string, locale: Locale = DEFAULT_LOCALE, metric: Metric = 'volume') => {
+  const shown = progressDisplayValue(value, unit, locale, metric);
+  return `${numberFormat(locale.lang).format(shown)} ${progressUnitLabel(unit, locale, shown)}`;
+};
 
-export const formatChange = (change: number, locale: Locale = DEFAULT_LOCALE) => {
-  const { percent } = textsOf(locale).progress;
-  if (change > 0) return `▲ ${percent(change)}`;
-  if (change < 0) return `▼ ${percent(Math.abs(change))}`;
-  return `= ${percent(0)}`;
+const roundOne = (value: number) => Math.round(value * 10) / 10;
+
+export const formatDifference = (
+  value: number,
+  previous: number,
+  unit: string,
+  locale: Locale = DEFAULT_LOCALE,
+  metric: Metric = 'volume',
+): { trend: 'up' | 'down' | 'flat'; text: string | null } => {
+  const flat = { trend: 'flat' as const, text: null };
+  if (unit === 'kg' && metric === 'max') {
+    const up = formatWeightGain(value, previous, locale);
+    if (up) return { trend: 'up', text: `▲ ${up}` };
+    const down = formatWeightGain(previous, value, locale);
+    return down ? { trend: 'down', text: `▼ ${down}` } : flat;
+  }
+  const now = roundOne(progressDisplayValue(value, unit, locale, metric));
+  const before = roundOne(progressDisplayValue(previous, unit, locale, metric));
+  const diff = roundOne(now - before);
+  if (diff === 0) return flat;
+  const amount = `${numberFormat(locale.lang).format(Math.abs(diff))} ${progressUnitLabel(unit, locale, Math.abs(diff))}`;
+  return { trend: diff > 0 ? 'up' : 'down', text: `${diff > 0 ? '▲' : '▼'} ${amount}` };
 };
 
 const sameMonth = (a: Date, b: Date | null | undefined) => !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();

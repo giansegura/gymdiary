@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Progress } from './Progress.tsx';
 
 const plan = {
@@ -43,6 +43,12 @@ const renderProgress = (props = {}) => render(
   />,
 );
 
+beforeEach(() => {
+  localStorage.clear();
+});
+
+const exerciseSelect = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Ejercicio' });
+
 describe('Progress', () => {
   it('empieza en el primer día con ejercicios', () => {
     renderProgress();
@@ -56,6 +62,41 @@ describe('Progress', () => {
     renderProgress();
     await user.selectOptions(screen.getByRole('combobox', { name: 'Ejercicio' }), 'd1:e2');
     expect(screen.getByText('400 kg')).toBeTruthy();
+  });
+
+  it('abre en el ejercicio que se miró por última vez', () => {
+    localStorage.setItem('reps-progress-exercise', 'd1:e2');
+    renderProgress();
+    expect(exerciseSelect().value).toBe('d1:e2');
+    expect(screen.getByText('400 kg')).toBeTruthy();
+  });
+
+  it('si el ejercicio guardado ya no está en el plan abre en el primero', () => {
+    localStorage.setItem('reps-progress-exercise', 'd1:borrado');
+    renderProgress();
+    expect(exerciseSelect().value).toBe('d1:e1');
+  });
+
+  it('elegir otro ejercicio lo guarda', async () => {
+    const user = userEvent.setup();
+    renderProgress();
+    expect(localStorage.getItem('reps-progress-exercise')).toBeNull();
+    await user.selectOptions(exerciseSelect(), 'd1:e2');
+    expect(localStorage.getItem('reps-progress-exercise')).toBe('d1:e2');
+  });
+
+  it('al montar de nuevo la pantalla conserva la elección', async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderProgress();
+    await user.selectOptions(exerciseSelect(), 'd1:e2');
+    unmount();
+    renderProgress();
+    expect(exerciseSelect().value).toBe('d1:e2');
+  });
+
+  it('abrir la pantalla no escribe nada', () => {
+    renderProgress();
+    expect(localStorage.getItem('reps-progress-exercise')).toBeNull();
   });
 
   it('tocar una sesión abre sus series y guardar avisa con el entreno y el cambio', async () => {

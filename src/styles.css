@@ -560,7 +560,6 @@ a.seg-btn { display: flex; align-items: center; justify-content: center; text-de
 .unit-row .seg-btn { min-height: 48px; font-size: 1.0625rem; }
 
 .stat-value { margin-top: 4px; font-family: var(--display); font-weight: 700; font-size: min(4.5rem, calc(var(--col) * 0.225)); line-height: 1; font-variant-numeric: tabular-nums; }
-.stat-value.none { font-size: 2rem; color: var(--fg-2); }
 .stat-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; }
 .progress-change { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; font-size: 1rem; font-weight: 600; color: var(--fg-2); }
 .progress-change.up { color: var(--accent); }

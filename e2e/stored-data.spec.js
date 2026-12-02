@@ -45,7 +45,9 @@ test('migra los datos de la versión 2 sin cambiar nada más', async ({ page }) 
   expect(await snapshot(page)).toEqual(withLang(migrated));
   await page.getByRole('button', { name: 'Progreso', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Ejercicio' })).toHaveValue('torso:press');
-  await expect(page.getByText('427,5 kg', { exact: true })).toBeVisible();
+  await expect(page.locator('.stat-value')).toHaveText('47,5 kg');
+  await page.getByRole('button', { name: 'Volumen', exact: true }).click();
+  await expect(page.locator('.stat-value')).toHaveText('427,5 kg');
   await expect(page.locator('.recent-row')).toHaveCount(2);
   await expect(page.locator('.recent-row').first()).toContainText('47,5 kg × 9');
   await page.getByRole('button', { name: 'Planes', exact: true }).click();

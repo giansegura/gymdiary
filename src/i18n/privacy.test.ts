@@ -23,6 +23,7 @@ describe('política de privacidad', () => {
       'reps-version',
       'reps-journal',
       'reps-unit',
+      'reps-progress-exercise',
       'reps-lang',
     ]));
   });
