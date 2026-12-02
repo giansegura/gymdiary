@@ -200,6 +200,9 @@ describe('guías', () => {
     ['log-template', 'es/plantilla-entrenamiento/', 'en/workout-log-template/', 'Plantilla de registro'],
     ['progressive-overload', 'es/sobrecarga-progresiva/', 'en/progressive-overload/', 'Sobrecarga progresiva'],
     ['track-workouts', 'es/como-registrar-entrenamientos/', 'en/how-to-track-workouts/', 'Cómo registrar entrenos'],
+    ['bench-press', 'es/como-hacer-press-banca/', 'en/how-to-bench-press/', 'Press banca'],
+    ['squat', 'es/como-hacer-sentadillas/', 'en/how-to-squat/', 'Sentadillas'],
+    ['deadlift', 'es/como-hacer-peso-muerto/', 'en/how-to-deadlift/', 'Peso muerto'],
   ] as const;
 
   it.each(GUIDES)('%s tiene su ruta en cada idioma y es un artículo', (id, es, en) => {

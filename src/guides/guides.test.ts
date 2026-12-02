@@ -53,9 +53,9 @@ describe('guías', () => {
     });
   });
 
-  it.each(LANGS)('en %s, las guías G1, G2 y G3 llevan su apartado de fuentes', lang => {
+  it.each(LANGS)('en %s, las guías con fuentes llevan su apartado de fuentes', lang => {
     const heading = lang === 'es' ? '## Fuentes' : '## Sources';
-    for (const id of ['how-much-to-lift', 'progressive-overload', 'track-workouts']) {
+    for (const id of ['how-much-to-lift', 'progressive-overload', 'track-workouts', 'bench-press', 'squat', 'deadlift']) {
       expect(read(lang, id)).toContain(`\n${heading}\n`);
     }
   });

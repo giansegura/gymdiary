@@ -704,3 +704,10 @@ button.cta { border: 0; cursor: pointer; }
   .log-next { gap: 8mm; }
   @page { margin: 10mm; }
 }
+
+.guide-routines { align-self: stretch; }
+.guide-routines li { overflow-wrap: break-word; }
+
+@media (min-width: 768px) {
+  .guide > .section-title { -webkit-hyphens: manual; hyphens: manual; }
+}

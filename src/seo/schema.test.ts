@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { EXERCISE_GUIDES_PUBLISHED } from '../guides/guides.ts';
 import { breadcrumb, pageEntry } from './pages.ts';
 import { articleSchema, breadcrumbSchema, jsonLd, softwareApplicationSchema, websiteSchema } from './schema.ts';
 
@@ -61,6 +62,13 @@ describe('articleSchema', () => {
     expect(schema.image).toBe(`${SITE}/og/en-how-much-to-lift.png`);
     expect(schema.author).toEqual({ '@type': 'Organization', name: 'gymdiary', url: `${SITE}/` });
     expect(schema.publisher).toEqual(schema.author);
+  });
+
+  it('la guía de la sentadilla lleva su idioma, su fecha y su página', () => {
+    const schema = articleSchema(pageEntry('squat'), 'es', SITE);
+    expect(schema.inLanguage).toBe('es');
+    expect(schema.datePublished).toBe(EXERCISE_GUIDES_PUBLISHED);
+    expect(schema.mainEntityOfPage).toBe(`${SITE}/es/como-hacer-sentadillas/`);
   });
 
   it('no inventa valoraciones', () => {
