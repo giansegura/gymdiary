@@ -1,4 +1,5 @@
 import { expect, test } from './test.js';
+import { defaultPlanData } from './screens.js';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -50,11 +51,11 @@ const open = async (page, entries = {}) => {
     window.addEventListener('keydown', () => { window.presses.keys += 1; }, true);
   });
   await page.goto('./app/es/');
-  await expect(page.locator('.tabbar')).toBeVisible();
+  await expect(page.locator('.tabbar, .days-row')).toBeVisible();
   await page.evaluate((data) => {
     localStorage.clear();
     Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value));
-  }, { 'reps-version': '3', ...entries });
+  }, { 'reps-version': '3', ...defaultPlanData('es'), ...entries });
   await page.reload();
 };
 

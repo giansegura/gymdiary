@@ -196,6 +196,8 @@ export const saveAllData = async ({ plans, sessions }: StoredData) => {
   });
 };
 
+export const hasCorruptCopy = () => readRaw(`${PLANS_KEY}-corrupt`) !== null || readRaw(`${SESSIONS_KEY}-corrupt`) !== null;
+
 export const hasStoredData = () => readRaw(PLANS_KEY) !== null || (readRaw(SESSIONS_KEY) ?? '[]') !== '[]';
 
 export const loadData = async ({ onCorrupt, fallback }: OnCorrupt & { fallback?: PlansState } = {}): Promise<LoadStatus> => {

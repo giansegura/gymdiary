@@ -1,5 +1,6 @@
 import { expect, test } from './test.js';
 import { PRIVACY, pageUrl, siteUrl } from './target.js';
+import { chooseFullBody } from './screens.js';
 
 const BROWSERS = [
   ['en-US', 'en'],
@@ -36,7 +37,7 @@ test('con datos guardados y sin idioma elegido, la app abre en español aunque e
   await store(page, { 'reps-sessions': '[]', 'reps-version': '3' });
   await page.goto('./app/');
   await expect(page).toHaveURL(pageUrl('app/es/'));
-  await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '¿Cuántos días entrenas?', exact: true })).toBeVisible();
 });
 
 test('el idioma elegido gana a los datos y al navegador', async ({ page }) => {
@@ -62,6 +63,7 @@ test('el interruptor de la portada cambia de idioma y lo recuerda', async ({ pag
 
 test('el interruptor de la app cambia de idioma y lo recuerda', async ({ page }) => {
   await page.goto('./app/es/');
+  await chooseFullBody(page, 'es');
   await page.getByRole('button', { name: 'Planes', exact: true }).click();
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(pageUrl('app/en/'));

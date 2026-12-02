@@ -1,4 +1,5 @@
 import { expect, test } from './test.js';
+import { chooseFullBody } from './screens.js';
 
 const weight = (page, set = 1) => page.getByRole('textbox', { name: `Sentadilla, serie ${set}, peso en kilos` });
 const reps = (page, set = 1) => page.getByRole('spinbutton', { name: new RegExp(`^Sentadilla, serie ${set}, repeticiones`) });
@@ -10,6 +11,7 @@ const more = (page) => page.getByRole('button', { name: /^Notas y progreso de Se
 
 const startFirstDay = async (page) => {
   await page.goto('./app/es/');
+  await chooseFullBody(page, 'es');
   await page.getByRole('button', { name: 'Empezar entreno' }).click();
   await expect(check(page, 1)).toBeVisible();
 };
@@ -120,6 +122,7 @@ test('las flechas y el índice pasan de un ejercicio a otro', async ({ page }) =
 
 test('la superserie enseña los dos ejercicios y va alternando la serie que toca', async ({ page }) => {
   await page.goto('./app/es/');
+  await chooseFullBody(page, 'es');
   await page.getByRole('button', { name: 'Planes', exact: true }).click();
   await page.getByRole('button', { name: 'Editar Full Body' }).click();
   await page.getByRole('button', { name: /^Día 1/ }).click();

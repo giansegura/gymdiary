@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { expect, test } from './test.js';
+import { chooseFullBody } from './screens.js';
 
 const sessions = [{
   planId: 'plan1',
@@ -92,6 +93,7 @@ test('importa un plan que llega como .txt', async ({ page }) => {
 
 test('la copia completa avisa si recibe un plan', async ({ page }) => {
   await page.goto('./app/es/');
+  await chooseFullBody(page, 'es');
   await page.getByRole('button', { name: 'Planes', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Planes' })).toBeVisible();
   await upload(page, { app: 'reps', kind: 'plan', version: 2, plan: { id: 'plan1', name: 'Otro', days: [] } });

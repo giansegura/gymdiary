@@ -1,5 +1,6 @@
 import { expect, test } from './test.js';
 import { BASE, PRIVACY, pageUrl } from './target.js';
+import { chooseFullBody } from './screens.js';
 
 test('la landing explica gymdiary y lleva a la app', async ({ page }) => {
   await page.goto('./es/');
@@ -11,7 +12,7 @@ test('la landing explica gymdiary y lleva a la app', async ({ page }) => {
   await expect(page.getByRole('img', { name: /La pantalla de entreno de gymdiary/ })).toBeVisible();
   await page.getByRole('link', { name: 'Empezar →' }).click();
   await expect(page).toHaveURL(pageUrl('app/es/'));
-  await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '¿Cuántos días entrenas?', exact: true })).toBeVisible();
 });
 
 const standalone = (page) => page.addInitScript(() => {
@@ -186,6 +187,7 @@ for (const lang of ['es', 'en']) {
   test(`la app en ${lang} enlaza la política desde Planes`, async ({ page }) => {
     await page.goto(`./app/${lang}/`);
     if (lang === 'en') await page.getByRole('button', { name: 'Kilograms (kg)' }).click();
+    await chooseFullBody(page, lang);
     await page.getByRole('button', { name: PLANS[lang], exact: true }).click();
     await page.getByRole('link', { name: lang === 'es' ? 'Privacidad: qué se guarda y dónde' : "Privacy: what's stored and where" }).click();
     await expect(page).toHaveURL(pageUrl(PRIVACY[lang]));

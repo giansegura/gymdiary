@@ -1,5 +1,8 @@
 import { IPHONE, expect, pngSize, test } from './test.js';
 import { BASE, pageUrl } from './target.js';
+import { TEXTS, button, chooseFullBody, defaultPlanData } from './screens.js';
+
+const APP_TITLE = { es: 'gymdiary · App para apuntar tus series', en: 'gymdiary · App to log your sets' };
 
 const getPng = async (page, url) => {
   const response = await page.request.get(url);
@@ -8,15 +11,66 @@ const getPng = async (page, url) => {
   return pngSize(await response.body());
 };
 
-test('el primer uso muestra el plan de ejemplo y propone su primer día', async ({ page }) => {
+for (const lang of ['es', 'en']) {
+  test(`sin datos abre la pantalla de primera vez y Usar esta rutina deja lista la app (${lang})`, async ({ page }) => {
+    const t = TEXTS[lang];
+    await page.goto(`./app/${lang}/`);
+    if (lang === 'en') await button(page, 'Kilograms (kg)').click();
+    await expect(page).toHaveTitle(APP_TITLE[lang]);
+    const cards = page.locator('section.plan-card');
+    await expect(page.locator('.brand')).toHaveText('gymdiary');
+    await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'gymdiary');
+    await expect(page.getByRole('heading', { level: 1, name: t.firstTitle, exact: true })).toBeVisible();
+    await expect(page.locator('a.brand')).toHaveAttribute('href', `${BASE}${lang}/`);
+    await expect(button(page, '3')).toHaveAttribute('aria-pressed', 'true');
+    await expect(cards).toHaveCount(3);
+    await expect(cards.first()).toContainText(t.plan);
+    await expect(cards.first()).toContainText(t.recommended);
+    await expect(page.getByRole('navigation')).toHaveCount(0);
+    await button(page, '4').click();
+    await expect(cards.first()).toContainText(t.upperLower);
+    await button(page, t.viewRoutine(t.upperLower)).click();
+    await expect(page.getByRole('heading', { level: 1, name: t.upperLower, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(4);
+    await button(page, t.routines).click();
+    await expect(button(page, '4')).toHaveAttribute('aria-pressed', 'true');
+    await button(page, t.useRoutine(t.upperLower)).click();
+    await expect(page.getByRole('heading', { level: 2, name: lang === 'es' ? 'Torso A' : 'Upper A' })).toBeVisible();
+    await expect(page.getByText(t.firstWorkout)).toBeVisible();
+    await expect(page.getByText(t.firstHint)).toBeVisible();
+    await expect(button(page, t.start)).toBeVisible();
+    await page.reload();
+    await expect(button(page, t.start)).toBeVisible();
+    await expect(page.getByText(t.firstWorkout)).toBeVisible();
+  });
+}
+
+test('Nuevo plan abre las rutinas con la vuelta a Planes y Crear la mía no guarda nada hasta tener un ejercicio con nombre', async ({ page }) => {
+  const t = TEXTS.es;
+  const cards = page.locator('section.plan-card');
   await page.goto('./app/es/');
-  await expect(page).toHaveTitle('gymdiary · App para apuntar tus series');
-  await expect(page.locator('.brand')).toHaveText('gymdiary');
-  await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'gymdiary');
-  await expect(page.getByRole('button', { name: 'Full Body' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Día 1' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
-  await expect(page.locator('.day-row')).toHaveCount(2);
+  await chooseFullBody(page, 'es');
+  await button(page, t.plans).click();
+  await button(page, t.newPlan).click();
+  await expect(page.getByRole('heading', { level: 1, name: t.firstTitle, exact: true })).toBeVisible();
+  await expect(button(page, 'Tengo una copia')).toHaveCount(0);
+  await button(page, t.createOwn).click();
+  await button(page, t.addDay).click();
+  await button(page, 'Plan 2').click();
+  await button(page, t.routines).click();
+  await button(page, t.plans).click();
+  await expect(cards).toHaveCount(1);
+  await button(page, t.newPlan).click();
+  await button(page, t.createOwn).click();
+  await button(page, t.addDay).click();
+  await button(page, 'Añadir ejercicio').click();
+  await page.locator('#ex-name').fill('Remo');
+  await button(page, 'Día 1').click();
+  await button(page, 'Plan 2').click();
+  await button(page, t.plans).click();
+  await expect(cards).toHaveCount(2);
+  await expect(cards.filter({ hasText: 'Plan 2' })).not.toContainText('Activo');
+  await expect(cards.filter({ hasText: 'Full Body' })).toContainText('Activo');
 });
 
 test.describe('en un iPhone', () => {
@@ -24,6 +78,7 @@ test.describe('en un iPhone', () => {
 
   test('el aviso de instalación se recuerda al descartarlo', async ({ page }) => {
     await page.goto('./app/es/');
+    await chooseFullBody(page, 'es');
     await page.getByRole('button', { name: 'Entendido' }).click();
     await page.reload();
     await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
@@ -129,6 +184,7 @@ for (const lang of ['es', 'en']) {
 
 test('abre sin conexión', async ({ page, context }) => {
   await page.goto('./app/es/');
+  await chooseFullBody(page, 'es');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);
   await page.reload();
@@ -139,6 +195,7 @@ test('abre sin conexión', async ({ page, context }) => {
 test('abre sin conexión en inglés', async ({ page, context }) => {
   await page.goto('./app/en/');
   await page.getByRole('button', { name: 'Kilograms (kg)' }).click();
+  await chooseFullBody(page, 'en');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);
   await page.reload();
@@ -148,6 +205,7 @@ test('abre sin conexión en inglés', async ({ page, context }) => {
 
 test('la dirección antigua de la app abre sin conexión y lleva a la app en español', async ({ page, context }) => {
   await page.goto('./app/es/');
+  await chooseFullBody(page, 'es');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);
   await page.goto('./app/');
@@ -163,7 +221,10 @@ for (const lang of ['es', 'en']) {
       redirected.add(pathname);
       return route.fulfill({ status: 308, headers: { location: pathname.replace(/index\.html$/, '') + search } });
     });
-    await context.addInitScript(() => localStorage.setItem('reps-unit', 'kg'));
+    await context.addInitScript(entries => Object.entries(entries).forEach(([key, value]) => localStorage.setItem(key, value)), {
+      'reps-unit': 'kg',
+      ...defaultPlanData('es'),
+    });
     const start = { es: 'Empezar entreno', en: 'Start workout' };
     await page.goto(`./app/${lang}/`);
     await page.evaluate(() => navigator.serviceWorker.ready);
@@ -199,6 +260,7 @@ for (const lang of ['es', 'en']) {
 
 test('las pestañas llevan a Progreso y a Planes y vuelven', async ({ page }) => {
   await page.goto('./app/es/');
+  await chooseFullBody(page, 'es');
   await page.getByRole('button', { name: 'Progreso', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Progreso' })).toBeVisible();
   await page.getByRole('button', { name: 'Planes', exact: true }).click();
@@ -210,6 +272,7 @@ test('las pestañas llevan a Progreso y a Planes y vuelven', async ({ page }) =>
 test('en móvil los botones principales se pulsan bien con el dedo', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./app/es/');
+  await chooseFullBody(page, 'es');
   for (const name of ['Empezar entreno', 'Full Body', 'Hoy', 'Progreso', 'Planes']) {
     const box = await page.getByRole('button', { name, exact: true }).boundingBox();
     expect(box.height, name).toBeGreaterThanOrEqual(44);

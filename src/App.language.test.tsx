@@ -3,7 +3,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App.tsx';
 import { createBackup } from './lib/backup.ts';
-import { DEFAULT_PLANS } from './data/plan.ts';
+import { DEFAULT_PLANS, defaultPlans } from './data/plan.ts';
 import type { Session, Wip } from './lib/types.ts';
 
 const session = (weight: string): Session => ({
@@ -25,6 +25,12 @@ const pickUnit = async (user: UserEvent, name: 'Kilograms (kg)' | 'Pounds (lb)')
   await user.click(await screen.findByRole('button', { name }));
 };
 
+const useFullBody = async (user: UserEvent) => {
+  await user.click(await screen.findByRole('button', { name: 'Use this routine: Full Body' }));
+};
+
+const seedPlans = (lang: 'es' | 'en') => localStorage.setItem('reps-plans', JSON.stringify(defaultPlans(lang)));
+
 const weightField = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Squat, set 1, weight in pounds' });
 
 beforeEach(() => {
@@ -32,9 +38,9 @@ beforeEach(() => {
 });
 
 describe('App en español', () => {
-  it('no pregunta la unidad y guarda el idioma', async () => {
+  it('sin datos abre la pantalla de primera vez sin preguntar la unidad y guarda el idioma', async () => {
     render(<App />);
-    expect(await screen.findByRole('button', { name: 'Empezar entreno' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '¿Cuántos días entrenas?' })).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(localStorage.getItem('reps-lang')).toBe('es');
     expect(localStorage.getItem('reps-unit')).toBeNull();
@@ -49,6 +55,7 @@ describe('App en inglés · primera vez', () => {
     expect(dialog.textContent).toContain('You can change it anytime in Plans.');
     await user.keyboard('{Escape}');
     expect(screen.getByRole('dialog', { name: 'Do you lift in kilograms or pounds?' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'How many days do you train?' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Start workout' })).toBeNull();
     expect(localStorage.getItem('reps-lang')).toBe('en');
     expect(localStorage.getItem('reps-unit')).toBeNull();
@@ -64,6 +71,7 @@ describe('App en inglés · primera vez', () => {
     const user = userEvent.setup();
     render(<App lang="en" />);
     await pickUnit(user, 'Pounds (lb)');
+    await useFullBody(user);
     expect(await screen.findByRole('button', { name: 'Start workout' })).toBeTruthy();
     expect(localStorage.getItem('reps-unit')).toBe('lb');
     expect(screen.getByRole('heading', { level: 2, name: 'Day 1' })).toBeTruthy();
@@ -73,6 +81,7 @@ describe('App en inglés · primera vez', () => {
     const user = userEvent.setup();
     render(<App lang="en" />);
     await pickUnit(user, 'Kilograms (kg)');
+    await useFullBody(user);
     expect(await screen.findByRole('button', { name: 'Start workout' })).toBeTruthy();
     expect(localStorage.getItem('reps-unit')).toBe('kg');
   });
@@ -80,13 +89,15 @@ describe('App en inglés · primera vez', () => {
   it('con la unidad ya elegida no vuelve a preguntar', async () => {
     localStorage.setItem('reps-unit', 'lb');
     render(<App lang="en" />);
-    expect(await screen.findByRole('button', { name: 'Start workout' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'How many days do you train?' })).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('usa el plan de ejemplo en inglés', async () => {
+  it('la rutina Full Body sale en inglés', async () => {
+    const user = userEvent.setup();
     localStorage.setItem('reps-unit', 'kg');
     render(<App lang="en" />);
+    await useFullBody(user);
     expect(await screen.findByText('Bench press')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Full Body' })).toBeTruthy();
   });
@@ -322,6 +333,7 @@ describe('App · cambiar de unidad en Planes', () => {
 
   it('el selector marca la unidad activa y el idioma actual', async () => {
     const user = userEvent.setup();
+    seedPlans('es');
     render(<App />);
     await user.click(await screen.findByRole('button', { name: 'Planes' }));
     expect(screen.getByRole('button', { name: 'kg' }).getAttribute('aria-pressed')).toBe('true');
@@ -334,6 +346,7 @@ describe('App · cambiar de unidad en Planes', () => {
 
   it('elegir el otro idioma lo guarda', async () => {
     const user = userEvent.setup();
+    seedPlans('es');
     render(<App />);
     await user.click(await screen.findByRole('button', { name: 'Planes' }));
     const english = screen.getByRole('link', { name: 'English' });
@@ -352,6 +365,7 @@ describe('App · copia con unidad', () => {
   it('importar una copia con unidad la aplica', async () => {
     const user = userEvent.setup();
     localStorage.setItem('reps-unit', 'kg');
+    seedPlans('en');
     const { container } = render(<App lang="en" />);
     await user.click(await screen.findByRole('button', { name: 'Plans' }));
     upload(container, createBackup(DEFAULT_PLANS, [session('60')], new Date(), 'lb'));
@@ -363,6 +377,7 @@ describe('App · copia con unidad', () => {
   it('importar una copia sin unidad no cambia la que hay', async () => {
     const user = userEvent.setup();
     localStorage.setItem('reps-unit', 'lb');
+    seedPlans('en');
     const { container } = render(<App lang="en" />);
     await user.click(await screen.findByRole('button', { name: 'Plans' }));
     upload(container, createBackup(DEFAULT_PLANS, [session('60')], new Date()));

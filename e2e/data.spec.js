@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from './test.js';
+import { chooseFullBody } from './screens.js';
 
 const fixturePath = (name) => path.join(import.meta.dirname, 'fixtures', name);
 
@@ -18,6 +19,7 @@ const importFile = async (page, files) => {
 
 const openPlans = async (page) => {
   await page.goto('./app/es/');
+  await chooseFullBody(page, 'es');
   await page.getByRole('button', { name: 'Planes', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Planes' })).toBeVisible();
 };
@@ -105,6 +107,7 @@ test('cancelar la importación no cambia nada', async ({ page }) => {
 
 test('arranca con datos dañados y guarda una copia aparte', async ({ page }) => {
   await page.goto('./app/es/');
+  await chooseFullBody(page, 'es');
   await expect(page.getByRole('button', { name: 'Full Body' })).toBeVisible();
   await page.evaluate(() => {
     localStorage.setItem('reps-plans', '{"activePlanId":"x","plans":[{"id":"x"}]}');
@@ -165,7 +168,6 @@ test('una copia con entrenos en kg y en lb vuelve igual', async ({ page }) => {
   expect(backup).toMatchObject({ version: 3, unit: 'lb', sessions });
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.getByRole('button', { name: 'Planes', exact: true }).click();
   await importFile(page, { name: 'reps.json', mimeType: 'application/json', buffer: fs.readFileSync(file) });
   await page.reload();
   expect(await storedSessions(page)).toEqual(sessions);

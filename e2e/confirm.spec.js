@@ -73,7 +73,7 @@ for (const [pointer, { options, tap }] of Object.entries(POINTERS)) {
           Object.entries(entries).forEach(([key, value]) => localStorage.setItem(key, value));
         }, { 'reps-version': '3', 'reps-unit': 'kg', 'reps-plans': JSON.stringify(PLANS), 'reps-sessions': JSON.stringify([SESSION]), ...extra });
         await page.goto(`./app/${lang}/`);
-        await expect(page.locator('.tabbar, [role=alertdialog]').first()).toBeVisible();
+        await expect(page.locator('.tabbar, [role=alertdialog], .days-row').first()).toBeVisible();
         await page.clock.pauseAt(PAUSED);
       };
 

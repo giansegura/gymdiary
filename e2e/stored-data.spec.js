@@ -20,7 +20,7 @@ const withLang = (data) => ({ ...data, 'reps-lang': 'es' });
 
 const seed = async (page, data, lang = 'es') => {
   await page.goto('./app/es/');
-  await expect(page.getByRole('button', { name: 'Full Body' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '¿Cuántos días entrenas?' })).toBeVisible();
   await page.evaluate((entries) => {
     localStorage.clear();
     Object.entries(entries).forEach(([key, value]) => localStorage.setItem(key, value));

@@ -51,7 +51,7 @@ test('deshace una escritura que se quedó a medias', async ({ page }) => {
     'reps-plans': JSON.stringify(halfWritten),
     'reps-journal': JSON.stringify({ 'reps-plans': null }),
   });
-  await expect(page.getByRole('button', { name: 'Full Body' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '¿Cuántos días entrenas?' })).toBeVisible();
   expect(await page.evaluate(() => [localStorage.getItem('reps-journal'), localStorage.getItem('reps-plans')]))
     .toEqual([null, null]);
 });

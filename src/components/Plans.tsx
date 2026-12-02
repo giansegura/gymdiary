@@ -5,6 +5,7 @@ import { useLocale } from '../i18n/context.ts';
 import { countSessions } from '../lib/session.ts';
 import { saveLang } from '../lib/storage.ts';
 import { UNITS, type Unit } from '../lib/units.ts';
+import { BreakableName } from './BreakableName.tsx';
 import { ConfirmSheet } from './ConfirmSheet.tsx';
 import { Icon } from './Icon.tsx';
 import { Segmented } from './Segmented.tsx';
@@ -78,7 +79,7 @@ export function Plans({
             <section key={plan.id} className={`plan-card${active ? ' active' : ''}`} aria-label={plan.name}>
               <div className="plan-card-head">
                 <div className="plan-card-text">
-                  <h2 className="plan-card-name">{plan.name}</h2>
+                  <h2 className="plan-card-name"><BreakableName name={plan.name} /></h2>
                   <p className="plan-card-meta">{planMeta(plan)}</p>
                 </div>
                 {active && <span className="badge">{t.plans.active}</span>}

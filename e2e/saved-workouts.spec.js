@@ -101,7 +101,7 @@ const storedData = (sessions, extra = {}) => ({
 const open = async (page, data, lang = 'es') => {
   await page.clock.setFixedTime(NOW);
   await page.goto(`./app/${lang}/`);
-  await expect(page.locator('.tabbar, [role=dialog]').first()).toBeVisible();
+  await expect(page.locator('.tabbar, [role=dialog], .days-row').first()).toBeVisible();
   await page.evaluate((entries) => {
     localStorage.clear();
     Object.entries(entries).forEach(([key, value]) => localStorage.setItem(key, value));
