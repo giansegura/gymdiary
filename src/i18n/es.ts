@@ -803,7 +803,7 @@ export const es = {
       'five-by-five': {
         name: 'Rutina 5x5',
         title: 'Rutina 5x5: entrenos A y B y cómo subir peso · gymdiary',
-        description: 'Rutina 5x5 con los entrenos A y B: cinco series de cinco con sentadilla, press de banca, remo, press militar y peso muerto, y cómo subir peso.',
+        description: 'Rutina 5x5 con los entrenos A y B: cinco series de cinco en sentadilla, banca, remo y press militar, una en peso muerto, y cómo subir peso.',
         headline: 'Rutina 5x5: entrenos A y B',
         summary: 'Cinco series de cinco con pocos ejercicios básicos.',
         lead: [

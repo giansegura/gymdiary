@@ -130,6 +130,21 @@ test('el enlace a la rutina no se queda en la dirección ni se vuelve a aplicar 
   expect((await storedPlans(page)).plans[0].name).toBe('Mi 5x5');
 });
 
+test('con la app ya abierta, cambiar el fragmento a una rutina la aplica sin cerrarla', async ({ page }) => {
+  await page.goto('./app/en/');
+  await seed(page, storedData('en'));
+  await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible();
+  const before = await storedPlans(page);
+  await page.evaluate(() => {
+    location.hash = '#routine=beginner';
+  });
+  await expect(page.getByText("You're now using Beginner")).toBeVisible();
+  expect(new URL(page.url()).hash).toBe('');
+  const after = await storedPlans(page);
+  expect(after.activePlanId).toBe('beginner');
+  expect(after.plans).toEqual([...before.plans, routinePlan('beginner', 'en')]);
+});
+
 test('con el enlace a una rutina que no existe la app abre la pantalla de primera vez', async ({ page }) => {
   await page.goto('./app/es/#routine=no-existe');
   await expect(page.getByRole('heading', { name: '¿Cuántos días entrenas?' })).toBeVisible();

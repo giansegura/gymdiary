@@ -38,6 +38,9 @@ const t = messages[lang].meta;
         window.gymdiaryRoutine = location.hash;
         history.replaceState(history.state, '', location.pathname + location.search);
       }
+      window.addEventListener('hashchange', () => {
+        if (location.hash.startsWith(routinePrefix)) location.reload();
+      });
     </script>
     <script is:inline>
       window.addEventListener('beforeinstallprompt', (event) => {

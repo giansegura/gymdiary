@@ -800,7 +800,7 @@ export const en: Messages = {
       'five-by-five': {
         name: '5x5 workout',
         title: '5x5 workout: the A/B plan and how to add weight · gymdiary',
-        description: 'A 5x5 workout with workouts A and B: five sets of five on squat, bench press, row, overhead press and deadlift, and how to add weight.',
+        description: 'A 5x5 workout with workouts A and B: five sets of five on squat, bench, row and press, one set on deadlift, and how to add weight.',
         headline: '5x5 workout: workouts A\u00a0and\u00a0B',
         summary: 'Five sets of five on a few basic lifts.',
         lead: [
