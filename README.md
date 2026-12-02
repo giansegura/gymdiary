@@ -126,6 +126,12 @@ a worked example on the server, so it shows numbers before any JavaScript runs.
 The calculators store nothing in the browser: the only key a calculator page can
 write is `reps-lang`, when you press the language switch.
 
+The guides are Markdown, in `src/guides/<language>/<id>.md`, drawn by
+`src/components/GuidePage.astro`; their long text stays out of
+`src/i18n/` so it does not travel in the app's bundle. The `.xlsx` of the
+workout log template is written at build time by `src/guides/xlsx.ts`, with no
+dependencies.
+
 ## Contributing
 
 Issues and pull requests are welcome.

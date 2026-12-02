@@ -1,0 +1,9 @@
+---
+import GuidePage from '../../components/GuidePage.astro';
+import LogSheet from '../../components/LogSheet.astro';
+import { Content } from '../../guides/en/log-template.md';
+---
+<GuidePage id="log-template" lang="en">
+  <LogSheet lang="en" slot="top" />
+  <Content />
+</GuidePage>

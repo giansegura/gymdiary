@@ -1,22 +1,5 @@
-import axe from 'axe-core';
-import { IPHONE, expect, test } from './test.js';
+import { IPHONE, expect, runAxe, test } from './test.js';
 import { TEXTS, button, checkFootClear, checkLongTimes, screenProblems, seed, spilledTiles, startDay, storedData, walkScreens } from './screens.js';
-
-const AXE = {
-  runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
-  rules: { 'label-content-name-mismatch': { enabled: true } },
-};
-
-const runAxe = async (page) => {
-  await page.evaluate(axe.source);
-  return page.evaluate(async (options) => {
-    const { passes, violations } = await window.axe.run(document, options);
-    return {
-      checked: [...passes, ...violations].map(rule => rule.id),
-      violations: violations.map(({ id, nodes }) => `${id}: ${nodes.map(node => node.target.join(' ')).join(' | ')}`),
-    };
-  }, AXE);
-};
 
 for (const lang of Object.keys(TEXTS)) {
   test.describe(`accesibilidad (${lang})`, () => {

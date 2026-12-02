@@ -1,0 +1,64 @@
+---
+import { LOG_TEMPLATE_FILE } from '../guides/logTemplate.ts';
+import type { Lang } from '../i18n/langs.ts';
+import { messages } from '../i18n/messages.ts';
+
+type Props = { lang: Lang };
+
+const ROWS = 10;
+const SETS = 4;
+
+const { lang } = Astro.props;
+const t = messages[lang].pages.logTemplate;
+const href = `${import.meta.env.BASE_URL}${lang}/${LOG_TEMPLATE_FILE[lang]}`;
+const rows = Array.from({ length: ROWS }, (_, row) => row);
+const sets = Array.from({ length: SETS }, (_, set) => set + 1);
+---
+<div class="log-actions">
+  <button type="button" class="cta log-print" data-print hidden>{t.print}</button>
+  <a class="log-download" href={href} download={LOG_TEMPLATE_FILE[lang]}>{t.download}</a>
+  <p class="log-note">{t.downloadNote}</p>
+</div>
+
+<div class="log-sheet">
+  <div class="log-fields">
+    <p class="log-title">{t.sheet.title}</p>
+    <p class="log-field">{t.sheet.date}: <span class="log-blank"></span></p>
+    <p class="log-field">{t.sheet.day}: <span class="log-blank"></span></p>
+    <p class="log-field">{t.sheet.unit}</p>
+  </div>
+  <div class="log-scroll" role="region" aria-label={t.sheetLabel} tabindex="0">
+    <table class="log-table">
+      <thead>
+        <tr>
+          <th scope="col">{t.sheet.exercise}</th>
+          {sets.map(set => <th scope="col">{t.sheet.set(set)}</th>)}
+          <th scope="col">{t.sheet.notes}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(() => (
+          <tr>
+            <td class="log-exercise"><span class="log-target">{t.sheet.target}: __ × __</span></td>
+            {sets.map(() => <td class="log-set"><span class="log-hint">{t.sheet.setHint}</span></td>)}
+            <td class="log-notes"></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="log-next">
+    <p>{t.sheet.next}</p>
+    <span class="log-line"></span>
+    <span class="log-line"></span>
+  </div>
+</div>
+
+<script is:inline>
+  document.querySelectorAll('[data-print]').forEach(function (button) {
+    button.hidden = false;
+    button.addEventListener('click', function () {
+      window.print();
+    });
+  });
+</script>

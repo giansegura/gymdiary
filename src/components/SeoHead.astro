@@ -1,7 +1,7 @@
 ---
 import { LOCALE_TAG, type Lang } from '../i18n/langs.ts';
 import { BRAND, alternates, breadcrumb, absoluteUrl, pageLangs, pagePath, pageText, shareImageUrl, type SitePage } from '../seo/pages.ts';
-import { breadcrumbSchema, jsonLd, softwareApplicationSchema, websiteSchema } from '../seo/schema.ts';
+import { articleSchema, breadcrumbSchema, jsonLd, softwareApplicationSchema, websiteSchema } from '../seo/schema.ts';
 
 type Props = { entry: SitePage; lang?: Lang };
 
@@ -15,12 +15,13 @@ const otherLocales = lang ? pageLangs(entry).filter(code => code !== lang).map(l
 const graph = [
   entry.home ? websiteSchema(site) : null,
   entry.home && lang ? softwareApplicationSchema(lang, site) : null,
+  entry.article && lang ? articleSchema(entry, lang, site) : null,
   lang && entry.parent ? breadcrumbSchema(breadcrumb(entry, lang, site)) : null,
 ].filter(node => node !== null);
 ---
 <link rel="canonical" href={url} />
 {alternates(entry, site).map(({ hreflang, href }) => <link rel="alternate" hreflang={hreflang} href={href} />)}
-<meta property="og:type" content="website" />
+<meta property="og:type" content={entry.article ? 'article' : 'website'} />
 <meta property="og:site_name" content={BRAND} />
 <meta property="og:title" content={text.title} />
 <meta property="og:description" content={text.description} />

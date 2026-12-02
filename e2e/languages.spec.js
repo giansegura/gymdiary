@@ -1,5 +1,5 @@
 import { expect, test } from './test.js';
-import { ALTERNATIVE, CALCULATORS, PRIVACY, pageUrl, siteUrl } from './target.js';
+import { ALTERNATIVE, CALCULATORS, GUIDES, PRIVACY, pageUrl, siteUrl } from './target.js';
 import { chooseFullBody } from './screens.js';
 
 const BROWSERS = [
@@ -135,6 +135,7 @@ test('el sitemap lista las páginas de contenido con sus alternativas', async ({
     [PRIVACY, PRIVACY.en],
     ...Object.values(CALCULATORS).map(paths => [paths, paths.en]),
     [{ en: ALTERNATIVE }, ALTERNATIVE],
+    ...GUIDES.map(({ es, en }) => [{ es, en }, en]),
   ];
   for (const [paths, xDefault] of groups) {
     for (const lang of Object.keys(paths)) {
@@ -143,7 +144,7 @@ test('el sitemap lista las páginas de contenido con sus alternativas', async ({
     }
     expect(xml).toContain(`hreflang="x-default" href="${siteUrl(xDefault)}"`);
   }
-  expect(xml.match(/<url>/g)).toHaveLength(15);
+  expect(xml.match(/<url>/g)).toHaveLength(groups.reduce((total, [paths]) => total + Object.keys(paths).length, 0));
   expect(xml).not.toContain(`<loc>${siteUrl()}</loc>`);
   expect(xml).not.toContain(`<loc>${siteUrl('app/')}</loc>`);
 });
