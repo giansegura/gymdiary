@@ -1,13 +1,13 @@
 ---
 import type { Lang } from '../i18n/langs.ts';
 import { messages } from '../i18n/messages.ts';
-import { PAGES, pagePath, pageText, type PageId } from '../seo/pages.ts';
+import { PAGES, pageLangs, pagePath, pageText, type PageId } from '../seo/pages.ts';
 
 type Props = { lang: Lang; current?: PageId };
 
 const { lang, current } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const links = PAGES.filter(entry => entry.paths[lang] !== undefined);
+const links = PAGES.filter(entry => pageLangs(entry).includes(lang));
 ---
 <nav aria-label={messages[lang].pages.linksLabel}>
   <ul class="site-links">

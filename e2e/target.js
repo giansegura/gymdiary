@@ -21,3 +21,5 @@ export const CALCULATORS = {
 };
 
 export const CALCULATOR_PATHS = Object.values(CALCULATORS).flatMap(paths => Object.values(paths));
+
+export const ALTERNATIVE = 'en/hevy-strong-alternative/';

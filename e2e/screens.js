@@ -1,6 +1,6 @@
 import { defaultPlans } from '../src/data/plan.ts';
 import { expect } from './test.js';
-import { CALCULATORS, PRIVACY } from './target.js';
+import { ALTERNATIVE, CALCULATORS, PRIVACY } from './target.js';
 
 export const NOW = new Date('2026-11-26T10:00:00.000Z');
 
@@ -264,6 +264,10 @@ export const walkScreens = async (page, lang, visit) => {
   for (const [name, paths] of Object.entries(CALCULATORS)) {
     await page.goto(`./${paths[lang]}`);
     await see(name, 'landing');
+  }
+  if (lang === 'en') {
+    await page.goto(`./${ALTERNATIVE}`);
+    await see('alternativa', 'landing');
   }
 
   await page.goto(`./app/${lang}/`);
