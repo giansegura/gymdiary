@@ -62,6 +62,83 @@ for (const lang of ['es', 'en']) {
   });
 }
 
+test.describe('con la pantalla de un móvil', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  for (const lang of ['es', 'en']) {
+    test(`la portada en ${lang} no se mueve cuando las fuentes llegan tarde`, async ({ page }) => {
+      let release;
+      const released = new Promise((resolve) => { release = resolve; });
+      const requested = [];
+      await page.route(/\.woff2$/, async (route) => {
+        requested.push(new URL(route.request().url()).pathname);
+        await released;
+        await route.continue();
+      });
+      await page.addInitScript(() => {
+        window.layoutShift = 0;
+        new PerformanceObserver((list) => {
+          list.getEntries().forEach((entry) => { window.layoutShift += entry.value; });
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
+      await page.goto(`./${lang}/`, { waitUntil: 'commit' });
+      await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0);
+      release();
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      expect(await page.evaluate(() => window.layoutShift)).toBeLessThan(0.01);
+      expect([...new Set(await page.evaluate(() => [...document.fonts].map((font) => font.display)))]).toEqual(['optional']);
+      const preloaded = await page.locator('link[rel="preload"][as="font"]').evaluateAll(
+        (links) => links.map((link) => new URL(link.href).pathname),
+      );
+      expect(preloaded).toHaveLength(5);
+      expect([...requested].sort()).toEqual([...preloaded].sort());
+    });
+  }
+});
+
+for (const lang of ['es', 'en']) {
+  test(`el título de la portada en ${lang} no parte palabras con las fuentes de la marca`, async ({ page }) => {
+    const client = await page.context().newCDPSession(page);
+    await client.send('DOM.enable');
+    await client.send('CSS.enable');
+    const usesBrandFont = async () => {
+      const { root } = await client.send('DOM.getDocument');
+      const { nodeId } = await client.send('DOM.querySelector', { nodeId: root.nodeId, selector: '.hero-title' });
+      const { fonts } = await client.send('CSS.getPlatformFontsForNode', { nodeId });
+      return fonts.some((font) => font.isCustomFont && font.postScriptName.startsWith('BigShouldersDisplay'));
+    };
+    const lines = () => page.locator('.hero-title').evaluate((title) => {
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+    });
+    for (const width of [360, 363, 367, 368, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`./${lang}/`);
+      await page.evaluate(() => document.fonts.ready);
+      for (let attempt = 0; attempt < 3 && !(await usesBrandFont()); attempt += 1) await page.reload();
+      expect(await usesBrandFont(), `${lang} ${width}`).toBe(true);
+      const broken = await lines();
+      await page.locator('.hero-title').evaluate((title) => {
+        title.style.overflowWrap = 'normal';
+        title.style.hyphens = 'manual';
+      });
+      expect(broken, `${lang} ${width}`).toBe(await lines());
+    }
+  });
+}
+
+for (const lang of ['es', 'en']) {
+  test(`la portada en ${lang} registra el service worker de la app`, async ({ page }) => {
+    await page.goto(`./${lang}/`);
+    await expect.poll(() => page.evaluate(
+      async (scope) => (await navigator.serviceWorker.getRegistration(scope))?.scope ?? null,
+      `${BASE}app/`,
+    )).toBe(pageUrl('app/'));
+  });
+}
+
 test('una dirección que no existe responde 404 y enlaza las portadas', async ({ page }) => {
   const response = await page.goto('./no-existe/');
   expect(response.status()).toBe(404);
