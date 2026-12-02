@@ -4,8 +4,11 @@ import SaveLang from '../../components/SaveLang.astro';
 import StartupImages from '../../components/StartupImages.astro';
 import LandingFonts from '../../components/LandingFonts.astro';
 import Page from '../../layouts/Page.astro';
-import { LANGS, LANG_NAMES, appPath, landingPath, otherLang, privacyPath, type Lang } from '../../i18n/langs.ts';
+import { LANGS, LANG_NAMES, LOCALE_TAG, appPath, landingPath, otherLang, privacyPath, type Lang } from '../../i18n/langs.ts';
 import { messages } from '../../i18n/messages.ts';
+import { alternative } from '../../i18n/alternative.ts';
+import { pageEntry } from '../../seo/pages.ts';
+import { ROUTINES, routinePlan } from '../../data/routines.ts';
 
 export const getStaticPaths = () => LANGS.map(lang => ({ params: { lang } }));
 
@@ -14,6 +17,10 @@ const other = otherLang(lang);
 const app = appPath(lang);
 const t = messages[lang].landing;
 const meta = messages[lang].meta;
+const alternativePath = pageEntry('alternative').paths[lang];
+const routines = new Intl.ListFormat(LOCALE_TAG[lang], { type: 'conjunction' }).format(ROUTINES.map(id => routinePlan(id, lang).name));
+const cards = [{ title: t.routinesTitle, text: t.routinesText(routines) }, ...t.features];
+const colors = ['red', 'blue', 'yellow', 'green'];
 ---
 <Page page="landing" lang={lang} themeColor="#ecebe7">
   <Fragment slot="head">
@@ -65,6 +72,7 @@ const meta = messages[lang].meta;
                 <span class="ph-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></span>
                 <span class="ph-target">3 × 8</span>
               </div>
+              <span class="ph-last">{messages[lang].setTable.lastTime} <strong>{t.phoneLast}</strong></span>
               <div class="ph-sets">
                 <span class="ph-row ph-head"><span></span><span>{t.phoneUnit}</span><span>{t.phoneReps}</span><span></span></span>
                 <span class="ph-row"><span class="ph-num">1</span><strong>{t.phoneWeight}</strong><strong>8</strong><span class="ph-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span>
@@ -120,22 +128,12 @@ const meta = messages[lang].meta;
         </section>
 
         <section class="features" aria-label={t.featuresLabel}>
-          <div class="feature red">
-            <h3>{t.feature1Title}</h3>
-            <p>{t.feature1Text}</p>
-          </div>
-          <div class="feature blue">
-            <h3>{t.feature2Title}</h3>
-            <p>{t.feature2Text}</p>
-          </div>
-          <div class="feature yellow">
-            <h3>{t.feature3Title}</h3>
-            <p>{t.feature3Text}</p>
-          </div>
-          <div class="feature green">
-            <h3>{t.feature4Title}</h3>
-            <p>{t.feature4Text}</p>
-          </div>
+          {cards.map((card, index) => (
+            <div class={`feature ${colors[index % colors.length]}`}>
+              <h3>{card.title}</h3>
+              <p>{card.text}</p>
+            </div>
+          ))}
         </section>
 
         <section id="datos" class="privacy">
@@ -161,6 +159,10 @@ const meta = messages[lang].meta;
             <span>{t.installAndroidText}</span>
           </div>
         </section>
+
+        {alternativePath !== undefined && (
+          <p class="related"><a href={`${import.meta.env.BASE_URL}${alternativePath}`}>{alternative.landingLink}</a></p>
+        )}
 
         <section class="closing">
           <p class="closing-title">{t.closingTitle}</p>
