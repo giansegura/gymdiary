@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PAGES } from '../seo/pages.ts';
 import {
   ALTERNATIVE_CHECKED,
   ALTERNATIVE_SOURCES,
@@ -67,5 +68,20 @@ describe('alternativa a Hevy y Strong', () => {
 
   it('el titular cabe en la imagen para compartir', () => {
     expect(alternative.headline.length).toBeLessThanOrEqual(80);
+  });
+
+  it('los enlaces a páginas propias apuntan a páginas que existen y llevan etiqueta', () => {
+    const links = alternative.rows.flatMap(row => (row.link ? [row.link] : []));
+    expect(links.length).toBeGreaterThan(0);
+    links.forEach(link => {
+      expect(PAGES.map(entry => entry.id)).toContain(link.page);
+      expect(link.label.length).toBeGreaterThan(0);
+    });
+  });
+
+  it('la calculadora de discos no se da por inexistente', () => {
+    const plates = alternative.rows.find(row => row.topic === 'Plate calculator');
+    expect(plates?.gymdiary).not.toBe('Not included.');
+    expect(plates?.link?.page).toBe('plates');
   });
 });

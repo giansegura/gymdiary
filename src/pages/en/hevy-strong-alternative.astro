@@ -6,6 +6,7 @@ import { LOCALE_TAG, appPath, landingPath, privacyPath } from '../../i18n/langs.
 import { messages } from '../../i18n/messages.ts';
 import { ALTERNATIVE_CHECKED, ALTERNATIVE_SOURCES, alternative, type SourceId } from '../../i18n/alternative.ts';
 import { ROUTINES, routinePlan } from '../../data/routines.ts';
+import { pageHref } from '../../seo/pages.ts';
 
 const t = messages.en.landing;
 const app = appPath('en');
@@ -42,7 +43,14 @@ const sourceIds = Object.keys(ALTERNATIVE_SOURCES) as SourceId[];
                 <dl>
                   <div class="compare-own">
                     <dt>{messages.en.meta.appTitle}</dt>
-                    <dd>{typeof row.gymdiary === 'function' ? row.gymdiary(routines) : row.gymdiary}</dd>
+                    <dd>
+                      {typeof row.gymdiary === 'function' ? row.gymdiary(routines) : row.gymdiary}
+                      {row.link && (
+                        <span class="compare-sources">
+                          <a href={pageHref(row.link.page, 'en')}>{row.link.label}</a>
+                        </span>
+                      )}
+                    </dd>
                   </div>
                   <div>
                     <dt>{alternative.hevyLabel}</dt>

@@ -1,0 +1,47 @@
+---
+import CalculatorPage from './CalculatorPage.astro';
+import Prose from './Prose.astro';
+import { OneRepMaxCalculator } from './OneRepMaxCalculator.tsx';
+import { DEFAULTS } from './defaults.ts';
+import type { Lang } from '../i18n/langs.ts';
+import { messages } from '../i18n/messages.ts';
+import { FORMULA_IDS, estimateOneRepMax } from '../lib/oneRepMax.ts';
+import { formatNumber } from '../lib/numberFormat.ts';
+
+type Props = { lang: Lang };
+
+const { lang } = Astro.props;
+const { oneRepMax: t, shared } = messages[lang].calculators;
+const start = DEFAULTS[lang];
+const example = estimateOneRepMax(Number(start.weight), Number(start.reps));
+---
+<CalculatorPage page="one-rep-max" lang={lang}>
+  <OneRepMaxCalculator slot="tool" client:load lang={lang} t={{ ...shared.form, ...t.form }} />
+  <Prose lang={lang} title={t.what.title} text={t.what.text} />
+  <Prose lang={lang} title={t.how.title} text={t.how.text}>
+    {example && (
+      <table class="calc-table calc-static">
+        <caption>{t.how.example}: {`${formatNumber(Number(start.weight), lang)}\u00a0${start.unit}`} × {start.reps}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t.how.formulaCol}</th>
+            <th scope="col">{t.how.expressionCol}</th>
+            <th scope="col">{t.how.exampleCol}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {FORMULA_IDS.map(id => (
+            <tr>
+              <th scope="row">{t.form.formulas[id]}</th>
+              <td><code translate="no">{t.formulaText[id]}</code></td>
+              <td>{`${formatNumber(example.formulas.find(formula => formula.id === id)?.value ?? 0, lang, 1)}\u00a0${start.unit}`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+    {t.how.after.map(paragraph => <p>{paragraph}</p>)}
+  </Prose>
+  <Prose lang={lang} title={t.byExercise.title} text={t.byExercise.text} />
+  <Prose lang={lang} title={t.measure.title} text={t.measure.text} related={false} />
+</CalculatorPage>

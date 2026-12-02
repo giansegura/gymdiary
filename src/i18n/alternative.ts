@@ -23,6 +23,7 @@ type Claim = { text: string; sources: readonly SourceId[] };
 type Row = {
   topic: string;
   gymdiary: string | ((routines: string) => string);
+  link?: { page: 'plates'; label: string };
   hevy: Claim;
   strong: Claim;
 };
@@ -120,7 +121,8 @@ export const alternative = {
     },
     {
       topic: 'Plate calculator',
-      gymdiary: 'Not included.',
+      gymdiary: 'Not in the workout screen. A separate plate calculator page is free on this site.',
+      link: { page: 'plates', label: 'Open the plate calculator' },
       hevy: {
         text: 'Built in. You turn it on in the workout settings and open it from a barbell exercise.',
         sources: ['hevyPlate'],
@@ -154,7 +156,7 @@ export const alternative = {
       sources: ['hevyRpe'],
     },
     {
-      text: 'A plate calculator. It is built into Hevy, and Strong has it in PRO.',
+      text: 'A plate calculator inside the workout. It is built into Hevy, and Strong has it in PRO.',
       sources: ['hevyPlate', 'strongPlate'],
     },
     {

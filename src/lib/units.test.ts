@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   KG_PER_LB,
   MIN_GAIN_KG,
+  convertExact,
+  convertWeight,
   displayWeight,
   fromKg,
   isSameWeight,
@@ -13,6 +15,7 @@ import {
   toStoredWeight,
   isWeight,
   parseWeight,
+  roundToPlates,
   sameShownWeight,
   toUnitWeight,
   weightGain,
@@ -365,5 +368,41 @@ describe('margen de 0,1 kg entre pesos', () => {
     expect(weightGain(lbTyped('145'), 62.5, 'lb')).toBe(7.5);
     expect(weightGain(60, 62.5, 'kg')).toBe(0);
     expect(weightGain(60, 62.5, 'lb')).toBe(0);
+  });
+});
+
+describe('roundToPlates', () => {
+  it('redondea a la pareja de discos más pequeña de cada unidad', () => {
+    expect(roundToPlates(115.4857, 'kg')).toBe(115.5);
+    expect(roundToPlates(115.2, 'kg')).toBe(115);
+    expect(roundToPlates(259.85, 'lb')).toBe(260);
+    expect(roundToPlates(256.2, 'lb')).toBe(255);
+  });
+});
+
+describe('convertWeight', () => {
+  it('convierte con la lógica de la app', () => {
+    expect(convertWeight(100, 'kg', 'lb')).toBe(220);
+    expect(convertWeight(225, 'lb', 'kg')).toBe(102);
+  });
+
+  it('no cambia nada si la unidad es la misma', () => {
+    expect(convertWeight(62.5, 'kg', 'kg')).toBe(62.5);
+    expect(convertWeight(135, 'lb', 'lb')).toBe(135);
+  });
+});
+
+describe('convertExact', () => {
+  it('convierte sin redondear a discos, con un decimal', () => {
+    expect(convertExact(80, 'kg', 'lb')).toBe(176.4);
+    expect(convertExact(175, 'lb', 'kg')).toBe(79.4);
+  });
+
+  it('vuelve al peso de partida con un decimal', () => {
+    [80, 62.5, 91.3].forEach(kg => expect(convertExact(convertExact(kg, 'kg', 'lb'), 'lb', 'kg')).toBe(kg));
+  });
+
+  it('no cambia nada si la unidad es la misma', () => {
+    expect(convertExact(80.5, 'kg', 'kg')).toBe(80.5);
   });
 });

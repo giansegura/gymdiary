@@ -25,7 +25,9 @@ const STORED_DECIMALS = 1e8;
 const isMultiple = (value: number, step: number, tolerance: number) =>
   Math.abs(value - Math.round(value / step) * step) <= tolerance;
 
-const roundTo = (value: number, step: number) => Math.round(value / step) * step;
+export const roundTo = (value: number, step: number) => Math.round(value / step) * step;
+
+export const roundToPlates = (value: number, unit: Unit) => roundTo(value, unit === 'kg' ? KG_PLATE_STEP : LB_PLATE_STEP);
 
 export const kgToLb = (kg: number) => kg / KG_PER_LB;
 
@@ -35,12 +37,22 @@ export const fromKg = (kg: number, unit: Unit) => (unit === 'lb' ? kgToLb(kg) : 
 
 export const displayWeight = (kg: number, unit: Unit) => {
   if (unit === 'kg') {
-    return isMultiple(kg, KG_TYPED_STEP, KG_TYPED_TOLERANCE) ? kg : roundTo(kg, KG_PLATE_STEP);
+    return isMultiple(kg, KG_TYPED_STEP, KG_TYPED_TOLERANCE) ? kg : roundToPlates(kg, 'kg');
   }
   const lb = kgToLb(kg);
   return isMultiple(lb, LB_TYPED_STEP, LB_TYPED_TOLERANCE)
     ? Math.round(lb * LB_DECIMALS) / LB_DECIMALS
-    : roundTo(lb, LB_PLATE_STEP);
+    : roundToPlates(lb, 'lb');
+};
+
+export const convertExact = (value: number, from: Unit, to: Unit) => {
+  if (from === to) return value;
+  return Math.round((to === 'lb' ? kgToLb(value) : value * KG_PER_LB) * 10) / 10;
+};
+
+export const convertWeight = (value: number, from: Unit, to: Unit) => {
+  if (from === to) return value;
+  return to === 'lb' ? displayWeight(value, 'lb') : displayWeight(lbToKg(value), 'kg');
 };
 
 type RawWeight = string | number | null | undefined;

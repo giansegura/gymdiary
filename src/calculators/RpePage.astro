@@ -1,0 +1,40 @@
+---
+import CalculatorPage from './CalculatorPage.astro';
+import Prose from './Prose.astro';
+import { RpeCalculator } from './RpeCalculator.tsx';
+import type { Lang } from '../i18n/langs.ts';
+import { messages } from '../i18n/messages.ts';
+
+type Props = { lang: Lang };
+
+const { lang } = Astro.props;
+const { rpe: t, shared } = messages[lang].calculators;
+---
+<CalculatorPage page="rpe" lang={lang}>
+  <RpeCalculator slot="tool" client:load lang={lang} t={{ ...shared.form, ...t.form }} />
+  <Prose lang={lang} title={t.rpe.title} text={t.rpe.text} />
+  <Prose lang={lang} title={t.rir.title} text={t.rir.text} />
+  <Prose lang={lang} title={t.scale.title} text={t.scale.text}>
+    <table class="calc-table calc-static calc-scale">
+      <caption>{t.scale.caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{t.scale.rpeCol}</th>
+          <th scope="col">{t.scale.rirCol}</th>
+          <th scope="col">{t.scale.meaningCol}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {t.scale.rows.map(row => (
+          <tr>
+            <th scope="row">{row.rpe}</th>
+            <td>{row.rir}</td>
+            <td>{row.text}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </Prose>
+  <Prose lang={lang} title={t.convert.title} text={t.convert.text} />
+  <Prose lang={lang} title={t.how.title} text={t.how.text} related={false} />
+</CalculatorPage>

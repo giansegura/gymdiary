@@ -5,6 +5,7 @@ import {
   alternates,
   breadcrumb,
   pageEntry,
+  pageHref,
   pageLangs,
   pagePath,
   pageText,
@@ -105,6 +106,38 @@ describe('breadcrumb', () => {
 
   it('la portada es solo ella', () => {
     expect(breadcrumb(pageEntry('landing'), 'en', SITE)).toEqual([{ name: 'Home', url: `${SITE}/en/` }]);
+  });
+});
+
+describe('calculadoras', () => {
+  const calculators = ['one-rep-max', 'percentages', 'rpe', 'plates'] as const;
+
+  it('van debajo de la portada, con el nombre de la página', () => {
+    expect(breadcrumb(pageEntry('one-rep-max'), 'es', SITE)).toEqual([
+      { name: 'Inicio', url: `${SITE}/es/` },
+      { name: 'Calculadora de 1RM', url: `${SITE}/es/calculadora-1rm/` },
+    ]);
+    expect(breadcrumb(pageEntry('plates'), 'en', SITE)).toEqual([
+      { name: 'Home', url: `${SITE}/en/` },
+      { name: 'Plate calculator', url: `${SITE}/en/plate-calculator/` },
+    ]);
+  });
+
+  it('cada una está en los dos idiomas con su dirección y su ruta de pageHref', () => {
+    calculators.forEach(id => {
+      LANGS.forEach(lang => {
+        expect(pageHref(id, lang)).toBe(`${import.meta.env.BASE_URL}${pagePath(pageEntry(id), lang)}`);
+        expect(pagePath(pageEntry(id), lang).startsWith(`${lang}/`)).toBe(true);
+      });
+    });
+  });
+
+  it('el idioma por defecto del x-default es el inglés', () => {
+    expect(alternates(pageEntry('rpe'), SITE)).toEqual([
+      { hreflang: 'es', href: `${SITE}/es/calculadora-rpe-rir/` },
+      { hreflang: 'en', href: `${SITE}/en/rpe-calculator/` },
+      { hreflang: 'x-default', href: `${SITE}/en/rpe-calculator/` },
+    ]);
   });
 });
 
