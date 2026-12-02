@@ -76,6 +76,8 @@ npm run dev      # landing at http://localhost:4321/es/ and /en/, app at /app/es
 npm test         # unit and component tests (Vitest)
 npm run test:e2e # end-to-end tests (Playwright); first run: npx playwright install chromium
 npm run lint
+npm ci --prefix .github/lighthouse --ignore-scripts # once, for Lighthouse CI
+npm run build && npm run lighthouse # mobile, every page, both languages
 npm run build && npm run preview
 ```
 
@@ -100,8 +102,12 @@ Issues and pull requests are welcome.
 - PR titles must follow [Conventional Commits](https://www.conventionalcommits.org/)
   (`feat: …`, `fix: …`, `docs: …`), because the title becomes the commit
   message on `main`.
-- CI runs lint, unit tests, the build and end-to-end tests on every PR; a
-  failing check blocks the merge and the deploy.
+- CI runs lint, unit tests, the build, Lighthouse and end-to-end tests on every
+  PR; a failing check blocks the merge and the deploy. Lighthouse checks every
+  page in Spanish and English (`/es/…`, `/en/…`, `/app/es/`, `/app/en/`) on
+  mobile, with the median of 3 runs: Largest Contentful Paint up to 2.5 s,
+  Cumulative Layout Shift up to 0.1 and Total Blocking Time up to 200 ms, which
+  stands in for Interaction to Next Paint because INP needs real taps.
 - Report security issues privately — see [SECURITY.md](SECURITY.md).
 
 ## License

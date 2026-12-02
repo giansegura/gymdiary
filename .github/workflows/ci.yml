@@ -25,10 +25,36 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            .github/lighthouse/package-lock.json
       - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm ci --ignore-scripts
+        working-directory: .github/lighthouse
+      - id: lighthouse
+        run: npm run lighthouse
+      - name: Lighthouse summary
+        if: ${{ !cancelled() && steps.lighthouse.outcome != 'skipped' }}
+        run: |
+          [ -f lighthouse-report/manifest.json ] || exit 0
+          {
+            echo '### Lighthouse (mobile, median of 3 runs is asserted; representative run shown)'
+            echo
+            echo '| Page | LCP | CLS | TBT |'
+            echo '|---|---|---|---|'
+            jq -r '.[] | select(.isRepresentativeRun) | .jsonPath' lighthouse-report/manifest.json | while read -r report; do
+              jq -r '"| \(.requestedUrl | sub("^http://localhost:[0-9]+"; "")) | \(.audits["largest-contentful-paint"].displayValue) | \(.audits["cumulative-layout-shift"].displayValue) | \(.audits["total-blocking-time"].displayValue) |"' "$report"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - if: failure() && steps.lighthouse.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-report
+          path: lighthouse-report
+          retention-days: 7
       - run: npx playwright install --with-deps chromium
       - id: e2e
         run: npx playwright test
