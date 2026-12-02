@@ -45,6 +45,21 @@ for (const lang of ['es', 'en']) {
   });
 }
 
+test('sin datos, la marca no se pinta sola antes de la pantalla de primera vez', async ({ page }) => {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.addInitScript(() => {
+    window.brandAlone = false;
+    new MutationObserver(() => {
+      const root = document.getElementById('root');
+      if (root?.querySelector('.brand') && !root.querySelector('h1')) window.brandAlone = true;
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('./app/es/');
+  await expect(page.getByRole('heading', { level: 1, name: TEXTS.es.firstTitle, exact: true })).toBeVisible();
+  expect(await page.evaluate(() => window.brandAlone)).toBe(false);
+});
+
 test('Nuevo plan abre las rutinas con la vuelta a Planes y Crear la mía no guarda nada hasta tener un ejercicio con nombre', async ({ page }) => {
   const t = TEXTS.es;
   const cards = page.locator('section.plan-card');

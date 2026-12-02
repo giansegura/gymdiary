@@ -195,6 +195,7 @@ export default function App({ lang = 'es' }: Props) {
   const [planImport, setPlanImport] = useState<{ plan: Plan; diff: PlanDiff } | null>(null);
   const [question, setQuestion] = useState<{ options: ConfirmOptions; resolve: (value: boolean) => void } | null>(null);
   const [unitQuestion, setUnitQuestion] = useState<((unit: Unit) => void) | null>(null);
+  const [unitAsked, setUnitAsked] = useState(false);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState<Error | null>(null);
   const [newerData, setNewerData] = useState(false);
@@ -220,7 +221,10 @@ export default function App({ lang = 'es' }: Props) {
     setQuestion(null);
   };
 
-  const pickUnit = () => new Promise<Unit>((resolve) => setUnitQuestion(() => resolve));
+  const pickUnit = () => new Promise<Unit>((resolve) => {
+    setUnitAsked(true);
+    setUnitQuestion(() => resolve);
+  });
 
   const chooseUnit = (chosen: Unit) => {
     saveUnit(chosen);
@@ -772,9 +776,11 @@ export default function App({ lang = 'es' }: Props) {
     return (
       <LocaleContext.Provider value={{ ...locale, t }}>
         <main className="app">
-          <header className="home-top">
-            <Brand />
-          </header>
+          {unitAsked && (
+            <header className="home-top">
+              <Brand />
+            </header>
+          )}
         </main>
         {unitSheet}
         {confirmSheet}

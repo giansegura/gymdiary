@@ -2555,6 +2555,13 @@ describe('App · primera vez', () => {
     expect(localStorage.getItem('reps-plans')).toBeNull();
   });
 
+  it('sin datos, no enseña la marca hasta que sale la pantalla de primera vez', async () => {
+    render(<App />);
+    expect(screen.queryByText('gymdiary')).toBeNull();
+    await heading();
+    expect(screen.getByRole('link', { name: 'gymdiary' }).getAttribute('href')).toBe('/es/');
+  });
+
   it('usar una rutina la guarda sola, la activa y abre Hoy con su primer entreno', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
