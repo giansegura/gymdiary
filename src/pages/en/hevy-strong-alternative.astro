@@ -45,7 +45,11 @@ const sourceIds = Object.keys(ALTERNATIVE_SOURCES) as SourceId[];
                     <dt>{messages.en.meta.appTitle}</dt>
                     <dd>
                       {typeof row.gymdiary === 'function' ? row.gymdiary(routines) : row.gymdiary}
-                      {row.link && <a class="alt-link" href={pageHref(row.link.page, 'en')}>{row.link.label}</a>}
+                      {row.link && (
+                        <span class="compare-sources">
+                          <a href={pageHref(row.link.page, 'en')}>{row.link.label}</a>
+                        </span>
+                      )}
                     </dd>
                   </div>
                   <div>

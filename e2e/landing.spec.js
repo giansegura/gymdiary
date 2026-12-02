@@ -256,6 +256,23 @@ test.describe('la alternativa a Hevy y Strong', () => {
     await expect(page.getByText(/Ready routines \(Full Body, Upper\/Lower, and Push\/Pull\/Legs\)/)).toBeVisible();
   });
 
+  test('el enlace a la calculadora de discos va en su propia línea, no pegado al texto', async ({ page }) => {
+    for (const width of [390, 480, 560, 620, 700, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`./${ALTERNATIVE}`);
+      const cell = page.locator('.compare-own', { has: page.locator(`a[href="${BASE}en/plate-calculator/"]`) });
+      await expect(cell).toHaveCount(1);
+      expect(await cell.innerText(), String(width)).not.toMatch(/site\.Open/);
+      const textBottom = await cell.locator('dd').evaluate((dd) => {
+        const range = document.createRange();
+        range.selectNodeContents(dd.firstChild);
+        return range.getBoundingClientRect().bottom;
+      });
+      const link = await cell.getByRole('link', { name: 'Open the plate calculator' }).boundingBox();
+      expect(link.y, String(width)).toBeGreaterThanOrEqual(textBottom - 1);
+    }
+  });
+
   test('cada enlace externo es https y de una página oficial de Hevy o Strong', async ({ page }) => {
     await page.goto(`./${ALTERNATIVE}`);
     const hosts = await page.locator('main a[href^="http"]').evaluateAll(links =>
