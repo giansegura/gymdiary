@@ -5,6 +5,7 @@ import {
   alternates,
   breadcrumb,
   pageEntry,
+  pageLangs,
   pagePath,
   pageText,
   publishedPages,
@@ -184,16 +185,17 @@ describe('pageText del selector', () => {
 describe('sitemapXml', () => {
   it('lista solo las páginas de contenido, cada una con sus alternativas', () => {
     const xml = sitemapXml(SITE);
-    expect(xml.match(/<url>/g)).toHaveLength(7);
-    expect(xml.match(/<loc>/g)).toHaveLength(7);
+    const listed = publishedPages().filter(({ lang }) => lang !== undefined);
+    expect(xml.match(/<url>/g)).toHaveLength(listed.length);
+    expect(xml.match(/<loc>/g)).toHaveLength(listed.length);
     expect(xml).toContain(`<loc>${SITE}/app/en/</loc>`);
     expect(xml).toContain(`<loc>${SITE}/en/hevy-strong-alternative/</loc>`);
     expect(xml).toContain(`<loc>${SITE}/en/privacy/</loc>`);
     expect(xml).toContain(`hreflang="x-default" href="${SITE}/en/privacy/"`);
     expect(xml).not.toContain(`<loc>${SITE}/</loc>`);
     expect(xml).not.toContain(`<loc>${SITE}/app/</loc>`);
-    expect(xml.match(/hreflang="x-default"/g)).toHaveLength(7);
-    expect(xml.match(/<xhtml:link/g)).toHaveLength(20);
+    expect(xml.match(/hreflang="x-default"/g)).toHaveLength(listed.length);
+    expect(xml.match(/<xhtml:link/g)).toHaveLength(listed.reduce((total, { entry }) => total + pageLangs(entry).length + 1, 0));
   });
 
   it('escapa lo que rompería el XML', () => {

@@ -1,3 +1,4 @@
+import axe from 'axe-core';
 import { defaultPlans } from '../src/data/plan.ts';
 import { expect } from './test.js';
 import { ALTERNATIVE, PRIVACY } from './target.js';
@@ -602,4 +603,20 @@ export const checkLongTimes = async (page, lang) => {
     const save = await page.getByRole('button', { name: t.save }).boundingBox();
     expect(save.x + save.width, shown).toBeLessThanOrEqual(page.viewportSize().width);
   }
+};
+
+const AXE = {
+  runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
+  rules: { 'label-content-name-mismatch': { enabled: true } },
+};
+
+export const runAxe = async (page) => {
+  await page.evaluate(axe.source);
+  return page.evaluate(async (options) => {
+    const { passes, violations } = await window.axe.run(document, options);
+    return {
+      checked: [...passes, ...violations].map(rule => rule.id),
+      violations: violations.map(({ id, nodes }) => `${id}: ${nodes.map(node => node.target.join(' ')).join(' | ')}`),
+    };
+  }, AXE);
 };

@@ -1,3 +1,4 @@
+import { ROUTINE_PAGES, routinePagePath } from '../src/data/routinePages.ts';
 import { expect, test } from './test.js';
 import { ALTERNATIVE, PRIVACY, pageUrl, siteUrl } from './target.js';
 import { chooseFullBody } from './screens.js';
@@ -133,6 +134,10 @@ test('el sitemap lista las páginas de contenido con sus alternativas', async ({
     [{ es: 'es/', en: 'en/' }, ''],
     [{ es: 'app/es/', en: 'app/en/' }, 'app/'],
     [PRIVACY, PRIVACY.en],
+    ...ROUTINE_PAGES.map(({ routine }) => [
+      { es: routinePagePath(routine, 'es'), en: routinePagePath(routine, 'en') },
+      routinePagePath(routine, 'en'),
+    ]),
     [{ en: ALTERNATIVE }, ALTERNATIVE],
   ];
   for (const [paths, xDefault] of groups) {
@@ -142,7 +147,7 @@ test('el sitemap lista las páginas de contenido con sus alternativas', async ({
     }
     expect(xml).toContain(`hreflang="x-default" href="${siteUrl(xDefault)}"`);
   }
-  expect(xml.match(/<url>/g)).toHaveLength(7);
+  expect(xml.match(/<url>/g)).toHaveLength(groups.reduce((total, [paths]) => total + Object.keys(paths).length, 0));
   expect(xml).not.toContain(`<loc>${siteUrl()}</loc>`);
   expect(xml).not.toContain(`<loc>${siteUrl('app/')}</loc>`);
 });

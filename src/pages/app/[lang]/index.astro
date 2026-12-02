@@ -13,6 +13,7 @@ import { LANGS, type Lang } from '../../../i18n/langs.ts';
 import { messages } from '../../../i18n/messages.ts';
 import { isOldAddress } from '../../../lib/addresses.ts';
 import { MOVE_PREFIX } from '../../../lib/move.ts';
+import { ROUTINE_PREFIX } from '../../../lib/routineLink.ts';
 
 export const getStaticPaths = () => LANGS.map(lang => ({ params: { lang } }));
 
@@ -32,6 +33,12 @@ const t = messages[lang].meta;
         });
       </script>
     )}
+    <script is:inline define:vars={{ routinePrefix: ROUTINE_PREFIX }}>
+      if (location.hash.startsWith(routinePrefix)) {
+        window.gymdiaryRoutine = location.hash;
+        history.replaceState(history.state, '', location.pathname + location.search);
+      }
+    </script>
     <script is:inline>
       window.addEventListener('beforeinstallprompt', (event) => {
         event.preventDefault();

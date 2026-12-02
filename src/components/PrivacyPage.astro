@@ -2,8 +2,9 @@
 import '../landing/landing.css';
 import Page from '../layouts/Page.astro';
 import SaveLang from './SaveLang.astro';
+import SiteHeader from './SiteHeader.astro';
 import LandingFonts from './LandingFonts.astro';
-import { LANG_NAMES, LOCALE_TAG, appPath, landingPath, otherLang, privacyPath, type Lang } from '../i18n/langs.ts';
+import { LOCALE_TAG, otherLang, privacyPath, type Lang } from '../i18n/langs.ts';
 import { messages } from '../i18n/messages.ts';
 
 type Props = { lang: Lang };
@@ -13,7 +14,6 @@ const PRIVACY_UPDATED = '2026-12-02';
 const { lang } = Astro.props;
 const other = otherLang(lang);
 const t = messages[lang].privacy;
-const landing = messages[lang].landing;
 const updated = new Intl.DateTimeFormat(LOCALE_TAG[lang], { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${PRIVACY_UPDATED}T00:00:00Z`));
 ---
 <Page page="privacy" lang={lang} themeColor="#ecebe7">
@@ -21,13 +21,7 @@ const updated = new Intl.DateTimeFormat(LOCALE_TAG[lang], { dateStyle: 'long', t
     <LandingFonts />
   </Fragment>
     <div class="page">
-      <header class="top">
-        <a class="logo" href={landingPath(lang)} translate="no">{messages[lang].meta.appTitle}</a>
-        <nav class="nav" aria-label={landing.navLabel}>
-          <a class="nav-lang" href={privacyPath(other)} lang={other} hreflang={other} data-save-lang={other}>{LANG_NAMES[other]}</a>
-          <a class="nav-cta" href={appPath(lang)}>{landing.navOpen}</a>
-        </nav>
-      </header>
+      <SiteHeader lang={lang} otherHref={privacyPath(other)} />
 
       <main class="policy">
         <h1 class="section-title">{t.title}</h1>

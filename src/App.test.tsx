@@ -6,6 +6,7 @@ import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { createBackup } from './lib/backup.ts';
 import { DEFAULT_PLANS } from './data/plan.ts';
+import { routinePlan } from './data/routines.ts';
 import { decodeMove, encodeMove } from './lib/move.ts';
 import { createPlanFile } from './lib/planFile.ts';
 import type { PlanFile, PlansState, Session, Wip } from './lib/types.ts';
@@ -2837,5 +2838,135 @@ describe('App · primera vez', () => {
     expect(storedPlans().plans[0].name).toBe('Full Body');
     expect(storedPlans().plans[0].id).not.toBe('plan1');
     expect(storedPlans().activePlanId).toBe(storedPlans().plans[0].id);
+  });
+});
+
+describe('App · enlace de rutina', () => {
+  const toastText = () => document.querySelector('.toast.show')?.textContent;
+
+  const planNamed = (id: string, name: string) => ({ ...DEFAULT_PLANS.plans[0], id, name });
+
+  const owned: PlansState = { activePlanId: 'mine', plans: [planNamed('mine', 'Mi plan'), planNamed('other', 'Otro plan')] };
+
+  const sessions = JSON.stringify([{ ...daySession('2026-10-01T10:00:00.000Z', '60'), planId: 'mine' }]);
+
+  const link = (id: string) => {
+    window.gymdiaryRoutine = `#routine=${id}`;
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    delete window.gymdiaryRoutine;
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('sin datos abre Hoy con la rutina, sin la pantalla de primera vez, y olvida el enlace', async () => {
+    link('upper-lower');
+    render(<App />);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Torso A' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: '¿Cuántos días entrenas?' })).toBeNull();
+    expect(storedPlans()).toEqual({ activePlanId: 'upper-lower', plans: [routinePlan('upper-lower', 'es')] });
+    expect(window.gymdiaryRoutine).toBeUndefined();
+    expect(toastText()).toBe('Ahora usas «Torso-Pierna»');
+  });
+
+  it('con datos la añade y la activa sin tocar planes ni entrenos', async () => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-plans', JSON.stringify(owned));
+    localStorage.setItem('reps-sessions', sessions);
+    localStorage.setItem('reps-unit', 'kg');
+    link('five-by-five');
+    render(<App lang="en" />);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Workout A' })).toBeTruthy();
+    const stored = storedPlans();
+    expect(stored.activePlanId).toBe('five-by-five');
+    expect(stored.plans).toEqual([...owned.plans, routinePlan('five-by-five', 'en')]);
+    expect(localStorage.getItem('reps-sessions')).toBe(sessions);
+    expect(toastText()).toBe("You're now using 5×5");
+  });
+
+  it('si ya la tiene, solo la activa y respeta lo que la persona cambió', async () => {
+    const edited = { ...routinePlan('upper-lower', 'es'), name: 'Mi torso-pierna' };
+    const state: PlansState = { activePlanId: 'plan1', plans: [DEFAULT_PLANS.plans[0], edited] };
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-plans', JSON.stringify(state));
+    link('upper-lower');
+    render(<App />);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Torso A' })).toBeTruthy();
+    expect(storedPlans()).toEqual({ ...state, activePlanId: 'upper-lower' });
+    expect(toastText()).toBe('Ahora usas «Mi torso-pierna»');
+  });
+
+  it('quien usa el plan por defecto, con entrenos y sin planes guardados, lo conserva', async () => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', JSON.stringify([daySession('2026-10-01T10:00:00.000Z', '60')]));
+    link('push-pull-legs');
+    render(<App />);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Empuje' })).toBeTruthy();
+    const stored = storedPlans();
+    expect(stored.plans.map(p => p.id)).toEqual(['plan1', 'push-pull-legs']);
+    expect(stored.activePlanId).toBe('push-pull-legs');
+  });
+
+  it('con un entreno a medias de otro plan ofrece retomarlo, y la rutina queda en Planes sin activar', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-plans', JSON.stringify(owned));
+    localStorage.setItem('reps-sessions', sessions);
+    localStorage.setItem('reps-wip', JSON.stringify({
+      planId: 'mine',
+      dayId: 'day1',
+      workout: { squat: { 1: { weight: '50', reps: '8', done: true } } },
+      notes: {},
+      startedAt: Date.now(),
+    } satisfies Wip));
+    link('beginner');
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Retomar' }));
+    expect(await screen.findByRole('button', { name: 'Terminar' })).toBeTruthy();
+    const stored = storedPlans();
+    expect(stored.plans.map(p => p.id)).toEqual(['mine', 'other', 'beginner']);
+    expect(stored.activePlanId).toBe('mine');
+    expect(toastText()).toBe('«Principiante» está en Planes');
+  });
+
+  it('con datos dañados ignora el enlace y no añade nada', async () => {
+    localStorage.setItem('reps-plans', corruptPlans);
+    link('upper-lower');
+    render(<App />);
+    expect(await screen.findByText(/datos dañados/)).toBeTruthy();
+    expect(localStorage.getItem('reps-plans')).toBe(corruptPlans);
+    expect(window.gymdiaryRoutine).toBeUndefined();
+  });
+
+  it('con datos de una versión más nueva no escribe nada', async () => {
+    const { data, storage } = fakeStorage({ 'reps-version': '4', 'reps-plans': '{"formato":"nuevo"}' });
+    vi.stubGlobal('localStorage', storage);
+    link('upper-lower');
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Actualiza gymdiary' })).toBeTruthy();
+    expect(Object.fromEntries(data)).toEqual({ 'reps-version': '4', 'reps-plans': '{"formato":"nuevo"}' });
+  });
+
+  it('si no se puede guardar, avisa y deja la pantalla de primera vez', async () => {
+    const { data, storage } = fakeStorage({ 'reps-unit': 'kg' }, 'reps-plans');
+    vi.stubGlobal('localStorage', storage);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    link('upper-lower');
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: '¿Cuántos días entrenas?' })).toBeTruthy();
+    expect(toastText()).toMatch(/^✗/);
+    expect(data.has('reps-plans')).toBe(false);
+  });
+
+  it.each(['no-existe', 'toString', '__proto__', ''])('con el identificador «%s» muestra la pantalla de primera vez', async id => {
+    link(id);
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: '¿Cuántos días entrenas?' })).toBeTruthy();
+    expect(localStorage.getItem('reps-plans')).toBeNull();
   });
 });

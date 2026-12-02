@@ -37,6 +37,7 @@ import { NO_REST } from './lib/rest.ts';
 import { backupFileName, createBackup, readBackupFile } from './lib/backup.ts';
 import { isOldAddress } from './lib/addresses.ts';
 import { decodeMove, forgetMove, pendingMove } from './lib/move.ts';
+import { forgetRoutine, pendingRoutine } from './lib/routineLink.ts';
 import { historyFileName, renderHistory } from './lib/history.ts';
 import { createPlanFile, planFileName, readPlanFile } from './lib/planFile.ts';
 import { diffPlans, reconcilePlan, resolveImportTarget } from './lib/planImport.ts';
@@ -62,6 +63,7 @@ import {
   setActivePlan,
   getActivePlan,
   findPlanByDay,
+  withRoutine,
 } from './lib/plans.ts';
 import type { BackupOk, Day, Exercise, Notes, Plan, PlansState, Rest, Session, SetEntry, StoredData, Workout as WorkoutData } from './lib/types.ts';
 import type { PlanDiff } from './lib/planImport.ts';
@@ -315,10 +317,7 @@ export default function App({ lang = 'es' }: Props) {
 
   const chooseRoutine = async (id: RoutineId) => {
     const chosen = routinePlan(id, lang);
-    let state: PlansState;
-    if (routinesFrom === 'first') state = { activePlanId: chosen.id, plans: [chosen] };
-    else if (plansState.plans.some(p => p.id === chosen.id)) state = setActivePlan(plansState, chosen.id);
-    else state = setActivePlan(addPlan(plansState, chosen), chosen.id);
+    const state = withRoutine(routinesFrom === 'first' ? null : plansState, chosen);
     if (!(await savePlansNow(state))) return;
     setPlansState(state);
     setView('home');
@@ -610,6 +609,21 @@ export default function App({ lang = 'es' }: Props) {
       else if (unit === null) await pickUnit();
       const wip = loadWIP();
       const firstTime = !corrupt && !hasCorruptCopy() && !hasStoredData() && wip === null;
+      const linkedId = corrupt ? null : pendingRoutine();
+      forgetRoutine();
+      let linked: Plan | null = null;
+      if (linkedId) {
+        const plan = routinePlan(linkedId, lang);
+        const next = withRoutine(firstTime ? null : activeState, plan);
+        try {
+          await savePlans(next);
+          activeState = next;
+          linked = plan;
+        } catch (e) {
+          console.error(e);
+          showToast(saveErrorToast(t, e, t.app.saveError));
+        }
+      }
       const wipPlan = wip && findPlanByDay(activeState, wip.dayId);
       const wipDay = wipPlan?.days.find(d => d.id === wip!.dayId && d.exercises.length > 0);
       const resume = !!wipDay
@@ -633,12 +647,16 @@ export default function App({ lang = 'es' }: Props) {
         clearWIP();
       }
       setPlansState(activeState);
-      if (firstTime) {
+      if (firstTime && !linked) {
         setRoutinesFrom('first');
         setView('routines');
       }
       setReady(true);
-      const message = moved.failure ?? (corrupt ? t.app.corrupt : moved.message);
+      const kept = linked && (activeState.plans.find(p => p.id === linked.id) ?? linked);
+      const linkedMessage = kept && (getActivePlan(activeState).id === kept.id
+        ? t.app.routineActive(kept.name)
+        : t.app.routineAdded(kept.name));
+      const message = moved.failure ?? (corrupt ? t.app.corrupt : moved.message) ?? linkedMessage;
       if (message) showToast(message);
     })().catch(setLoadError);
   }, [lang, t, unit]);
