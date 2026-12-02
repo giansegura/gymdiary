@@ -1,5 +1,5 @@
 import { expect, test } from './test.js';
-import { BASE, PRIVACY, pageUrl } from './target.js';
+import { BASE, CALCULATOR_PATHS, CALCULATORS, PRIVACY, pageUrl } from './target.js';
 import { chooseFullBody } from './screens.js';
 
 test('la landing explica gymdiary y lleva a la app', async ({ page }) => {
@@ -66,7 +66,7 @@ for (const lang of ['es', 'en']) {
 test.describe('con la pantalla de un móvil', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  for (const [name, path] of [['la portada en es', 'es/'], ['la portada en en', 'en/'], ['la política en es', PRIVACY.es], ['la política en en', PRIVACY.en]]) {
+  for (const [name, path] of [['la portada en es', 'es/'], ['la portada en en', 'en/'], ['la política en es', PRIVACY.es], ['la política en en', PRIVACY.en], ...CALCULATOR_PATHS.map(path => [`la página ${path}`, path])]) {
     test(`${name} no se mueve cuando las fuentes llegan tarde`, async ({ page }) => {
       let release;
       const released = new Promise((resolve) => { release = resolve; });
@@ -195,10 +195,13 @@ for (const lang of ['es', 'en']) {
   });
 }
 
-test('el service worker no guarda la portada ni la política', async ({ page }) => {
+test('el service worker no guarda la portada, la política ni las calculadoras', async ({ page }) => {
   const sw = await (await page.request.get('sw.js')).text();
   expect(sw).not.toMatch(/privacidad|privacy/);
-  for (const path of ['es/', PRIVACY.es]) {
+  for (const slug of Object.values(CALCULATORS).flatMap(paths => Object.values(paths))) {
+    expect(sw, slug).not.toContain(slug.split('/')[1]);
+  }
+  for (const path of ['es/', PRIVACY.es, ...CALCULATOR_PATHS]) {
     await page.goto(`./${path}`);
     const sheets = await page.locator('link[rel=stylesheet]').evaluateAll(links => links.map(link => new URL(link.href).pathname));
     expect(sheets.length, path).toBeGreaterThan(0);

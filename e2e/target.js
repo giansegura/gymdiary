@@ -12,3 +12,12 @@ export const pageUrl = (path = '') => `${BASE_URL}${path}`;
 export const siteUrl = (path = '') => new URL(`${BASE}${path}`, SITE).href;
 
 export const PRIVACY = { es: 'es/privacidad/', en: 'en/privacy/' };
+
+export const CALCULATORS = {
+  oneRepMax: { es: 'es/calculadora-1rm/', en: 'en/1rm-calculator/' },
+  percentages: { es: 'es/tabla-porcentajes-1rm/', en: 'en/1rm-percentage-chart/' },
+  rpe: { es: 'es/calculadora-rpe-rir/', en: 'en/rpe-calculator/' },
+  plates: { es: 'es/calculadora-discos/', en: 'en/plate-calculator/' },
+};
+
+export const CALCULATOR_PATHS = Object.values(CALCULATORS).flatMap(paths => Object.values(paths));

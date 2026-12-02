@@ -12,7 +12,8 @@ subscription, no tracking — your data stays on your device.
 language, in Spanish (`/es/`) or English (`/en/`), and there is a
 switch on the landing page and in the app (Plans → *Your data*). The app lives
 at `/app/es/` and `/app/en/`. The addresses `/` and `/app/` send you to the
-right language.
+right language. The site also has [calculators](https://gymdiary.pages.dev/en/1rm-calculator/)
+for your one rep max, percentages, RPE and plates.
 
 The previous address, https://giansegura.github.io/reps/, keeps working for
 now, with the data saved there. Its app shows a notice that takes that data to
@@ -111,6 +112,19 @@ chooser point `x-default` to their English version. The footer's styles live in
 `<LandingFonts />` in the `head` slot of the layout, as the landing and the
 privacy pages do (the fonts only load through that component); the app does
 not, and passes `footer={false}` to the layout.
+
+Four calculator pages sit next to the landing, each one in Spanish and English:
+a 1RM calculator (`/en/1rm-calculator/`, `/es/calculadora-1rm/`), a 1RM
+percentage chart (`/en/1rm-percentage-chart/`, `/es/tabla-porcentajes-1rm/`),
+an RPE and RIR calculator (`/en/rpe-calculator/`, `/es/calculadora-rpe-rir/`)
+and a plate calculator (`/en/plate-calculator/`, `/es/calculadora-discos/`).
+The pages live in `src/calculators/` and their texts in `messages.*.calculators`.
+Their formulas live once in `src/lib/oneRepMax.ts`, `src/lib/rpe.ts` and
+`src/lib/plates.ts`, so the pages and the tests use the same code; weights are
+converted and rounded with `src/lib/units.ts`, as in the app. The page renders
+a worked example on the server, so it shows numbers before any JavaScript runs.
+The calculators store nothing in the browser: the only key a calculator page can
+write is `reps-lang`, when you press the language switch.
 
 ## Contributing
 
