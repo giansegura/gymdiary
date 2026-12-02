@@ -629,6 +629,7 @@ a.seg-btn { display: flex; align-items: center; justify-content: center; text-de
 .data-hint { margin: 14px 0 0; color: var(--fg-3); }
 .data-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .data-actions .btn { flex: 1; }
+.data-actions a.btn { text-decoration: none; }
 .data-actions.spaced { margin-top: 12px; }
 
 /* Plan editors */

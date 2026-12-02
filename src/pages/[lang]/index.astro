@@ -1,8 +1,9 @@
 ---
 import '../../landing/landing.css';
 import Alternates from '../../components/Alternates.astro';
+import SaveLang from '../../components/SaveLang.astro';
 import StartupImages from '../../components/StartupImages.astro';
-import { LANGS, LANG_NAMES, appPath, landingPath, otherLang, type Lang } from '../../i18n/langs.ts';
+import { LANGS, LANG_NAMES, appPath, landingPath, otherLang, privacyPath, type Lang } from '../../i18n/langs.ts';
 import { messages } from '../../i18n/messages.ts';
 
 export const getStaticPaths = () => LANGS.map(lang => ({ params: { lang } }));
@@ -150,6 +151,7 @@ const meta = messages[lang].meta;
           <div class="privacy-copy">
             <p>{t.privacy1}</p>
             <p>{t.privacy2}</p>
+            <a class="privacy-more" href={privacyPath(lang)}>{t.privacyLink}</a>
           </div>
         </section>
 
@@ -176,19 +178,12 @@ const meta = messages[lang].meta;
 
       <footer class="footer">
         <span>{t.footer}</span>
-        <a href="https://github.com/GianSegura/reps">github.com/GianSegura/reps</a>
+        <span class="footer-links">
+          <a href={privacyPath(lang)}>{t.footerPrivacy}</a>
+          <a href="https://github.com/GianSegura/reps">github.com/GianSegura/reps</a>
+        </span>
       </footer>
     </div>
-      <script is:inline>
-      document.querySelectorAll('[data-save-lang]').forEach(function (link) {
-        link.addEventListener('click', function () {
-          try {
-            localStorage.setItem('reps-lang', link.dataset.saveLang);
-          } catch (e) {
-            return;
-          }
-        });
-      });
-    </script>
+    <SaveLang />
   </body>
 </html>
