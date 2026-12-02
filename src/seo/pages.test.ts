@@ -122,6 +122,44 @@ describe('política de privacidad', () => {
   });
 });
 
+describe('alternativa a Hevy y Strong', () => {
+  it('existe solo en inglés', () => {
+    expect(pageEntry('alternative').paths.en).toBe('en/hevy-strong-alternative/');
+    expect(pageEntry('alternative').paths.es).toBeUndefined();
+  });
+
+  it('da en y x-default hacia sí misma', () => {
+    const href = `${SITE}/en/hevy-strong-alternative/`;
+    expect(alternates(pageEntry('alternative'), SITE)).toEqual([
+      { hreflang: 'en', href },
+      { hreflang: 'x-default', href },
+    ]);
+  });
+
+  it('va debajo de la portada', () => {
+    expect(breadcrumb(pageEntry('alternative'), 'en', SITE)).toEqual([
+      { name: 'Home', url: `${SITE}/en/` },
+      { name: 'Hevy & Strong alternative', url: `${SITE}/en/hevy-strong-alternative/` },
+    ]);
+  });
+
+  it('su imagen para compartir tiene nombre propio', () => {
+    expect(shareImageName(pagePath(pageEntry('alternative'), 'en'))).toBe('en-hevy-strong-alternative');
+  });
+
+  it('su título y su descripción llevan las búsquedas', () => {
+    const { title, description, headline } = pageText(pageEntry('alternative'), 'en');
+    [title, description].forEach(text => {
+      expect(text).toMatch(/hevy alternative/i);
+      expect(text).toMatch(/strong app alternative/i);
+      expect(text).toMatch(/free/i);
+    });
+    expect(headline).toMatch(/free/i);
+    expect(headline).toMatch(/hevy/i);
+    expect(headline).toMatch(/strong/i);
+  });
+});
+
 describe('shareImageName', () => {
   it.each([
     ['', 'index'],
@@ -146,15 +184,16 @@ describe('pageText del selector', () => {
 describe('sitemapXml', () => {
   it('lista solo las páginas de contenido, cada una con sus alternativas', () => {
     const xml = sitemapXml(SITE);
-    expect(xml.match(/<url>/g)).toHaveLength(6);
-    expect(xml.match(/<loc>/g)).toHaveLength(6);
+    expect(xml.match(/<url>/g)).toHaveLength(7);
+    expect(xml.match(/<loc>/g)).toHaveLength(7);
     expect(xml).toContain(`<loc>${SITE}/app/en/</loc>`);
+    expect(xml).toContain(`<loc>${SITE}/en/hevy-strong-alternative/</loc>`);
     expect(xml).toContain(`<loc>${SITE}/en/privacy/</loc>`);
     expect(xml).toContain(`hreflang="x-default" href="${SITE}/en/privacy/"`);
     expect(xml).not.toContain(`<loc>${SITE}/</loc>`);
     expect(xml).not.toContain(`<loc>${SITE}/app/</loc>`);
-    expect(xml.match(/hreflang="x-default"/g)).toHaveLength(6);
-    expect(xml.match(/<xhtml:link/g)).toHaveLength(18);
+    expect(xml.match(/hreflang="x-default"/g)).toHaveLength(7);
+    expect(xml.match(/<xhtml:link/g)).toHaveLength(20);
   });
 
   it('escapa lo que rompería el XML', () => {

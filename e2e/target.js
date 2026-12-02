@@ -12,3 +12,5 @@ export const pageUrl = (path = '') => `${BASE_URL}${path}`;
 export const siteUrl = (path = '') => new URL(`${BASE}${path}`, SITE).href;
 
 export const PRIVACY = { es: 'es/privacidad/', en: 'en/privacy/' };
+
+export const ALTERNATIVE = 'en/hevy-strong-alternative/';
