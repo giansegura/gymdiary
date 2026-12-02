@@ -1,7 +1,5 @@
-import { IPHONE, expect, test } from './test.js';
+import { IPHONE, expect, pngSize, test } from './test.js';
 import { BASE, pageUrl } from './target.js';
-
-const pngSize = (file) => ({ width: file.readUInt32BE(16), height: file.readUInt32BE(20) });
 
 const getPng = async (page, url) => {
   const response = await page.request.get(url);
@@ -12,7 +10,7 @@ const getPng = async (page, url) => {
 
 test('el primer uso muestra el plan de ejemplo y propone su primer día', async ({ page }) => {
   await page.goto('./app/es/');
-  await expect(page).toHaveTitle('gymdiary');
+  await expect(page).toHaveTitle('gymdiary · App para apuntar tus series');
   await expect(page.locator('.brand')).toHaveText('gymdiary');
   await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'gymdiary');
   await expect(page.getByRole('button', { name: 'Full Body' })).toBeVisible();

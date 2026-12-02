@@ -2,6 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LocaleContext } from '../i18n/context.ts';
+import { en } from '../i18n/en.ts';
 import type { Day, Exercise, Session, Workout } from '../lib/types.ts';
 import { Home } from './Home.tsx';
 
@@ -36,6 +38,34 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe('Home · marca', () => {
+  const standalone = (matches: boolean) => {
+    const original = window.matchMedia.bind(window);
+    vi.spyOn(window, 'matchMedia').mockImplementation(query => (query === '(display-mode: standalone)' ? { ...original(query), matches } : original(query)));
+  };
+
+  it('en el navegador lleva a la portada de su idioma', () => {
+    renderHome(week);
+    expect(screen.getByRole('link', { name: 'gymdiary' }).getAttribute('href')).toBe('/es/');
+  });
+
+  it('en inglés lleva a /en/', () => {
+    render(
+      <LocaleContext.Provider value={{ lang: 'en', unit: 'kg', t: en }}>
+        <Home plan={week} plans={[]} planId="p1" planName="Full Body" sessions={[]} now={now} onStartWorkout={vi.fn()} onOpenPlans={vi.fn()} onOpenPlan={vi.fn()} />
+      </LocaleContext.Provider>,
+    );
+    expect(screen.getByRole('link', { name: 'gymdiary' }).getAttribute('href')).toBe('/en/');
+  });
+
+  it('en la app instalada no es un enlace', () => {
+    standalone(true);
+    renderHome(week);
+    expect(screen.queryByRole('link', { name: 'gymdiary' })).toBeNull();
+    expect(screen.getByText('gymdiary').tagName).toBe('P');
+  });
 });
 
 describe('Home · aviso de instalación', () => {

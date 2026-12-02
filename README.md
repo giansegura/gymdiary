@@ -93,6 +93,16 @@ index it.
 also needs the default build (`npm run build`) because `e2e/move.spec.js` serves
 `dist` as the new address.
 
+Every page uses the layout `src/layouts/Page.astro` and has an entry in
+`src/seo/pages.ts`. From there come its title, description, canonical and
+`hreflang` links, its place in `sitemap.xml`, its structured data, its share
+image (`og/<name>.png`, drawn at build time) and the links in the footer;
+`robots.txt` is generated too. `e2e/seo.spec.js` goes through every page of the
+build and fails if one of them lacks any of these. Pages without a language
+chooser point `x-default` to their English version. The footer's styles live in
+`src/landing/landing.css`, so the pages of the website import it; the app does
+not, and passes `footer={false}` to the layout.
+
 ## Contributing
 
 Issues and pull requests are welcome.

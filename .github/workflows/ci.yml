@@ -36,7 +36,7 @@ jobs:
         env:
           DEPLOY_TARGET: github-pages
       - id: e2e-github-pages
-        run: npx playwright test e2e/app.spec.js e2e/landing.spec.js e2e/languages.spec.js e2e/stored-data.spec.js e2e/move.spec.js
+        run: npx playwright test e2e/app.spec.js e2e/landing.spec.js e2e/languages.spec.js e2e/stored-data.spec.js e2e/move.spec.js e2e/seo.spec.js
         env:
           DEPLOY_TARGET: github-pages
       - if: failure() && (steps.e2e.outcome == 'failure' || steps.e2e-github-pages.outcome == 'failure')

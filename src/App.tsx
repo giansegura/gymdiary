@@ -78,6 +78,7 @@ import { PlanExercise } from './components/PlanExercise.tsx';
 import { PlanImport } from './components/PlanImport.tsx';
 import { TabBar, type View } from './components/TabBar.tsx';
 import { Toast } from './components/Toast.tsx';
+import { Brand } from './components/Brand.tsx';
 import { UnitSheet } from './components/UnitSheet.tsx';
 import { UpdateRequired } from './components/UpdateRequired.tsx';
 import { useBack } from './components/useBack.ts';
@@ -684,7 +685,11 @@ export default function App({ lang = 'es' }: Props) {
   if (!ready) {
     return (
       <LocaleContext.Provider value={{ ...locale, t }}>
-        <main className="app" />
+        <main className="app">
+          <header className="home-top">
+            <Brand />
+          </header>
+        </main>
         {unitSheet}
         {confirmSheet}
       </LocaleContext.Provider>

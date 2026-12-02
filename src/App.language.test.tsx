@@ -54,6 +54,12 @@ describe('App en inglés · primera vez', () => {
     expect(localStorage.getItem('reps-unit')).toBeNull();
   });
 
+  it('mientras pregunta la unidad ya enseña la marca como enlace a la portada', async () => {
+    render(<App lang="en" />);
+    await screen.findByRole('dialog', { name: 'Do you lift in kilograms or pounds?' });
+    expect(screen.getByRole('link', { name: 'gymdiary', hidden: true }).getAttribute('href')).toBe('/en/');
+  });
+
   it('elegir lb la guarda y sigue a Today', async () => {
     const user = userEvent.setup();
     render(<App lang="en" />);

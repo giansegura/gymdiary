@@ -6,6 +6,7 @@ import { exerciseEntries, fillSets, lastTime } from '../lib/exerciseHistory.ts';
 import { latestSession } from '../lib/session.ts';
 import { groupExercises } from '../lib/superset.ts';
 import { suggestDay } from '../lib/today.ts';
+import { Brand } from './Brand.tsx';
 import { Icon } from './Icon.tsx';
 import { InstallHint } from './InstallHint.tsx';
 
@@ -118,7 +119,7 @@ export function Home({ plan, plans, planId, planName, sessions, now = new Date()
           <span>{planName}</span>
           <Icon name="down" size={18} />
         </button>
-        <p className="brand" translate="no">{t.meta.appTitle}</p>
+        <Brand />
       </header>
       <h1 className="sr-only">{t.home.title}</h1>
       {notice}

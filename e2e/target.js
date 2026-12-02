@@ -1,6 +1,9 @@
+import path from 'node:path';
 import { deployTarget } from '../deploy-target.ts';
 
 export const { site: SITE, base: BASE } = deployTarget();
+
+export const OUT_DIR = path.join(import.meta.dirname, '..', deployTarget().outDir);
 
 export const BASE_URL = `http://localhost:4173${BASE}`;
 
