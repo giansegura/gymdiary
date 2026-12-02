@@ -38,22 +38,12 @@ export const removePlan = (state: PlansState, planId: string): PlansState => {
   return { activePlanId, plans };
 };
 
-export const renamePlan = (state: PlansState, planId: string, name: string): PlansState => ({
-  ...state,
-  plans: state.plans.map(p => (p.id === planId ? { ...p, name } : p)),
-});
-
 export const replacePlan = (state: PlansState, plan: Plan): PlansState => ({
   ...state,
   plans: state.plans.map(p => (p.id === plan.id ? plan : p)),
 });
 
 export const setActivePlan = (state: PlansState, planId: string): PlansState => ({ ...state, activePlanId: planId });
-
-export const updatePlanDays = (state: PlansState, planId: string, fn: (days: Day[]) => Day[]): PlansState => ({
-  ...state,
-  plans: state.plans.map(p => (p.id === planId ? { ...p, days: fn(p.days) } : p)),
-});
 
 export const getActivePlan = (state: PlansState) =>
   state.plans.find(p => p.id === state.activePlanId) || state.plans[0];

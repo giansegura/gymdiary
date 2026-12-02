@@ -33,7 +33,7 @@ const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('re
 const open = async (page, data, lang = 'es') => {
   await page.clock.setFixedTime(NOW);
   await page.goto(`./app/${lang}/`);
-  await expect(page.locator('.tabbar, [role=dialog]').first()).toBeVisible();
+  await expect(page.locator('.tabbar, [role=dialog], .days-row').first()).toBeVisible();
   await page.evaluate((entries) => {
     localStorage.clear();
     Object.entries(entries).forEach(([key, value]) => localStorage.setItem(key, value));
@@ -200,7 +200,6 @@ test('una copia importada se corrige, se exporta y vuelve igual', async ({ page 
   await page.goto('./app/en/');
   const importFile = async (file) => {
     await page.getByRole('button', { name: 'Pounds (lb)' }).click();
-    await page.getByRole('button', { name: 'Plans', exact: true }).click();
     await page.locator('input[type=file]').setInputFiles(file);
     await page.getByRole('button', { name: 'Replace' }).click();
     await expect(page.getByText('Data imported')).toBeVisible();

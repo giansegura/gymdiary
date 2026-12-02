@@ -53,6 +53,7 @@ const markNext = (user: UserEvent) => user.click(screen.getByRole('button', { cu
 
 beforeEach(() => {
   localStorage.clear();
+  localStorage.setItem('reps-plans', JSON.stringify(DEFAULT_PLANS));
 });
 
 describe('App · editar plan', () => {
@@ -1316,14 +1317,18 @@ describe('App · editar plan con IA', () => {
 });
 
 describe('App · planes', () => {
-  it('nuevo plan lo crea, lo activa y abre su editor sin preguntar el nombre', async () => {
+  it('nuevo plan abre la pantalla de rutinas con la vuelta a Planes', async () => {
     const user = userEvent.setup();
     render(<App />);
     await openPlans(user);
     await user.click(screen.getByRole('button', { name: 'Nuevo plan' }));
-    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Nombre del plan' }).value).toBe('Plan 2');
-    expect(storedPlans().plans.map(p => p.name)).toEqual(['Full Body', 'Plan 2']);
-    expect(storedPlans().activePlanId).toBe(storedPlans().plans[1].id);
+    expect(screen.getByRole('heading', { name: '¿Cuántos días entrenas?' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Planes' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Tengo una copia' })).toBeNull();
+    expect(screen.queryByText('Apunta tus series. La próxima vez verás lo que levantaste.')).toBeNull();
+    expect(storedPlans().plans.map(p => p.name)).toEqual(['Full Body']);
+    await user.click(screen.getByRole('button', { name: 'Planes' }));
+    expect(screen.getByRole('heading', { name: 'Planes' })).toBeTruthy();
   });
 
   it('borrar un día pide confirmación y vuelve al plan', async () => {
@@ -2128,6 +2133,10 @@ describe('App · mudanza desde la dirección antigua', () => {
     expect(stored['reps-unit']).toBe('lb');
   };
 
+  beforeEach(() => {
+    localStorage.removeItem('reps-plans');
+  });
+
   afterEach(() => {
     delete window.gymdiaryMove;
     vi.unstubAllEnvs();
@@ -2488,7 +2497,7 @@ describe('App · mudanza desde la dirección antigua', () => {
     window.gymdiaryMove = '#move=zAAAA';
     render(<App lang="en" />);
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Pounds (lb)' }));
-    await planShown('Full Body');
+    expect(await screen.findByRole('heading', { name: 'How many days do you train?' })).toBeTruthy();
     expect(toastText()).toMatch(/^✗ The link has no valid data/);
   });
 
@@ -2514,5 +2523,312 @@ describe('App · mudanza desde la dirección antigua', () => {
     expect(localStorage.getItem('reps-wip')).toBeNull();
     expect(localStorage.getItem('reps-rest')).toBeNull();
     expectImported(snapshot());
+  });
+});
+
+describe('App · primera vez', () => {
+  const heading = () => screen.findByRole('heading', { name: '¿Cuántos días entrenas?' });
+
+  const use = (user: UserEvent, name: string) => user.click(screen.getByRole('button', { name: `Usar esta rutina: ${name}` }));
+
+  const addNamedExercise = async (user: UserEvent, name: string) => {
+    await user.click(screen.getByRole('button', { name: 'Crear la mía' }));
+    await user.click(screen.getByRole('button', { name: 'Añadir día' }));
+    await user.click(screen.getByRole('button', { name: 'Añadir ejercicio' }));
+    await user.type(screen.getByRole('textbox', { name: 'Nombre' }), name);
+  };
+
+  const upload = (container: HTMLElement, data: unknown) => {
+    const file = new File([JSON.stringify(data)], 'datos.json', { type: 'application/json' });
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [file] } });
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('sin datos abre la pantalla de rutinas, sin pestañas y sin guardar planes', async () => {
+    render(<App />);
+    await heading();
+    expect(screen.queryByRole('button', { name: 'Hoy' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Planes' })).toBeNull();
+    expect(localStorage.getItem('reps-plans')).toBeNull();
+  });
+
+  it('usar una rutina la guarda sola, la activa y abre Hoy con su primer entreno', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await heading();
+    await user.click(screen.getByRole('button', { name: '4' }));
+    await use(user, 'Torso-Pierna');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Torso A' })).toBeTruthy();
+    expect(screen.getByText(/^Tu primer entreno · /)).toBeTruthy();
+    expect(screen.getByText('Hoy escribes el peso y las reps. La próxima vez saldrán solos.')).toBeTruthy();
+    expect(storedPlans().activePlanId).toBe('upper-lower');
+    expect(storedPlans().plans.map(p => p.id)).toEqual(['upper-lower']);
+    unmount();
+    render(<App />);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Torso A' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: '¿Cuántos días entrenas?' })).toBeNull();
+  });
+
+  it('Ver una rutina enseña sus entrenos, vuelve con los mismos días y puede usarla', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await heading();
+    await user.click(screen.getByRole('button', { name: '5' }));
+    await user.click(screen.getByRole('button', { name: 'Ver Push-Pull-Legs' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Push-Pull-Legs' })).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['Empuje', 'Tirón', 'Pierna']);
+    await user.click(screen.getByRole('button', { name: 'Rutinas' }));
+    expect(screen.getByRole('button', { name: '5' }).getAttribute('aria-pressed')).toBe('true');
+    await user.click(screen.getByRole('button', { name: 'Ver Push-Pull-Legs' }));
+    await user.click(screen.getByRole('button', { name: 'Usar esta rutina' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Empuje' })).toBeTruthy();
+    expect(storedPlans().activePlanId).toBe('push-pull-legs');
+  });
+
+  it('quien ya usa el plan por defecto, con entrenos pero sin planes, sigue en Hoy', async () => {
+    localStorage.setItem('reps-version', '3');
+    localStorage.setItem('reps-sessions', JSON.stringify([{
+      planId: 'plan1', dayId: 'day1', date: '2026-10-01T10:00:00.000Z', exercises: {}, notes: {},
+    }]));
+    render(<App />);
+    expect(await screen.findByRole('button', { name: 'Full Body' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: '¿Cuántos días entrenas?' })).toBeNull();
+  });
+
+  it('con un entreno a medias y sin datos ofrece retomarlo y al descartarlo abre Hoy', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('reps-wip', JSON.stringify({
+      planId: 'plan1',
+      dayId: 'day1',
+      workout: { squat: { 1: { weight: '50', reps: '8', done: true } } },
+      notes: {},
+      startedAt: Date.now(),
+    } satisfies Wip));
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Descartar' }));
+    await user.click(await screen.findByRole('button', { name: 'Descartar' }));
+    expect(await screen.findByRole('button', { name: 'Full Body' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: '¿Cuántos días entrenas?' })).toBeNull();
+  });
+
+  it('con los planes dañados abre Hoy y no la pantalla de rutinas', async () => {
+    localStorage.setItem('reps-plans', corruptPlans);
+    render(<App />);
+    expect(await screen.findByRole('button', { name: 'Full Body' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: '¿Cuántos días entrenas?' })).toBeNull();
+  });
+
+  it('con entrenos dañados y sin planes abre Hoy, también en la carga siguiente', async () => {
+    localStorage.setItem('reps-sessions', '[null]');
+    const first = render(<App />);
+    expect(await screen.findByRole('button', { name: 'Full Body' })).toBeTruthy();
+    expect(localStorage.getItem('reps-sessions-corrupt')).toBe('[null]');
+    first.unmount();
+    render(<App />);
+    expect(await screen.findByRole('button', { name: 'Full Body' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: '¿Cuántos días entrenas?' })).toBeNull();
+  });
+
+  it('Tengo una copia reemplaza los datos con la copia y abre Hoy', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await heading();
+    const plans: PlansState = { activePlanId: 'p9', plans: [{ id: 'p9', name: 'Mi copia', days: [] }] };
+    await user.click(screen.getByRole('button', { name: 'Tengo una copia' }));
+    upload(container, createBackup(plans, [], new Date()));
+    await user.click(await screen.findByRole('button', { name: 'Reemplazar' }));
+    expect(await screen.findByRole('button', { name: 'Mi copia' })).toBeTruthy();
+    expect(storedPlans()).toEqual(plans);
+  });
+
+  it('Crear la mía y volver sin nada deja la pantalla de rutinas y no guarda nada', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await heading();
+    await user.click(screen.getByRole('button', { name: 'Crear la mía' }));
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Nombre del plan' }).value).toBe('Plan 1');
+    await user.click(screen.getByRole('button', { name: 'Añadir día' }));
+    await user.click(screen.getByRole('button', { name: 'Plan 1' }));
+    await user.click(screen.getByRole('button', { name: 'Rutinas' }));
+    await heading();
+    expect(localStorage.getItem('reps-plans')).toBeNull();
+  });
+
+  it('Crear la mía se guarda y se activa al ponerle nombre a un ejercicio', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await heading();
+    await user.click(screen.getByRole('button', { name: 'Crear la mía' }));
+    await user.click(screen.getByRole('button', { name: 'Añadir día' }));
+    await user.click(screen.getByRole('button', { name: 'Añadir ejercicio' }));
+    expect(localStorage.getItem('reps-plans')).toBeNull();
+    await user.type(screen.getByRole('textbox', { name: 'Nombre' }), 'Dominadas');
+    expect(storedPlans().plans).toHaveLength(1);
+    expect(storedPlans().plans[0].days[0].exercises[0].name).toBe('Dominadas');
+    expect(storedPlans().activePlanId).toBe(storedPlans().plans[0].id);
+  });
+
+  it('desde Planes, usar una rutina la añade y la activa y el plan de antes se queda', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('reps-plans', JSON.stringify(DEFAULT_PLANS));
+    render(<App />);
+    await openPlans(user);
+    await user.click(screen.getByRole('button', { name: 'Nuevo plan' }));
+    await use(user, 'Push-Pull-Legs');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Empuje' })).toBeTruthy();
+    expect(storedPlans().plans.map(p => p.id)).toEqual(['plan1', 'push-pull-legs']);
+    expect(storedPlans().activePlanId).toBe('push-pull-legs');
+  });
+
+  it('desde Planes, repetir la misma rutina solo la activa sin duplicarla', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('reps-plans', JSON.stringify(DEFAULT_PLANS));
+    render(<App />);
+    for (const name of ['Push-Pull-Legs', 'Full Body']) {
+      await openPlans(user);
+      await user.click(screen.getByRole('button', { name: 'Nuevo plan' }));
+      await use(user, name);
+      await screen.findByRole('button', { name: 'Empezar entreno' });
+    }
+    await openPlans(user);
+    await user.click(screen.getByRole('button', { name: 'Nuevo plan' }));
+    await use(user, 'Push-Pull-Legs');
+    await screen.findByRole('button', { name: 'Empezar entreno' });
+    expect(storedPlans().plans.map(p => p.id)).toEqual(['plan1', 'push-pull-legs']);
+    expect(storedPlans().activePlanId).toBe('push-pull-legs');
+  });
+
+  it('desde Planes, Crear la mía guarda el plan sin activarlo al poner nombre a un ejercicio', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('reps-plans', JSON.stringify(DEFAULT_PLANS));
+    render(<App />);
+    await openPlans(user);
+    await user.click(screen.getByRole('button', { name: 'Nuevo plan' }));
+    await addNamedExercise(user, 'Remo');
+    expect(storedPlans().plans.map(p => p.name)).toEqual(['Full Body', 'Plan 2']);
+    expect(storedPlans().activePlanId).toBe('plan1');
+  });
+
+  it('desde Planes, abandonar Crear la mía vuelve a las rutinas sin guardar nada', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('reps-plans', JSON.stringify(DEFAULT_PLANS));
+    const before = localStorage.getItem('reps-plans');
+    render(<App />);
+    await openPlans(user);
+    await user.click(screen.getByRole('button', { name: 'Nuevo plan' }));
+    await user.click(screen.getByRole('button', { name: 'Crear la mía' }));
+    await user.click(screen.getByRole('button', { name: 'Rutinas' }));
+    await heading();
+    expect(localStorage.getItem('reps-plans')).toBe(before);
+  });
+
+  it('un ejercicio sin nombre se descarta al salir de su editor, también de lo guardado', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await heading();
+    await addNamedExercise(user, 'Remo');
+    await user.click(screen.getByRole('button', { name: 'Día 1' }));
+    await user.click(screen.getByRole('button', { name: 'Añadir ejercicio' }));
+    expect(storedPlans().plans[0].days[0].exercises).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Día 1' }));
+    expect(screen.getAllByText(/^Remo$|^Sin nombre$/)).toHaveLength(1);
+    expect(storedPlans().plans[0].days[0].exercises.map(e => e.name)).toEqual(['Remo']);
+  });
+
+  it('un ejercicio con el nombre en blanco también se descarta', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('reps-plans', JSON.stringify(DEFAULT_PLANS));
+    render(<App />);
+    await openPlanEditor(user);
+    await user.click(screen.getByRole('button', { name: /^Día 1/ }));
+    await user.click(screen.getByRole('button', { name: 'Añadir ejercicio' }));
+    await user.type(screen.getByRole('textbox', { name: 'Nombre' }), '   ');
+    await user.click(screen.getByRole('button', { name: 'Día 1' }));
+    expect(storedPlans().plans[0].days[0].exercises).toHaveLength(5);
+  });
+
+  it('Editar con IA sobre un borrador lo guarda al aplicar un archivo con un ejercicio con nombre', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await heading();
+    await user.click(screen.getByRole('button', { name: 'Crear la mía' }));
+    await user.click(screen.getByRole('button', { name: 'Exportar para IA' }));
+    const file = vi.mocked(URL.createObjectURL).mock.calls.at(-1)![0] as File;
+    const data = JSON.parse(await file.text()) as PlanFile;
+    data.plan.days = [{ id: 'dx', label: 'Día A', color: '#22c55e', exercises: [{ id: 'ex', name: 'Curl', sets: 3, reps: '12', allowBW: false }] }];
+    upload(container, data);
+    await user.click(await screen.findByRole('button', { name: 'Aplicar cambios' }));
+    expect(await screen.findByText('✓ Plan actualizado')).toBeTruthy();
+    expect(storedPlans().plans).toHaveLength(1);
+    expect(storedPlans().plans[0].days[0].exercises[0].name).toBe('Curl');
+    expect(storedPlans().activePlanId).toBe(storedPlans().plans[0].id);
+    vi.restoreAllMocks();
+  });
+
+  it('Editar con IA sobre un borrador conserva el borrador y la vista previa si falla el guardado', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await heading();
+    await user.click(screen.getByRole('button', { name: 'Crear la mía' }));
+    await user.click(screen.getByRole('button', { name: 'Exportar para IA' }));
+    const file = vi.mocked(URL.createObjectURL).mock.calls.at(-1)![0] as File;
+    const data = JSON.parse(await file.text()) as PlanFile;
+    data.plan.days = [{ id: 'dx', label: 'Día A', color: '#22c55e', exercises: [{ id: 'ex', name: 'Curl', sets: 3, reps: '12', allowBW: false }] }];
+    upload(container, data);
+    await screen.findByRole('heading', { name: 'Revisar cambios' });
+    localStorage.setItem('reps-version', '4');
+    await user.click(screen.getByRole('button', { name: 'Aplicar cambios' }));
+    expect(await screen.findByText(/Tus datos son de una versión más nueva de gymdiary/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Revisar cambios' })).toBeTruthy();
+    expect(localStorage.getItem('reps-plans')).toBeNull();
+    localStorage.setItem('reps-version', '3');
+    await user.click(screen.getByRole('button', { name: 'Aplicar cambios' }));
+    expect(await screen.findByText('✓ Plan actualizado')).toBeTruthy();
+    expect(storedPlans().plans).toHaveLength(1);
+    expect(storedPlans().plans[0].days[0].exercises[0].name).toBe('Curl');
+    expect(storedPlans().activePlanId).toBe(storedPlans().plans[0].id);
+    vi.restoreAllMocks();
+  });
+
+  it('Editar con IA sobre un borrador sin ejercicios con nombre lo conserva en memoria sin guardar', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await heading();
+    await user.click(screen.getByRole('button', { name: 'Crear la mía' }));
+    await user.click(screen.getByRole('button', { name: 'Exportar para IA' }));
+    const file = vi.mocked(URL.createObjectURL).mock.calls.at(-1)![0] as File;
+    const data = JSON.parse(await file.text()) as PlanFile;
+    data.plan.days = [{ id: 'dx', label: 'Día A', color: '#22c55e', exercises: [] }];
+    upload(container, data);
+    await user.click(await screen.findByRole('button', { name: 'Aplicar cambios' }));
+    expect(await screen.findByText('✓ Plan actualizado')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Día A/ })).toBeTruthy();
+    expect(localStorage.getItem('reps-plans')).toBeNull();
+    vi.restoreAllMocks();
+  });
+
+  it('Editar con IA sobre un borrador de la primera vez acepta un archivo del plan por defecto', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await heading();
+    await user.click(screen.getByRole('button', { name: 'Crear la mía' }));
+    upload(container, createPlanFile(DEFAULT_PLANS.plans[0], [], new Date()));
+    expect(await screen.findByRole('alertdialog', { name: 'Este plan no está en la app' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Añadir plan' }));
+    expect(await screen.findByText('✓ Plan añadido')).toBeTruthy();
+    expect(storedPlans().plans).toHaveLength(1);
+    expect(storedPlans().plans[0].name).toBe('Full Body');
+    expect(storedPlans().plans[0].id).not.toBe('plan1');
+    expect(storedPlans().activePlanId).toBe(storedPlans().plans[0].id);
   });
 });

@@ -88,6 +88,7 @@ export function Home({ plan, plans, planId, planName, sessions, now = new Date()
   const locale = useLocale();
   const { t } = locale;
   const [chosenId, setChosenId] = useState<string | null>(null);
+  const first = sessions.length === 0;
   const { doneToday, next } = suggestDay(plan, sessions, planId, now);
   const chosen = plan.find(d => d.id === chosenId && d.exercises.length > 0) ?? null;
   const done = chosen ? null : doneToday;
@@ -134,7 +135,7 @@ export function Home({ plan, plans, planId, planName, sessions, now = new Date()
         <section className="hero" style={{ '--accent': hero.color }}>
           <p className="kicker accent">
             {done && <Icon name="check" size={18} strokeWidth={3.5} />}
-            {done ? t.home.done : chosen ? t.home.chosen : t.home.next} · {today}
+            {done ? t.home.done : chosen ? t.home.chosen : first ? t.home.first : t.home.next} · {today}
           </p>
           <h2 className={`hero-title${done ? ' small' : ''}`}>{hero.label}</h2>
           {done && (
@@ -145,6 +146,7 @@ export function Home({ plan, plans, planId, planName, sessions, now = new Date()
               <p className="hero-meta">{dayMeta(sessions, planId, hero, now, locale)}</p>
               <ExerciseList day={hero} plans={plans} planId={planId} sessions={sessions} />
               <button className="btn primary big" onClick={() => onStartWorkout(hero)}>{t.home.start}</button>
+              {first && <p className="page-hint center">{t.home.firstHint}</p>}
             </>
           )}
         </section>

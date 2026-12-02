@@ -1,3 +1,4 @@
+import { defaultPlans } from '../src/data/plan.ts';
 import { expect } from './test.js';
 import { PRIVACY } from './target.js';
 
@@ -53,6 +54,17 @@ export const TEXTS = {
     useHere: 'Usar aquí',
     addDay: 'Añadir día',
     doneToday: /^Hecho hoy/,
+    firstTitle: '¿Cuántos días entrenas?',
+    useRoutine: name => `Usar esta rutina: ${name}`,
+    viewRoutine: name => `Ver ${name}`,
+    routines: 'Rutinas',
+    newPlan: 'Nuevo plan',
+    createOwn: 'Crear la mía',
+    upperLower: 'Torso-Pierna',
+    pushPullLegs: 'Push-Pull-Legs',
+    recommended: 'Recomendada',
+    firstWorkout: /^Tu primer entreno/,
+    firstHint: 'Hoy escribes el peso y las reps. La próxima vez saldrán solos.',
   },
   en: {
     plan: 'Full Body',
@@ -103,6 +115,17 @@ export const TEXTS = {
     useHere: 'Use here',
     addDay: 'Add day',
     doneToday: /^Done today/,
+    firstTitle: 'How many days do you train?',
+    useRoutine: name => `Use this routine: ${name}`,
+    viewRoutine: name => `View ${name}`,
+    routines: 'Routines',
+    newPlan: 'New plan',
+    createOwn: 'Create my own',
+    upperLower: 'Upper/Lower',
+    pushPullLegs: 'Push/Pull/Legs',
+    recommended: 'Recommended',
+    firstWorkout: /^Your first workout/,
+    firstHint: "Today you type the weight and reps. Next time, they'll be filled in for you.",
   },
 };
 
@@ -175,6 +198,8 @@ export const storedData = (lang, extra = {}) => ({
   ...extra,
 });
 
+export const defaultPlanData = lang => ({ 'reps-plans': JSON.stringify(defaultPlans(lang)) });
+
 export const seed = async (page, entries) => {
   await page.evaluate((data) => {
     localStorage.clear();
@@ -184,6 +209,12 @@ export const seed = async (page, entries) => {
 };
 
 export const button = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' });
+
+export const chooseFullBody = async (page, lang) => {
+  const t = TEXTS[lang];
+  await button(page, t.useRoutine(t.plan)).click();
+  await expect(button(page, t.start)).toBeVisible();
+};
 
 export const startDay = async (page, t, label) => {
   const upcoming = button(page, t.startNamed(label));
@@ -237,6 +268,15 @@ export const walkScreens = async (page, lang, visit) => {
   await title(t.update);
   await see('actualizar', 'app');
 
+  await seed(page, { 'reps-version': '3', 'reps-unit': 'kg' });
+  await title(t.firstTitle);
+  await see('primera vez', 'app');
+  await tap(t.viewRoutine(t.upperLower));
+  await title(t.upperLower);
+  await see('una rutina', 'app');
+  await tap(t.routines);
+  await title(t.firstTitle);
+
   await seed(page, storedData(lang));
   await expect(button(page, t.start)).toBeVisible();
   await see('hoy', 'app');
@@ -279,6 +319,11 @@ export const walkScreens = async (page, lang, visit) => {
   await tap(t.plans);
   await title(t.plans);
   await see('planes', 'app');
+  await tap(t.newPlan);
+  await title(t.firstTitle);
+  await see('nuevo plan', 'app');
+  await tap(t.plans);
+  await title(t.plans);
   await tap(t.planMenu(t.plan));
   await seeSheet('menú del plan', 'app');
   await escape();

@@ -1,6 +1,7 @@
 import { devices } from '@playwright/test';
 import { IPHONE, expect, test } from './test.js';
 import { pageUrl } from './target.js';
+import { chooseFullBody } from './screens.js';
 
 const LANGS = [
   {
@@ -102,6 +103,7 @@ const section = (page, ui) => page.getByRole('heading', { level: 3, name: ui.sec
 const open = async (page, { lang, unitButton, ui }) => {
   await page.goto(`./app/${lang}/`);
   if (unitButton) await button(page, unitButton).click();
+  await chooseFullBody(page, lang);
   await expect(button(page, ui.start)).toBeVisible();
 };
 

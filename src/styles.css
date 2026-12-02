@@ -631,6 +631,22 @@ a.seg-btn { display: flex; align-items: center; justify-content: center; text-de
 .data-actions a.btn { text-decoration: none; }
 .data-actions.spaced { margin-top: 12px; }
 
+/* Routines */
+.home-top.routines-top { margin-bottom: 8px; }
+.intro-line { margin-bottom: 16px; font-size: 1rem; color: var(--fg-2); }
+.days-row { display: flex; margin-top: 10px; }
+.days-row .seg-btn { min-height: 48px; font-size: 1.25rem; }
+.routine-cards .plan-card { gap: 8px; padding-block: 12px; }
+.routine-days { font-size: 0.9375rem; color: var(--fg-3); }
+.plan-card-actions .btn.routine-more { flex: none; min-width: 76px; }
+.first-actions { display: flex; gap: 10px; margin-top: 12px; }
+.first-actions .btn { flex: 1; }
+.routine-day { margin-top: 12px; }
+.routine-day .hero-list { margin-top: 8px; }
+.routine-foot { position: sticky; bottom: 0; margin-top: auto; padding: 12px 0 calc(16px + var(--safe-bottom)); background: var(--bg); }
+.routine-foot .btn { width: 100%; }
+.page-hint.center { margin-top: 10px; text-align: center; }
+
 /* Plan editors */
 .list-title { margin: 4px 0; }
 .edit-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
@@ -696,7 +712,7 @@ body:has(.sheet-backdrop) .toast { top: calc(12px + env(safe-area-inset-top, 0px
   .workout { --head: calc(56px + max(44px, var(--rest) * 1.1) + 1.125rem + 20px); }
   .workout-top { flex-wrap: wrap; row-gap: 8px; }
   .workout-clock { order: 1; flex-basis: 100%; }
-  .home-top, .day-row, .summary-head, .index-row, .edit-row, .plan-card-head, .plan-card-actions,
+  .home-top, .day-row, .summary-head, .index-row, .edit-row, .plan-card-head, .plan-card-actions, .first-actions,
   .sheet-actions:not(.stacked), .import-foot, .seg {
     flex-wrap: wrap;
   }

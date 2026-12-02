@@ -1,4 +1,5 @@
 import { expect, test } from './test.js';
+import { chooseFullBody } from './screens.js';
 
 const weight = (page) => page.getByRole('textbox', { name: 'Squat, set 1, weight in pounds' });
 
@@ -13,6 +14,7 @@ test('en inglés pregunta la unidad, entrena en lb y guarda en lb', async ({ pag
   await page.getByRole('button', { name: 'Pounds (lb)' }).click();
   await expect(question).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('reps-unit'))).toBe('lb');
+  await chooseFullBody(page, 'en');
   await page.getByRole('button', { name: 'Start workout' }).click();
   await expect(page.locator('.sets-head').first()).toContainText('lb');
   await weight(page).fill('140');
@@ -34,8 +36,8 @@ test('en inglés pregunta la unidad, entrena en lb y guarda en lb', async ({ pag
 
 test('en español no pregunta la unidad y usa kg', async ({ page }) => {
   await page.goto('./app/es/');
-  await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await chooseFullBody(page, 'es');
   await page.getByRole('button', { name: 'Empezar entreno' }).click();
   await expect(page.locator('.sets-head').first()).toContainText('kg');
   expect(await page.evaluate(() => localStorage.getItem('reps-unit'))).toBeNull();

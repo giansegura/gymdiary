@@ -1,4 +1,5 @@
 import { expect, test } from './test.js';
+import { defaultPlanData } from './screens.js';
 
 const APPS = {
   es: {
@@ -59,11 +60,11 @@ const stored = (page, key) => page.evaluate((name) => JSON.parse(localStorage.ge
 
 const open = async (page, lang, entries) => {
   await page.goto(`./app/${lang}/`);
-  await expect(page.locator('.tabbar, [role=dialog]').first()).toBeVisible();
+  await expect(page.locator('.tabbar, [role=dialog], .days-row').first()).toBeVisible();
   await page.evaluate((data) => {
     localStorage.clear();
     Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value));
-  }, { 'reps-version': '3', 'reps-unit': 'kg', ...entries });
+  }, { 'reps-version': '3', 'reps-unit': 'kg', ...defaultPlanData(lang), ...entries });
   await page.reload();
 };
 

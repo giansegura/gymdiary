@@ -8,6 +8,7 @@ import {
   collectRawData,
   dismissInstallHint,
   hasStoredData,
+  hasCorruptCopy,
   isDataKey,
   isInstallHintDismissed,
   loadData,
@@ -194,6 +195,18 @@ describe('hasStoredData', () => {
   ])('con %s guardados sí', (_, key, value) => {
     localStorage.setItem(key, value);
     expect(hasStoredData()).toBe(true);
+  });
+});
+
+describe('hasCorruptCopy', () => {
+  it('sin copias aparte no hay', () => {
+    localStorage.setItem('reps-plans', JSON.stringify(defaultPlans('es')));
+    expect(hasCorruptCopy()).toBe(false);
+  });
+
+  it.each(['reps-plans-corrupt', 'reps-sessions-corrupt'])('con %s sí', (key) => {
+    localStorage.setItem(key, '[null]');
+    expect(hasCorruptCopy()).toBe(true);
   });
 });
 

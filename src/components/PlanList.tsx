@@ -6,6 +6,7 @@ import { Icon } from './Icon.tsx';
 type Props = {
   plan: Day[];
   planName: string;
+  backLabel?: string;
   onBack: () => void;
   onRename: (name: string) => void;
   onOpenDay: (dayId: string) => void;
@@ -18,6 +19,7 @@ type Props = {
 export function PlanList({
   plan,
   planName,
+  backLabel,
   onBack,
   onRename,
   onOpenDay,
@@ -40,7 +42,7 @@ export function PlanList({
       <header className="page-top">
         <button className="back-btn" onClick={onBack}>
           <Icon name="back" size={20} />
-          {t.planList.back}
+          {backLabel ?? t.planList.back}
         </button>
       </header>
       <h1 className="sr-only">{t.planList.title}</h1>

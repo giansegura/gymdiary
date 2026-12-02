@@ -49,6 +49,9 @@ of websites you haven't opened in a while, but installed apps are exempt.
 
 ## Features
 
+- Three ready routines to start with (Full Body, Upper/Lower and
+  Push/Pull/Legs), with one suggested by how many days a week you train; or
+  build your own.
 - Several training plans, one active at a time.
 - Plans you can duplicate; days and exercises you can edit and reorder.
 - Each workout is pre-filled with the sets you did last time, also after
