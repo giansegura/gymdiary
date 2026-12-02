@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { breadcrumb, pageEntry } from './pages.ts';
-import { breadcrumbSchema, jsonLd, softwareApplicationSchema, websiteSchema } from './schema.ts';
+import { articleSchema, breadcrumbSchema, jsonLd, softwareApplicationSchema, websiteSchema } from './schema.ts';
 
 const SITE = 'https://gymdiary.pages.dev';
 
@@ -46,5 +46,26 @@ describe('breadcrumbSchema', () => {
       { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/en/` },
       { '@type': 'ListItem', position: 2, name: 'App', item: `${SITE}/app/en/` },
     ]);
+  });
+});
+
+describe('articleSchema', () => {
+  it('describe la guía con su idioma, sus fechas y su página', () => {
+    const schema = articleSchema(pageEntry('how-much-to-lift'), 'en', SITE);
+    expect(schema['@type']).toBe('Article');
+    expect(schema.inLanguage).toBe('en');
+    expect(schema.headline).toBe('How much should I lift, and when do I add weight?');
+    expect(schema.datePublished).toBe('2026-12-02');
+    expect(schema.dateModified).toBe('2026-12-02');
+    expect(schema.mainEntityOfPage).toBe(`${SITE}/en/how-much-to-lift/`);
+    expect(schema.image).toBe(`${SITE}/og/en-how-much-to-lift.png`);
+    expect(schema.author).toEqual({ '@type': 'Organization', name: 'gymdiary', url: `${SITE}/` });
+    expect(schema.publisher).toEqual(schema.author);
+  });
+
+  it('no inventa valoraciones', () => {
+    const schema = articleSchema(pageEntry('progressive-overload'), 'es', SITE);
+    expect(schema).not.toHaveProperty('aggregateRating');
+    expect(schema).not.toHaveProperty('review');
   });
 });

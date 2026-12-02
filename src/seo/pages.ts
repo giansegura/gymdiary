@@ -1,5 +1,6 @@
 import { LANGS, PRIVACY_SLUG, type Lang } from '../i18n/langs.ts';
 import { messages, type Messages } from '../i18n/messages.ts';
+import { GUIDE_PUBLISHED } from '../guides/guides.ts';
 import { escapeXml } from '../lib/xml.ts';
 
 export type PageText = { name: string; title: string; description: string; headline: string };
@@ -10,6 +11,7 @@ export type SitePage = {
   chooser?: { path: string; label: (m: Messages) => string };
   parent?: string;
   home?: true;
+  article?: { published: string; modified: string };
   text: (m: Messages) => PageText;
 };
 
@@ -57,6 +59,34 @@ export const PAGES = [
       headline: m.pages.privacy.headline,
     }),
   },
+  {
+    id: 'how-much-to-lift',
+    parent: 'landing',
+    paths: { es: 'es/cuanto-peso-levantar/', en: 'en/how-much-to-lift/' },
+    article: { published: GUIDE_PUBLISHED, modified: GUIDE_PUBLISHED },
+    text: m => m.pages.howMuchToLift,
+  },
+  {
+    id: 'log-template',
+    parent: 'landing',
+    paths: { es: 'es/plantilla-entrenamiento/', en: 'en/workout-log-template/' },
+    article: { published: GUIDE_PUBLISHED, modified: GUIDE_PUBLISHED },
+    text: m => m.pages.logTemplate,
+  },
+  {
+    id: 'progressive-overload',
+    parent: 'landing',
+    paths: { es: 'es/sobrecarga-progresiva/', en: 'en/progressive-overload/' },
+    article: { published: GUIDE_PUBLISHED, modified: GUIDE_PUBLISHED },
+    text: m => m.pages.progressiveOverload,
+  },
+  {
+    id: 'track-workouts',
+    parent: 'landing',
+    paths: { es: 'es/como-registrar-entrenamientos/', en: 'en/how-to-track-workouts/' },
+    article: { published: GUIDE_PUBLISHED, modified: GUIDE_PUBLISHED },
+    text: m => m.pages.trackWorkouts,
+  },
 ] as const satisfies readonly SitePage[];
 
 export type PageId = (typeof PAGES)[number]['id'];
@@ -77,6 +107,8 @@ export const pagePath = (entry: SitePage, lang?: Lang) => {
   if (path === undefined) throw new Error(`Page "${entry.id}" has no path for ${lang ?? 'its chooser'}`);
   return path;
 };
+
+export const pageHref = (id: PageId, lang: Lang) => `${import.meta.env.BASE_URL}${pagePath(pageEntry(id), lang)}`;
 
 export const pageText = (entry: SitePage, lang?: Lang): PageText => {
   if (lang) return entry.text(messages[lang]);

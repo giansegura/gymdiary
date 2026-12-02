@@ -1,5 +1,5 @@
 import { expect, test } from './test.js';
-import { BASE, PRIVACY, pageUrl } from './target.js';
+import { BASE, GUIDE_PATHS, PRIVACY, pageUrl } from './target.js';
 import { chooseFullBody } from './screens.js';
 
 test('la landing explica gymdiary y lleva a la app', async ({ page }) => {
@@ -66,7 +66,7 @@ for (const lang of ['es', 'en']) {
 test.describe('con la pantalla de un móvil', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  for (const [name, path] of [['la portada en es', 'es/'], ['la portada en en', 'en/'], ['la política en es', PRIVACY.es], ['la política en en', PRIVACY.en]]) {
+  for (const [name, path] of [['la portada en es', 'es/'], ['la portada en en', 'en/'], ['la política en es', PRIVACY.es], ['la política en en', PRIVACY.en], ...GUIDE_PATHS.map((path) => [`la guía ${path}`, path])]) {
     test(`${name} no se mueve cuando las fuentes llegan tarde`, async ({ page }) => {
       let release;
       const released = new Promise((resolve) => { release = resolve; });
@@ -195,10 +195,11 @@ for (const lang of ['es', 'en']) {
   });
 }
 
-test('el service worker no guarda la portada ni la política', async ({ page }) => {
+test('el service worker no guarda la portada, la política ni las guías', async ({ page }) => {
   const sw = await (await page.request.get('sw.js')).text();
   expect(sw).not.toMatch(/privacidad|privacy/);
-  for (const path of ['es/', PRIVACY.es]) {
+  expect(sw).not.toMatch(/cuanto-peso|sobrecarga|registrar|plantilla|how-much|overload|track-workouts|workout-log|xlsx/);
+  for (const path of ['es/', PRIVACY.es, ...GUIDE_PATHS]) {
     await page.goto(`./${path}`);
     const sheets = await page.locator('link[rel=stylesheet]').evaluateAll(links => links.map(link => new URL(link.href).pathname));
     expect(sheets.length, path).toBeGreaterThan(0);
@@ -217,7 +218,7 @@ test('una dirección que no existe responde 404 y enlaza las portadas', async ({
 });
 
 test('ninguna página publicada pide no indexar', async ({ page }) => {
-  for (const path of ['', 'es/', 'en/', PRIVACY.es, PRIVACY.en, 'app/', 'app/es/', 'app/en/']) {
+  for (const path of ['', 'es/', 'en/', PRIVACY.es, PRIVACY.en, ...GUIDE_PATHS, 'app/', 'app/es/', 'app/en/']) {
     const response = await page.goto(`./${path}`);
     expect(response.headers()['x-robots-tag'], path).toBeUndefined();
     await expect(page.locator('meta[name="robots"]'), path).toHaveCount(0);

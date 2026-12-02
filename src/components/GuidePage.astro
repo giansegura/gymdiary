@@ -1,0 +1,53 @@
+---
+import '../landing/landing.css';
+import Page from '../layouts/Page.astro';
+import LandingFonts from './LandingFonts.astro';
+import SaveLang from './SaveLang.astro';
+import SiteHeader from './SiteHeader.astro';
+import UpdatedDate from './UpdatedDate.astro';
+import { GUIDE_PUBLISHED, RELATED, type GuideId } from '../guides/guides.ts';
+import { appPath, type Lang } from '../i18n/langs.ts';
+import { messages } from '../i18n/messages.ts';
+import { pageEntry, pageHref, pageText } from '../seo/pages.ts';
+
+type Props = { id: GuideId; lang: Lang };
+
+const { id, lang } = Astro.props;
+const entry = pageEntry(id);
+const t = messages[lang].pages;
+const text = pageText(entry, lang);
+const appText = t.guide.appText[id];
+---
+<Page page={id} lang={lang} themeColor="#ecebe7">
+  <Fragment slot="head">
+    <LandingFonts />
+  </Fragment>
+  <div class="page">
+    <SiteHeader lang={lang} page={id} />
+
+    <main class="guide">
+      <h1 class="section-title">{text.headline}</h1>
+      <UpdatedDate lang={lang} label={t.guide.updated} iso={GUIDE_PUBLISHED} />
+      <slot name="top" />
+      <div class="guide-body">
+        <slot />
+      </div>
+
+      <aside class="guide-app">
+        <h2 class="policy-title">{t.guide.appTitle}</h2>
+        <p>{appText}</p>
+        <a class="cta" href={appPath(lang)}>{t.guide.appCta}</a>
+      </aside>
+
+      <nav class="guide-related" aria-label={t.guide.related}>
+        <h2 class="policy-title">{t.guide.related}</h2>
+        <ul class="policy-links">
+          {RELATED[id].map(related => (
+            <li><a href={pageHref(related, lang)}>{pageText(pageEntry(related), lang).name}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </main>
+  </div>
+  <SaveLang />
+</Page>

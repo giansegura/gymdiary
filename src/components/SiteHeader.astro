@@ -1,0 +1,18 @@
+---
+import { LANG_NAMES, appPath, landingPath, otherLang, type Lang } from '../i18n/langs.ts';
+import { messages } from '../i18n/messages.ts';
+import { pageHref, type PageId } from '../seo/pages.ts';
+
+type Props = { lang: Lang; page: PageId };
+
+const { lang, page } = Astro.props;
+const other = otherLang(lang);
+const landing = messages[lang].landing;
+---
+<header class="top">
+  <a class="logo" href={landingPath(lang)} translate="no">{messages[lang].meta.appTitle}</a>
+  <nav class="nav" aria-label={landing.navLabel}>
+    <a class="nav-lang" href={pageHref(page, other)} lang={other} hreflang={other} data-save-lang={other}>{LANG_NAMES[other]}</a>
+    <a class="nav-cta" href={appPath(lang)}>{landing.navOpen}</a>
+  </nav>
+</header>
