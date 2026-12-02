@@ -3,7 +3,7 @@ Túmbate con los ojos justo debajo de la barra, agárrala con las manos algo má
 ## Antes de empezar
 
 - **Altura de los soportes.** Con la espalda en el banco, debes poder sacar la barra con los brazos casi estirados sin despegar los hombros del banco. Si para alcanzarla tienes que estirarte, bájala un punto.
-- **Seguridad.** Usa un rack con topes a la altura del pecho o pide a alguien que te vigile y te ayude a devolver la barra. Si entrenas solo y no tienes topes, no llegues al fallo: deja repeticiones en reserva o cambia a mancuernas.
+- **Seguridad.** Usa un rack con topes a la altura del pecho o pide a alguien que te vigile y te ayude a devolver la barra. Si entrenas solo y no tienes topes, no hagas press con barra: cambia a mancuernas u otro ejercicio de empuje.
 - **Calentamiento.** Haz algunas series con la barra sola y sube el peso poco a poco hasta tu serie de trabajo. Cómo elegir ese peso está en [cuánto peso levantar](../cuanto-peso-levantar/).
 
 ## Press banca, paso a paso
@@ -22,11 +22,11 @@ Túmbate con los ojos justo debajo de la barra, agárrala con las manos algo má
 - **Levantar los glúteos del banco** para ganar impulso. Si te pasa, puede ser señal de que llevas demasiado peso.
 - **Agarre sin pulgar.** Con el pulgar al mismo lado que los demás dedos, la barra puede resbalar de la mano. Rodéala siempre.
 - **Muñecas dobladas hacia atrás.** La barra debe descansar sobre el antebrazo, en línea con él, y no colgar de la mano.
-- **Sacar la barra sin topes ni ayuda.** Si la barra se queda atascada sobre el pecho y estás solo, no tienes cómo apartarla. Cuando no tengas dónde dejarla, elige otro ejercicio.
+- **Sacar la barra sin topes ni ayuda.** Si la barra se queda atascada sobre el pecho y estás solo, no tienes cómo apartarla. Si no tienes topes ni quien te ayude, cambia a mancuernas u otro ejercicio.
 
 ## Variantes
 
-- **Con mancuernas.** Cada brazo trabaja por su lado y el recorrido puede ser algo mayor. Se colocan apoyadas en los muslos antes de tumbarte.
+- **Con mancuernas.** Cada brazo trabaja por su lado y el recorrido puede ser algo mayor. Se colocan apoyadas en los muslos antes de tumbarte. Es la alternativa a la barra cuando entrenas solo y sin topes.
 - **Press inclinado.** Es otro ángulo de empuje, con el respaldo del banco inclinado. En gymdiary lo tienes como «Press inclinado».
 - **Agarre cerrado.** Con las manos a la anchura de los hombros, los codos quedan más pegados al cuerpo. Se usa para dar más trabajo al tríceps.
 
