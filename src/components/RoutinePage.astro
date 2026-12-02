@@ -4,17 +4,16 @@ import Page from '../layouts/Page.astro';
 import LandingFonts from './LandingFonts.astro';
 import SaveLang from './SaveLang.astro';
 import SiteHeader from './SiteHeader.astro';
-import { ROUTINE_PAGES, routinePageId, routinePagePath } from '../data/routinePages.ts';
+import { ROUTINE_PAGES, routinePageId } from '../data/routinePages.ts';
 import { routinePlan, type RoutineId } from '../data/routines.ts';
 import type { Lang } from '../i18n/langs.ts';
 import { messages } from '../i18n/messages.ts';
 import { routineHref } from '../lib/routineLink.ts';
-import { pageEntry, pageText } from '../seo/pages.ts';
+import { pageEntry, pageHref, pageText } from '../seo/pages.ts';
 
 type Props = { lang: Lang; routine: RoutineId };
 
 const { lang, routine } = Astro.props;
-const base = import.meta.env.BASE_URL;
 const m = messages[lang];
 const t = m.routinePages;
 const copy = t.pages[routine];
@@ -22,7 +21,7 @@ const plan = routinePlan(routine, lang);
 const useHref = routineHref(lang, routine);
 const others = ROUTINE_PAGES.filter(page => page.routine !== routine).map(({ routine: id }) => ({
   id,
-  href: `${base}${routinePagePath(id, lang)}`,
+  href: pageHref(routinePageId(id), lang),
   name: pageText(pageEntry(routinePageId(id)), lang).name,
   summary: t.pages[id].summary,
 }));
