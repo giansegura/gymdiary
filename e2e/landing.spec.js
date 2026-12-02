@@ -303,6 +303,20 @@ test.describe('la alternativa a Hevy y Strong', () => {
   });
 });
 
+test('cada página de la web enlaza «¿Echas algo en falta?» a una incidencia nueva', async ({ page }) => {
+  const texts = { es: ['¿Echas algo en falta?', 'Echo en falta: '], en: ['Missing something?', 'Missing: '] };
+  for (const path of ['es/', 'en/', PRIVACY.es, PRIVACY.en, ...CALCULATOR_PATHS, ...GUIDE_PATHS, ALTERNATIVE]) {
+    const [name, title] = texts[path.slice(0, 2)];
+    await page.goto(`./${path}`);
+    const link = page.locator('footer').getByRole('link', { name, exact: true });
+    await expect(link, path).toHaveCount(1);
+    await expect(link, path).toBeVisible();
+    const url = new URL(await link.getAttribute('href'));
+    expect(url.pathname, path).toBe('/GianSegura/reps/issues/new');
+    expect(url.searchParams.get('title'), path).toBe(title);
+  }
+});
+
 test('una dirección que no existe responde 404 y enlaza las portadas', async ({ page }) => {
   const response = await page.goto('./no-existe/');
   expect(response.status()).toBe(404);

@@ -618,6 +618,13 @@ export const es = {
     privacyLink: 'Qué se guarda y dónde →',
     footer: 'Gratis y de código abierto · licencia MIT',
   },
+  feedback: {
+    title: 'Sugerencias',
+    link: '¿Echas algo en falta?',
+    appText: 'Te lleva a GitHub para abrir una incidencia. Hace falta una cuenta, y lo que escribas allí es público.',
+    issueTitle: 'Echo en falta: ',
+    issueBody: '¿Qué echas en falta y para qué lo usarías?\n\n',
+  },
   privacy: {
     metaTitle: 'Privacidad · gymdiary',
     metaDescription: 'Qué guarda gymdiary y dónde: todo se queda en tu navegador. Sin cuentas, sin cookies y sin analítica.',
