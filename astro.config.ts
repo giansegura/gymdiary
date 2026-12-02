@@ -121,6 +121,7 @@ export default defineConfig({
           'es/**',
           'en/**',
           'sitemap.xml',
+          'og/**',
           'screenshots/**',
           'splash/**',
           'assets/landing-*',

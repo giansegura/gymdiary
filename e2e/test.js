@@ -4,6 +4,8 @@ const { userAgent, viewport, hasTouch } = devices['iPhone 13'];
 
 export const IPHONE = { userAgent, viewport, hasTouch };
 
+export const pngSize = (file) => ({ width: file.readUInt32BE(16), height: file.readUInt32BE(20) });
+
 const isExternal = (url, origins) => {
   const target = new URL(url);
   return (target.protocol === 'http:' || target.protocol === 'https:') && !origins.includes(target.origin);

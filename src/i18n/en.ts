@@ -488,8 +488,12 @@ export const en: Messages = {
   notFound: {
     title: 'Page not found',
     text: "This address doesn't exist on gymdiary.",
-    home: 'Go to the home page',
-    app: 'Open the app',
+  },
+  pages: {
+    linksLabel: 'gymdiary pages',
+    landing: { name: 'Home', chooser: 'Log what you lift' },
+    app: { name: 'App', title: 'gymdiary · App to log your sets', headline: 'Your sets, with what you lifted last time', chooser: 'Open the app' },
+    privacy: { name: 'Privacy', headline: 'What you log stays on your device' },
   },
   landing: {
     navLabel: 'Main',
@@ -539,7 +543,6 @@ export const en: Messages = {
     closingTitle: 'Your next set, already logged.',
     closingCta: 'Open gymdiary →',
     privacyLink: "What's stored and where →",
-    footerPrivacy: 'Privacy',
     footer: 'Free and open source · MIT license',
   },
   privacy: {

@@ -195,6 +195,7 @@ test.describe('desde la dirección antigua', () => {
         const link = await readyLink(page, lang);
         await page.keyboard.press('Tab');
         await page.keyboard.press('Tab');
+        await page.keyboard.press('Tab');
         await expect(link).toBeFocused();
         await page.keyboard.press('Enter');
         await arrived(page, lang);

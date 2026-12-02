@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleContext } from '../i18n/context.ts';
 import { messages } from '../i18n/messages.ts';
 import { Routines } from './Routines.tsx';
@@ -18,6 +18,10 @@ const props = (extra: Partial<ComponentProps<typeof Routines>> = {}): ComponentP
 });
 
 const renderRoutines = (extra: Partial<ComponentProps<typeof Routines>> = {}) => render(<Routines {...props(extra)} />);
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const cards = () => screen.getAllByRole('region').map(card => card.getAttribute('aria-label'));
 
@@ -97,6 +101,30 @@ describe('Routines · primera vez', () => {
   it('enseña el aviso que llega, solo en la primera vez', () => {
     renderRoutines({ notice: <p>Nos mudamos</p> });
     expect(screen.getByText('Nos mudamos')).toBeTruthy();
+  });
+});
+
+describe('Routines · marca', () => {
+  it('en el navegador es un enlace a la portada', () => {
+    renderRoutines();
+    expect(screen.getByRole('link', { name: 'gymdiary' }).getAttribute('href')).toBe('/es/');
+  });
+
+  it('en inglés lleva a /en/', () => {
+    render(
+      <LocaleContext.Provider value={{ lang: 'en', unit: 'kg', t: messages.en }}>
+        <Routines {...props()} />
+      </LocaleContext.Provider>,
+    );
+    expect(screen.getByRole('link', { name: 'gymdiary' }).getAttribute('href')).toBe('/en/');
+  });
+
+  it('en la app instalada no es un enlace', () => {
+    const original = window.matchMedia.bind(window);
+    vi.spyOn(window, 'matchMedia').mockImplementation(query => (query === '(display-mode: standalone)' ? { ...original(query), matches: true } : original(query)));
+    renderRoutines();
+    expect(screen.queryByRole('link', { name: 'gymdiary' })).toBeNull();
+    expect(screen.getByText('gymdiary').tagName).toBe('P');
   });
 });
 

@@ -1,0 +1,45 @@
+---
+import SeoHead from '../components/SeoHead.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { LANGS, type Lang } from '../i18n/langs.ts';
+import { messages } from '../i18n/messages.ts';
+import { pageEntry, pageText, type PageId } from '../seo/pages.ts';
+
+type Props = { page: PageId | 'not-found'; lang?: Lang; themeColor: string; viewport?: string; footer?: boolean };
+
+const {
+  page,
+  lang,
+  themeColor,
+  viewport = 'width=device-width, initial-scale=1.0, viewport-fit=cover',
+  footer = lang !== undefined,
+} = Astro.props;
+const base = import.meta.env.BASE_URL;
+const entry = page === 'not-found' ? undefined : pageEntry(page);
+const notFound = LANGS.map(code => messages[code].notFound);
+const text = entry
+  ? pageText(entry, lang)
+  : {
+      title: notFound.map(item => item.title).join(' · '),
+      description: notFound.map(item => item.text).join(' '),
+    };
+const htmlLang = lang ?? (entry ? 'en' : 'es');
+---
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content={viewport} />
+    <meta name="theme-color" content={themeColor} />
+    <slot name="head" />
+    <title>{text.title}</title>
+    <meta name="description" content={text.description} />
+    <link rel="icon" href={`${base}icon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon-180x180.png`} />
+    {entry && <SeoHead entry={entry} lang={lang} />}
+  </head>
+  <body>
+    <slot />
+    {footer && lang && page !== 'not-found' && <SiteFooter lang={lang} page={page} />}
+  </body>
+</html>

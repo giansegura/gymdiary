@@ -1,0 +1,135 @@
+import { LANGS, PRIVACY_SLUG, type Lang } from '../i18n/langs.ts';
+import { messages, type Messages } from '../i18n/messages.ts';
+import { escapeXml } from '../lib/xml.ts';
+
+export type PageText = { name: string; title: string; description: string; headline: string };
+
+export type SitePage = {
+  id: string;
+  paths: Partial<Record<Lang, string>>;
+  chooser?: { path: string; label: (m: Messages) => string };
+  parent?: string;
+  home?: true;
+  text: (m: Messages) => PageText;
+};
+
+export type Alternate = { hreflang: string; href: string };
+
+export type Crumb = { name: string; url: string };
+
+export type PublishedPage = { entry: SitePage; lang?: Lang; path: string };
+
+export const BRAND = messages.es.meta.appTitle;
+
+export const PAGES = [
+  {
+    id: 'landing',
+    home: true,
+    paths: { es: 'es/', en: 'en/' },
+    chooser: { path: '', label: m => m.pages.landing.chooser },
+    text: m => ({
+      name: m.pages.landing.name,
+      title: m.meta.landingTitle,
+      description: m.meta.landingDescription,
+      headline: m.landing.heroTitle,
+    }),
+  },
+  {
+    id: 'app',
+    parent: 'landing',
+    paths: { es: 'app/es/', en: 'app/en/' },
+    chooser: { path: 'app/', label: m => m.pages.app.chooser },
+    text: m => ({
+      name: m.pages.app.name,
+      title: m.pages.app.title,
+      description: m.meta.appDescription,
+      headline: m.pages.app.headline,
+    }),
+  },
+  {
+    id: 'privacy',
+    parent: 'landing',
+    paths: { es: `es/${PRIVACY_SLUG.es}/`, en: `en/${PRIVACY_SLUG.en}/` },
+    text: m => ({
+      name: m.pages.privacy.name,
+      title: m.privacy.metaTitle,
+      description: m.privacy.metaDescription,
+      headline: m.pages.privacy.headline,
+    }),
+  },
+] as const satisfies readonly SitePage[];
+
+export type PageId = (typeof PAGES)[number]['id'];
+
+export const absoluteUrl = (path: string, site: string | URL) =>
+  new URL(`${import.meta.env.BASE_URL}${path}`, site).href;
+
+export const pageEntry = (id: string): SitePage => {
+  const entry = PAGES.find(page => page.id === id);
+  if (!entry) throw new Error(`Unknown page "${id}"`);
+  return entry;
+};
+
+export const pageLangs = (entry: SitePage) => LANGS.filter(lang => entry.paths[lang] !== undefined);
+
+export const pagePath = (entry: SitePage, lang?: Lang) => {
+  const path = lang ? entry.paths[lang] : entry.chooser?.path;
+  if (path === undefined) throw new Error(`Page "${entry.id}" has no path for ${lang ?? 'its chooser'}`);
+  return path;
+};
+
+export const pageText = (entry: SitePage, lang?: Lang): PageText => {
+  if (lang) return entry.text(messages[lang]);
+  const langs = pageLangs(entry);
+  const texts = langs.map(code => entry.text(messages[code]));
+  const { chooser } = entry;
+  const labels = chooser ? langs.map(code => chooser.label(messages[code])) : [];
+  return {
+    name: texts[0].name,
+    title: [BRAND, ...labels].join(' · '),
+    description: texts.map(text => text.description).join(' '),
+    headline: labels.join(' / '),
+  };
+};
+
+export const X_DEFAULT_LANG: Lang = 'en';
+
+const xDefaultPath = (entry: SitePage) => entry.chooser?.path ?? entry.paths[X_DEFAULT_LANG];
+
+export const alternates = (entry: SitePage, site: string | URL): Alternate[] => {
+  const xDefault = xDefaultPath(entry);
+  return [
+    ...pageLangs(entry).map(lang => ({ hreflang: lang, href: absoluteUrl(pagePath(entry, lang), site) })),
+    ...(xDefault === undefined ? [] : [{ hreflang: 'x-default', href: absoluteUrl(xDefault, site) }]),
+  ];
+};
+
+export const breadcrumb = (entry: SitePage, lang: Lang, site: string | URL): Crumb[] => {
+  const chain: SitePage[] = [];
+  for (let current: SitePage | undefined = entry; current; current = current.parent ? pageEntry(current.parent) : undefined) {
+    chain.unshift(current);
+  }
+  return chain.map(page => ({ name: pageText(page, lang).name, url: absoluteUrl(pagePath(page, lang), site) }));
+};
+
+export const shareImageName = (path: string) => path.replace(/\/$/, '').replaceAll('/', '-') || 'index';
+
+export const shareImageUrl = (path: string, site: string | URL) => absoluteUrl(`og/${shareImageName(path)}.png`, site);
+
+export const publishedPages = (pages: readonly SitePage[] = PAGES): PublishedPage[] =>
+  pages.flatMap(entry => [
+    ...pageLangs(entry).map(lang => ({ entry, lang, path: pagePath(entry, lang) })),
+    ...(entry.chooser ? [{ entry, path: entry.chooser.path }] : []),
+  ]);
+
+export const sitemapXml = (site: string | URL, pages: readonly SitePage[] = PAGES) => {
+  const urls = pages.flatMap(entry => {
+    const links = alternates(entry, site)
+      .map(({ hreflang, href }) => `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${escapeXml(href)}"/>`)
+      .join('\n');
+    return pageLangs(entry).map(
+      lang => `  <url>\n    <loc>${escapeXml(absoluteUrl(pagePath(entry, lang), site))}</loc>\n${links}\n  </url>`,
+    );
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
+};

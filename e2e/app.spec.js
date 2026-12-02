@@ -1,8 +1,8 @@
-import { IPHONE, expect, test } from './test.js';
+import { IPHONE, expect, pngSize, test } from './test.js';
 import { BASE, pageUrl } from './target.js';
 import { TEXTS, button, chooseFullBody, defaultPlanData } from './screens.js';
 
-const pngSize = (file) => ({ width: file.readUInt32BE(16), height: file.readUInt32BE(20) });
+const APP_TITLE = { es: 'gymdiary · App para apuntar tus series', en: 'gymdiary · App to log your sets' };
 
 const getPng = async (page, url) => {
   const response = await page.request.get(url);
@@ -16,11 +16,12 @@ for (const lang of ['es', 'en']) {
     const t = TEXTS[lang];
     await page.goto(`./app/${lang}/`);
     if (lang === 'en') await button(page, 'Kilograms (kg)').click();
-    await expect(page).toHaveTitle('gymdiary');
+    await expect(page).toHaveTitle(APP_TITLE[lang]);
     const cards = page.locator('section.plan-card');
     await expect(page.locator('.brand')).toHaveText('gymdiary');
     await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'gymdiary');
     await expect(page.getByRole('heading', { level: 1, name: t.firstTitle, exact: true })).toBeVisible();
+    await expect(page.locator('a.brand')).toHaveAttribute('href', `${BASE}${lang}/`);
     await expect(button(page, '3')).toHaveAttribute('aria-pressed', 'true');
     await expect(cards).toHaveCount(3);
     await expect(cards.first()).toContainText(t.plan);
@@ -43,6 +44,21 @@ for (const lang of ['es', 'en']) {
     await expect(page.getByText(t.firstWorkout)).toBeVisible();
   });
 }
+
+test('sin datos, la marca no se pinta sola antes de la pantalla de primera vez', async ({ page }) => {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.addInitScript(() => {
+    window.brandAlone = false;
+    new MutationObserver(() => {
+      const root = document.getElementById('root');
+      if (root?.querySelector('.brand') && !root.querySelector('h1')) window.brandAlone = true;
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('./app/es/');
+  await expect(page.getByRole('heading', { level: 1, name: TEXTS.es.firstTitle, exact: true })).toBeVisible();
+  expect(await page.evaluate(() => window.brandAlone)).toBe(false);
+});
 
 test('Nuevo plan abre las rutinas con la vuelta a Planes y Crear la mía no guarda nada hasta tener un ejercicio con nombre', async ({ page }) => {
   const t = TEXTS.es;

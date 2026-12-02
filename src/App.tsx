@@ -80,6 +80,7 @@ import { RoutineView } from './components/RoutineView.tsx';
 import { Routines } from './components/Routines.tsx';
 import { TabBar, type View } from './components/TabBar.tsx';
 import { Toast } from './components/Toast.tsx';
+import { Brand } from './components/Brand.tsx';
 import { UnitSheet } from './components/UnitSheet.tsx';
 import { UpdateRequired } from './components/UpdateRequired.tsx';
 import { useBack } from './components/useBack.ts';
@@ -194,6 +195,7 @@ export default function App({ lang = 'es' }: Props) {
   const [planImport, setPlanImport] = useState<{ plan: Plan; diff: PlanDiff } | null>(null);
   const [question, setQuestion] = useState<{ options: ConfirmOptions; resolve: (value: boolean) => void } | null>(null);
   const [unitQuestion, setUnitQuestion] = useState<((unit: Unit) => void) | null>(null);
+  const [unitAsked, setUnitAsked] = useState(false);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState<Error | null>(null);
   const [newerData, setNewerData] = useState(false);
@@ -219,7 +221,10 @@ export default function App({ lang = 'es' }: Props) {
     setQuestion(null);
   };
 
-  const pickUnit = () => new Promise<Unit>((resolve) => setUnitQuestion(() => resolve));
+  const pickUnit = () => new Promise<Unit>((resolve) => {
+    setUnitAsked(true);
+    setUnitQuestion(() => resolve);
+  });
 
   const chooseUnit = (chosen: Unit) => {
     saveUnit(chosen);
@@ -770,7 +775,13 @@ export default function App({ lang = 'es' }: Props) {
   if (!ready) {
     return (
       <LocaleContext.Provider value={{ ...locale, t }}>
-        <main className="app" />
+        <main className="app">
+          {unitAsked && (
+            <header className="home-top">
+              <Brand />
+            </header>
+          )}
+        </main>
         {unitSheet}
         {confirmSheet}
       </LocaleContext.Provider>

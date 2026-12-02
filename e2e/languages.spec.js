@@ -125,17 +125,23 @@ for (const [lang, title, description] of [
   });
 }
 
-test('el sitemap lista las portadas y las políticas con sus alternativas', async ({ page }) => {
+test('el sitemap lista las páginas de contenido con sus alternativas', async ({ page }) => {
   const response = await page.request.get('sitemap.xml');
   expect(response.status()).toBe(200);
   const xml = await response.text();
-  for (const lang of ['es', 'en']) {
-    expect(xml).toContain(`<loc>${siteUrl(`${lang}/`)}</loc>`);
-    expect(xml).toContain(`hreflang="${lang}" href="${siteUrl(`${lang}/`)}"`);
-    expect(xml).toContain(`<loc>${siteUrl(PRIVACY[lang])}</loc>`);
-    expect(xml).toContain(`hreflang="${lang}" href="${siteUrl(PRIVACY[lang])}"`);
+  const groups = [
+    [{ es: 'es/', en: 'en/' }, ''],
+    [{ es: 'app/es/', en: 'app/en/' }, 'app/'],
+    [PRIVACY, PRIVACY.en],
+  ];
+  for (const [paths, xDefault] of groups) {
+    for (const lang of ['es', 'en']) {
+      expect(xml).toContain(`<loc>${siteUrl(paths[lang])}</loc>`);
+      expect(xml).toContain(`hreflang="${lang}" href="${siteUrl(paths[lang])}"`);
+    }
+    expect(xml).toContain(`hreflang="x-default" href="${siteUrl(xDefault)}"`);
   }
-  expect(xml).toContain(`hreflang="x-default" href="${siteUrl()}"`);
-  expect(xml).toContain(`hreflang="x-default" href="${siteUrl(PRIVACY.en)}"`);
-  expect(xml.match(/<url>/g)).toHaveLength(4);
+  expect(xml.match(/<url>/g)).toHaveLength(6);
+  expect(xml).not.toContain(`<loc>${siteUrl()}</loc>`);
+  expect(xml).not.toContain(`<loc>${siteUrl('app/')}</loc>`);
 });

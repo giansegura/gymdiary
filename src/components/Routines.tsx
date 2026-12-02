@@ -2,6 +2,7 @@ import { useRef, type ChangeEvent, type ReactNode } from 'react';
 import { routineOrder, routinePlan, recommendedRoutine, type RoutineId } from '../data/routines.ts';
 import { useLocale } from '../i18n/context.ts';
 import { BreakableName } from './BreakableName.tsx';
+import { Brand } from './Brand.tsx';
 import { Icon } from './Icon.tsx';
 import { Segmented } from './Segmented.tsx';
 
@@ -35,7 +36,7 @@ export const Routines = ({ from, days, onDaysChange, notice, onUse, onView, onCr
     <>
       {first ? (
         <header className="home-top routines-top">
-          <p className="brand" translate="no">{t.meta.appTitle}</p>
+          <Brand />
         </header>
       ) : (
         <header className="page-top">

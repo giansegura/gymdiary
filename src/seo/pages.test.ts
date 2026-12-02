@@ -1,0 +1,165 @@
+import { describe, expect, it } from 'vitest';
+import { LANGS, privacyPath } from '../i18n/langs.ts';
+import {
+  PAGES,
+  alternates,
+  breadcrumb,
+  pageEntry,
+  pagePath,
+  pageText,
+  publishedPages,
+  shareImageName,
+  sitemapXml,
+  type SitePage,
+} from './pages.ts';
+
+const SITE = 'https://gymdiary.pages.dev';
+
+const onlySpanish: SitePage = {
+  id: 'solo',
+  paths: { es: 'solo/es/' },
+  text: () => ({ name: 'Solo', title: 'Solo', description: 'x', headline: 'x' }),
+};
+
+const fake: SitePage = {
+  id: 'fake',
+  paths: { en: 'fake&co/en/' },
+  text: () => ({ name: 'Fake', title: 'Fake', description: 'x', headline: 'x' }),
+};
+
+describe('registro de páginas', () => {
+  it('los ids no se repiten y cada padre existe', () => {
+    const ids = PAGES.map(entry => entry.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    PAGES.forEach(entry => {
+      if ('parent' in entry) expect(ids).toContain(entry.parent);
+    });
+  });
+
+  it('las rutas acaban en barra y no se repiten', () => {
+    const paths = publishedPages().map(({ path }) => path);
+    paths.forEach(path => expect(path === '' || path.endsWith('/')).toBe(true));
+    expect(new Set(paths).size).toBe(paths.length);
+  });
+
+  it('una entrada que no existe da error', () => {
+    expect(() => pageEntry('no-existe')).toThrow();
+  });
+
+  it('ningún titular es tan largo que la imagen para compartir lo recorte', () => {
+    publishedPages().forEach(({ entry, lang }) => {
+      expect(pageText(entry, lang).headline.length).toBeLessThanOrEqual(80);
+    });
+  });
+
+  it('títulos y descripciones son distintos entre páginas, idiomas y selectores', () => {
+    const texts = publishedPages().map(({ entry, lang }) => pageText(entry, lang));
+    const titles = texts.map(text => text.title);
+    const descriptions = texts.map(text => text.description);
+    expect(new Set(titles).size).toBe(titles.length);
+    expect(new Set(descriptions).size).toBe(descriptions.length);
+  });
+});
+
+describe('alternates', () => {
+  it('la portada da es, en y x-default con direcciones absolutas', () => {
+    expect(alternates(pageEntry('landing'), SITE)).toEqual([
+      { hreflang: 'es', href: `${SITE}/es/` },
+      { hreflang: 'en', href: `${SITE}/en/` },
+      { hreflang: 'x-default', href: `${SITE}/` },
+    ]);
+  });
+
+  it('la app apunta su x-default al selector de la app', () => {
+    expect(alternates(pageEntry('app'), SITE).at(-1)).toEqual({ hreflang: 'x-default', href: `${SITE}/app/` });
+  });
+
+  it('una página sin selector apunta su x-default a su versión en inglés', () => {
+    expect(alternates(fake, SITE)).toEqual([
+      { hreflang: 'en', href: `${SITE}/fake&co/en/` },
+      { hreflang: 'x-default', href: `${SITE}/fake&co/en/` },
+    ]);
+  });
+
+  it('una página sin selector ni versión en inglés no da x-default', () => {
+    expect(alternates(onlySpanish, SITE)).toEqual([{ hreflang: 'es', href: `${SITE}/solo/es/` }]);
+  });
+
+  it('la política da es, en y x-default hacia el inglés', () => {
+    expect(alternates(pageEntry('privacy'), SITE)).toEqual([
+      { hreflang: 'es', href: `${SITE}/es/privacidad/` },
+      { hreflang: 'en', href: `${SITE}/en/privacy/` },
+      { hreflang: 'x-default', href: `${SITE}/en/privacy/` },
+    ]);
+  });
+});
+
+describe('breadcrumb', () => {
+  it('la app va debajo de la portada', () => {
+    expect(breadcrumb(pageEntry('app'), 'es', SITE)).toEqual([
+      { name: 'Inicio', url: `${SITE}/es/` },
+      { name: 'App', url: `${SITE}/app/es/` },
+    ]);
+  });
+
+  it('la portada es solo ella', () => {
+    expect(breadcrumb(pageEntry('landing'), 'en', SITE)).toEqual([{ name: 'Home', url: `${SITE}/en/` }]);
+  });
+});
+
+describe('política de privacidad', () => {
+  it('su ruta sale de privacyPath y no se repite', () => {
+    LANGS.forEach(lang => {
+      expect(`${import.meta.env.BASE_URL}${pagePath(pageEntry('privacy'), lang)}`).toBe(privacyPath(lang));
+    });
+  });
+
+  it('va debajo de la portada', () => {
+    expect(breadcrumb(pageEntry('privacy'), 'es', SITE)).toEqual([
+      { name: 'Inicio', url: `${SITE}/es/` },
+      { name: 'Privacidad', url: `${SITE}/es/privacidad/` },
+    ]);
+  });
+});
+
+describe('shareImageName', () => {
+  it.each([
+    ['', 'index'],
+    ['app/', 'app'],
+    ['app/es/', 'app-es'],
+    ['es/', 'es'],
+    ['es/privacidad/', 'es-privacidad'],
+  ])('%j da %s', (path, name) => {
+    expect(shareImageName(path)).toBe(name);
+  });
+});
+
+describe('pageText del selector', () => {
+  it('es bilingüe', () => {
+    const text = pageText(pageEntry('landing'));
+    expect(text.title).toBe('gymdiary · Apunta lo que levantas · Log what you lift');
+    expect(text.headline).toBe('Apunta lo que levantas / Log what you lift');
+    LANGS.forEach(lang => expect(text.description).toContain(pageText(pageEntry('landing'), lang).description));
+  });
+});
+
+describe('sitemapXml', () => {
+  it('lista solo las páginas de contenido, cada una con sus alternativas', () => {
+    const xml = sitemapXml(SITE);
+    expect(xml.match(/<url>/g)).toHaveLength(6);
+    expect(xml.match(/<loc>/g)).toHaveLength(6);
+    expect(xml).toContain(`<loc>${SITE}/app/en/</loc>`);
+    expect(xml).toContain(`<loc>${SITE}/en/privacy/</loc>`);
+    expect(xml).toContain(`hreflang="x-default" href="${SITE}/en/privacy/"`);
+    expect(xml).not.toContain(`<loc>${SITE}/</loc>`);
+    expect(xml).not.toContain(`<loc>${SITE}/app/</loc>`);
+    expect(xml.match(/hreflang="x-default"/g)).toHaveLength(6);
+    expect(xml.match(/<xhtml:link/g)).toHaveLength(18);
+  });
+
+  it('escapa lo que rompería el XML', () => {
+    const xml = sitemapXml('https://example.com', [fake]);
+    expect(xml).toContain('<loc>https://example.com/fake&amp;co/en/</loc>');
+    expect(xml).not.toContain('&co');
+  });
+});

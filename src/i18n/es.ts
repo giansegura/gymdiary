@@ -491,8 +491,12 @@ export const es = {
   notFound: {
     title: 'Página no encontrada',
     text: 'Esta dirección no existe en gymdiary.',
-    home: 'Ir a la portada',
-    app: 'Abrir la app',
+  },
+  pages: {
+    linksLabel: 'Páginas de gymdiary',
+    landing: { name: 'Inicio', chooser: 'Apunta lo que levantas' },
+    app: { name: 'App', title: 'gymdiary · App para apuntar tus series', headline: 'Tus series, con lo que levantaste la última vez', chooser: 'Abre la app' },
+    privacy: { name: 'Privacidad', headline: 'Lo que apuntas se queda en tu dispositivo' },
   },
   landing: {
     navLabel: 'Principal',
@@ -542,7 +546,6 @@ export const es = {
     closingTitle: 'Tu próxima serie, ya apuntada.',
     closingCta: 'Abrir gymdiary →',
     privacyLink: 'Qué se guarda y dónde →',
-    footerPrivacy: 'Privacidad',
     footer: 'Gratis y de código abierto · licencia MIT',
   },
   privacy: {
