@@ -32,3 +32,7 @@ export const pickLang = ({ stored, hasData, languages }: PickOptions): Lang => {
 export const landingPath = (lang: Lang) => `${import.meta.env.BASE_URL}${lang}/`;
 
 export const appPath = (lang: Lang) => `${import.meta.env.BASE_URL}app/${lang}/`;
+
+export const PRIVACY_SLUG: Record<Lang, string> = { es: 'privacidad', en: 'privacy' };
+
+export const privacyPath = (lang: Lang) => `${import.meta.env.BASE_URL}${lang}/${PRIVACY_SLUG[lang]}/`;

@@ -1,5 +1,5 @@
 import { expect, test } from './test.js';
-import { pageUrl, siteUrl } from './target.js';
+import { PRIVACY, pageUrl, siteUrl } from './target.js';
 
 const BROWSERS = [
   ['en-US', 'en'],
@@ -103,14 +103,37 @@ for (const [lang, title, description] of [
   });
 }
 
-test('el sitemap lista las dos portadas con sus alternativas', async ({ page }) => {
+for (const [lang, title, description] of [
+  ['es', /Privacidad/, 'Qué guarda gymdiary y dónde'],
+  ['en', /Privacy/, 'What gymdiary stores and where'],
+]) {
+  test(`la política en ${lang} declara idioma, canonical y alternativas`, async ({ page }) => {
+    await page.goto(`./${PRIVACY[lang]}`);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page).toHaveTitle(title);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', new RegExp(description));
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteUrl(PRIVACY[lang]));
+    const alternates = await page.locator('link[rel="alternate"][hreflang]').evaluateAll(links =>
+      links.map(link => [link.getAttribute('hreflang'), link.getAttribute('href')]));
+    expect(alternates).toEqual([
+      ['es', siteUrl(PRIVACY.es)],
+      ['en', siteUrl(PRIVACY.en)],
+      ['x-default', siteUrl(PRIVACY.en)],
+    ]);
+  });
+}
+
+test('el sitemap lista las portadas y las políticas con sus alternativas', async ({ page }) => {
   const response = await page.request.get('sitemap.xml');
   expect(response.status()).toBe(200);
   const xml = await response.text();
   for (const lang of ['es', 'en']) {
     expect(xml).toContain(`<loc>${siteUrl(`${lang}/`)}</loc>`);
     expect(xml).toContain(`hreflang="${lang}" href="${siteUrl(`${lang}/`)}"`);
+    expect(xml).toContain(`<loc>${siteUrl(PRIVACY[lang])}</loc>`);
+    expect(xml).toContain(`hreflang="${lang}" href="${siteUrl(PRIVACY[lang])}"`);
   }
   expect(xml).toContain(`hreflang="x-default" href="${siteUrl()}"`);
-  expect(xml.match(/<url>/g)).toHaveLength(2);
+  expect(xml).toContain(`hreflang="x-default" href="${siteUrl(PRIVACY.en)}"`);
+  expect(xml.match(/<url>/g)).toHaveLength(4);
 });

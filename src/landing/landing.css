@@ -375,11 +375,39 @@ h1, h2, h3, p { margin: 0; }
 .footer {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 16px;
   flex-wrap: wrap;
   font-size: 16px;
   color: var(--ink-soft);
 }
+
+a.logo { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+
+.privacy-more { color: var(--ground); font-weight: 600; display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; }
+.privacy-more:hover { color: var(--yellow); }
+.privacy-more:focus-visible { outline-color: var(--yellow); }
+
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+
+.policy { max-width: 34em; display: flex; flex-direction: column; gap: 40px; }
+.policy-updated { color: var(--ink-soft); }
+.policy-lead { font-size: 22px; }
+.policy-title {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 40px;
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.policy section { display: flex; flex-direction: column; gap: 12px; }
+.policy-list { list-style: none; margin: 0; padding: 0 0 16px; border-bottom: 3px solid var(--ink); display: flex; flex-direction: column; gap: 16px; }
+.policy-list li { border-top: 3px solid var(--ink); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+.policy-keys { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.policy-keys code { font-family: ui-monospace, monospace; font-size: 16px; overflow-wrap: anywhere; }
+.policy-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.policy-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 
 @media (max-width: 520px) {
   .page, .main { gap: 64px; }

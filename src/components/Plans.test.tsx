@@ -150,4 +150,19 @@ describe('Plans · tus datos', () => {
     expect(screen.getByText('Para que una IA te cambie un plan, ábrelo y usa «Editar con IA».')).toBeTruthy();
     expect(screen.queryByText(/listo para pegar o adjuntar/)).toBeNull();
   });
+
+  it('enlaza la política de privacidad', () => {
+    renderPlans();
+    expect(screen.getByRole('link', { name: 'Privacidad: qué se guarda y dónde' }).getAttribute('href')).toBe('/es/privacidad/');
+  });
+
+  it('enlaza la política de privacidad en inglés', () => {
+    render(
+      <LocaleContext.Provider value={{ lang: 'en', unit: 'kg', t: messages.en }}>
+        <Plans plans={plans} activePlanId="p1" sessions={[]} onActivate={vi.fn()} onEdit={vi.fn()} onDuplicate={vi.fn()}
+          onRemove={vi.fn()} onCreate={vi.fn()} onExport={vi.fn()} onExportHistory={vi.fn()} onImport={vi.fn()} onUnitChange={vi.fn()} />
+      </LocaleContext.Provider>,
+    );
+    expect(screen.getByRole('link', { name: "Privacy: what's stored and where" }).getAttribute('href')).toBe('/en/privacy/');
+  });
 });
