@@ -12,6 +12,7 @@ const { site, base, outDir } = deployTarget();
 const cssName = (originalFileNames: readonly string[]) => {
   if (originalFileNames.some(name => name.includes('src/pages/app/'))) return 'app';
   if (originalFileNames.some(name => name.endsWith('src/pages/[lang]/index@_@astro'))) return 'landing';
+  if (originalFileNames.length === 0) return 'landing';
   return '[name]';
 };
 

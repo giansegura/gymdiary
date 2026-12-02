@@ -1,6 +1,6 @@
 import type { Plan, Session } from '../lib/types.ts';
 import { useCallback, useRef, useState, type ChangeEvent } from 'react';
-import { LANGS, LANG_NAMES, appPath } from '../i18n/langs.ts';
+import { LANGS, LANG_NAMES, appPath, privacyPath } from '../i18n/langs.ts';
 import { useLocale } from '../i18n/context.ts';
 import { countSessions } from '../lib/session.ts';
 import { saveLang } from '../lib/storage.ts';
@@ -114,6 +114,9 @@ export function Plans({
       <section className="data-section">
         <h2 className="section-title">{t.plans.dataTitle}</h2>
         <p className="data-lead">{t.plans.dataLead}</p>
+        <div className="data-actions spaced">
+          <a className="btn small" href={privacyPath(lang)}>{t.plans.privacyLink}</a>
+        </div>
         <h3 className="data-subtitle">{t.plans.languageTitle}</h3>
         <div className="unit-row">
           <div className="seg" role="group" aria-label={t.plans.languageTitle}>

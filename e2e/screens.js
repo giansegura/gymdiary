@@ -1,4 +1,5 @@
 import { expect } from './test.js';
+import { PRIVACY } from './target.js';
 
 export const NOW = new Date('2026-11-26T10:00:00.000Z');
 
@@ -227,6 +228,8 @@ export const walkScreens = async (page, lang, visit) => {
   await page.clock.setFixedTime(NOW);
   await page.goto(`./${lang}/`);
   await see('portada', 'landing');
+  await page.goto(`./${PRIVACY[lang]}`);
+  await see('privacidad', 'landing');
 
   await page.goto(`./app/${lang}/`);
   if (lang === 'en') await seeSheet('unidad', 'app');
