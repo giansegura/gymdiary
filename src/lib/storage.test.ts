@@ -15,6 +15,7 @@ import {
   loadPlans,
   loadRest,
   loadSessions,
+  loadProgressExercise,
   loadUnit,
   loadWIP,
   readVersion,
@@ -25,6 +26,7 @@ import {
   savePlans,
   saveRest,
   saveSessions,
+  saveProgressExercise,
   saveUnit,
   saveWIP,
   setWritesAllowed,
@@ -581,6 +583,7 @@ describe('otra ventana', () => {
     saveRest(1_700_000_000_000, { startedAt: 1_700_000_000_000, alertSeconds: 60 });
     saveUnit('lb');
     saveLang('en');
+    saveProgressExercise('d1:e1');
     dismissInstallHint();
     expect(snapshot()).toEqual(before);
   });
@@ -650,6 +653,36 @@ describe('idioma y unidad', () => {
   it('collectRawData las incluye con el resto de las claves reps-', () => {
     saveLang('es');
     expect(collectRawData()).toEqual({ 'reps-lang': 'es' });
+  });
+});
+
+describe('último ejercicio mirado en Progreso', () => {
+  it('se guarda y se lee', () => {
+    expect(loadProgressExercise()).toBeNull();
+    saveProgressExercise('d1:e2');
+    expect(loadProgressExercise()).toBe('d1:e2');
+    expect(localStorage.getItem('reps-progress-exercise')).toBe('d1:e2');
+  });
+
+  it('no lanza si localStorage falla', () => {
+    localStorage.getItem = () => { throw new Error('SecurityError'); };
+    localStorage.setItem = () => { throw new Error('SecurityError'); };
+    expect(loadProgressExercise()).toBeNull();
+    expect(() => saveProgressExercise('d1:e2')).not.toThrow();
+  });
+
+  it('no escribe en solo lectura', () => {
+    localStorage.setItem('reps-version', '4');
+    saveProgressExercise('d1:e2');
+    expect(localStorage.length).toBe(1);
+  });
+
+  it('no toca el resto de los datos guardados', () => {
+    localStorage.setItem('reps-plans', 'x');
+    localStorage.setItem('reps-sessions', 'y');
+    saveProgressExercise('d1:e2');
+    expect(localStorage.getItem('reps-plans')).toBe('x');
+    expect(localStorage.getItem('reps-sessions')).toBe('y');
   });
 });
 

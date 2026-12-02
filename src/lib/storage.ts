@@ -14,6 +14,7 @@ const REST_KEY = 'reps-rest';
 const INSTALL_HINT_KEY = 'reps-install-hint';
 const VERSION_KEY = 'reps-version';
 const JOURNAL_KEY = 'reps-journal';
+const PROGRESS_EXERCISE_KEY = 'reps-progress-exercise';
 
 export class ReadOnlyError extends Error {
   constructor() {
@@ -311,6 +312,17 @@ export const saveUnit = (unit: Unit) => {
   try {
     if (!mayWrite()) return;
     localStorage.setItem(UNIT_KEY, unit);
+  } catch {
+    return;
+  }
+};
+
+export const loadProgressExercise = () => readRaw(PROGRESS_EXERCISE_KEY);
+
+export const saveProgressExercise = (value: string) => {
+  try {
+    if (!mayWrite()) return;
+    localStorage.setItem(PROGRESS_EXERCISE_KEY, value);
   } catch {
     return;
   }

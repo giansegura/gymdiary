@@ -44,7 +44,7 @@ export default defineConfig([
     extends: [astro.configs.recommended],
   },
   {
-    files: ['e2e/**/*.js', 'playwright.config.js'],
+    files: ['e2e/**/*.js', 'playwright.config.js', 'lighthouserc.js'],
     languageOptions: { globals: globals.node },
   },
 ])

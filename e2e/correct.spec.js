@@ -69,6 +69,7 @@ const deleteWorkout = async (page, link = /^Borrar todo el entreno/, confirm = '
 test('corrige, quita una serie y borra un entreno sin tocar los demás', async ({ page }) => {
   await open(page, storedData(history));
   await openProgress(page);
+  await page.getByRole('button', { name: 'Volumen', exact: true }).click();
   await expect(page.getByText('Toca una para corregirla.')).toBeVisible();
   await expect(rows(page)).toHaveText([/^lun 23 nov65 kg/, /^lun 16 nov/, /^lun 9 nov60 kg × 8 · 8/]);
   await expect(page.locator('.stat-value')).toHaveText('1.560 kg');
@@ -87,6 +88,7 @@ test('corrige, quita una serie y borra un entreno sin tocar los demás', async (
   expect(await stored(page)).toEqual([text(history[0]), text(history[1]), text(edited)]);
   await page.reload();
   await openProgress(page);
+  await page.getByRole('button', { name: 'Volumen', exact: true }).click();
   await expect(rows(page).first()).toHaveText('lun 23 nov65 kg × 5 · 8');
   await expect(page.locator('.stat-value')).toHaveText('845 kg');
   await rows(page).nth(1).click();

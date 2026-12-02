@@ -2,6 +2,7 @@ import type { Day, Exercise, Plan, Session } from '../lib/types.ts';
 import type { Metric, Period } from '../lib/progress.ts';
 import { useRef, useState } from 'react';
 import { useLocale } from '../i18n/context.ts';
+import { loadProgressExercise, saveProgressExercise } from '../lib/storage.ts';
 import { sessionPlan } from '../lib/savedWorkouts.ts';
 import { Icon } from './Icon.tsx';
 import { ProgressChart } from './ProgressChart.tsx';
@@ -36,7 +37,7 @@ export const Progress = ({
 }: Props) => {
   const { t } = useLocale();
   const days = plan.days.filter(d => d.exercises.length > 0);
-  const [selected, setSelected] = useState<string | null>(() => (days[0] ? optionValue(days[0], days[0].exercises[0]) : null));
+  const [selected, setSelected] = useState<string | null>(loadProgressExercise);
   const [editing, setEditing] = useState<{ session: Session; exerciseId: string; opener: HTMLElement } | null>(null);
   const [allWorkouts, setAllWorkouts] = useState<'unopened' | 'open' | 'closed'>('unopened');
   const selectRef = useRef<HTMLSelectElement>(null);
@@ -117,7 +118,10 @@ export const Progress = ({
           autoFocus={allWorkouts === 'closed' && sessions.length === 0}
           aria-label={t.progress.exercise}
           value={optionValue(day, exercise)}
-          onChange={(e) => setSelected(e.target.value)}
+          onChange={(e) => {
+            setSelected(e.target.value);
+            saveProgressExercise(e.target.value);
+          }}
         >
           {days.map(d => (
             <optgroup key={d.id} label={d.label}>

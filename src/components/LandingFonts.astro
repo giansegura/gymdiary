@@ -1,0 +1,21 @@
+---
+import barlowSemiCondensed400 from '@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-400-normal.woff2?url';
+import barlowSemiCondensed600 from '@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff2?url';
+import barlowSemiCondensed700 from '@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-700-normal.woff2?url';
+import bigShouldersDisplay700 from '@fontsource/big-shoulders-display/files/big-shoulders-display-latin-700-normal.woff2?url';
+import bigShouldersDisplay900 from '@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2?url';
+
+const fonts = [
+  { family: 'Big Shoulders Display', weight: 900, url: bigShouldersDisplay900 },
+  { family: 'Big Shoulders Display', weight: 700, url: bigShouldersDisplay700 },
+  { family: 'Barlow Semi Condensed', weight: 400, url: barlowSemiCondensed400 },
+  { family: 'Barlow Semi Condensed', weight: 600, url: barlowSemiCondensed600 },
+  { family: 'Barlow Semi Condensed', weight: 700, url: barlowSemiCondensed700 },
+];
+
+const css = fonts
+  .map(({ family, weight, url }) => `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:optional;src:url(${url}) format('woff2')}`)
+  .join('');
+---
+{fonts.map(({ url }) => <link rel="preload" href={url} as="font" type="font/woff2" crossorigin />)}
+<style is:inline set:html={css}></style>
