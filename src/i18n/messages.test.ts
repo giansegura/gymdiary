@@ -93,9 +93,11 @@ describe('textos', () => {
     expect(messages.en.planDay.removeWarning(n)).toContain(kept);
   });
 
-  it('el título inglés de la portada usa las búsquedas del estudio', () => {
+  it('el título de la portada usa las búsquedas del estudio', () => {
     expect(messages.en.meta.landingTitle).toMatch(/workout log/i);
     expect(messages.en.meta.landingDescription).toMatch(/workout log/i);
-    expect(messages.es.meta.landingTitle).toBe('gymdiary · Apunta lo que levantas');
+    expect(messages.es.meta.landingTitle).toMatch(/registrar entrenamientos/i);
+    expect(messages.es.meta.landingTitle).toMatch(/apuntar pesos/i);
+    expect(messages.es.meta.landingDescription).toMatch(/registrar tus entrenamientos/i);
   });
 });

@@ -26,3 +26,5 @@ export const LOG_TEMPLATE_FILE = {
   es: 'es/plantilla-entrenamiento-gymdiary.xlsx',
   en: 'en/workout-log-template-gymdiary.xlsx',
 };
+
+export const ALTERNATIVE = 'en/hevy-strong-alternative/';

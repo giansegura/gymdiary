@@ -459,6 +459,40 @@ a.logo { text-decoration: none; display: inline-flex; align-items: center; min-h
   .hero-title { font-size: 70px; }
 }
 
+.ph-last { margin-top: -8px; font-size: 13px; color: var(--ph-soft); }
+.ph-last strong { font-weight: 700; color: #ffffff; }
+
+.related { margin: 0; }
+.related a, .alt-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+
+.alt { max-width: none; }
+.alt > * { max-width: 34em; }
+.alt > .alt-compare { max-width: 1180px; }
+.alt-actions { display: flex; }
+.alt-compare { display: flex; flex-direction: column; gap: 12px; }
+.alt-list { margin: 0; padding-left: 1.25em; display: flex; flex-direction: column; gap: 12px; }
+
+.compare { list-style: none; margin: 0; padding: 0 0 16px; border-bottom: 3px solid var(--ink); display: flex; flex-direction: column; gap: 24px; }
+.compare > li { border-top: 3px solid var(--ink); padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.compare h3 { font-family: var(--display); font-weight: 900; font-size: 28px; line-height: 1; text-transform: uppercase; }
+.compare dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.compare dl > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.compare dl > .compare-own { border-left: 4px solid var(--red); padding-left: 12px; }
+.compare dt { font-weight: 700; color: var(--ink-soft); }
+.compare dd { margin: 0; overflow-wrap: break-word; }
+.compare-sources { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.compare-sources a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 16px; }
+
+@media (min-width: 760px) {
+  .compare dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+}
+
+@media (max-width: 520px) {
+  .cta { font-size: 24px; line-height: 1.1; padding: 14px 20px; text-align: center; }
+}
+
+.features { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+
 .guide { max-width: 36em; display: flex; flex-direction: column; gap: 32px; }
 .guide-body { display: flex; flex-direction: column; gap: 16px; overflow-wrap: break-word; }
 .guide-body > :first-child { font-size: 22px; }

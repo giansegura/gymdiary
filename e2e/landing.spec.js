@@ -1,5 +1,6 @@
 import { expect, test } from './test.js';
-import { BASE, GUIDE_PATHS, PRIVACY, pageUrl } from './target.js';
+import { ALTERNATIVE, BASE, GUIDE_PATHS, PRIVACY, pageUrl, siteUrl } from './target.js';
+import { OFFICIAL_HOSTS } from '../src/i18n/alternative.ts';
 import { chooseFullBody } from './screens.js';
 
 test('la landing explica gymdiary y lleva a la app', async ({ page }) => {
@@ -7,10 +8,13 @@ test('la landing explica gymdiary y lleva a la app', async ({ page }) => {
   await expect(page).toHaveTitle(/gymdiary/);
   await expect(page.locator('.logo')).toHaveText('gymdiary');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Apunta lo que levantas');
+  await expect(page.locator('.hero-before')).toHaveText('Registro de entrenamiento');
   await expect(page.getByText('Todo lo que levantas queda guardado para que veas cómo progresas.')).toBeVisible();
   await expect(page.getByText('Arranca solo al terminar cada serie. Suena a los dos minutos, o al tiempo que pongas en cada ejercicio.')).toBeVisible();
   await expect(page.getByRole('img', { name: /La pantalla de entreno de gymdiary/ })).toBeVisible();
-  await page.getByRole('link', { name: 'Empezar →' }).click();
+  await expect(page.locator('.ph-last')).toHaveText('Última vez: 60 kg × 8 · 8 · 8');
+  await expect(page.getByText(/Elige entre Full Body, Torso-Pierna y Push-Pull-Legs, o crea tu plan/)).toBeVisible();
+  await page.getByRole('link', { name: 'Empezar sin cuenta →' }).first().click();
   await expect(page).toHaveURL(pageUrl('app/es/'));
   await expect(page.getByRole('heading', { level: 1, name: '¿Cuántos días entrenas?', exact: true })).toBeVisible();
 });
@@ -197,14 +201,86 @@ for (const lang of ['es', 'en']) {
 
 test('el service worker no guarda la portada, la política ni las guías', async ({ page }) => {
   const sw = await (await page.request.get('sw.js')).text();
-  expect(sw).not.toMatch(/privacidad|privacy/);
+  expect(sw).not.toMatch(/privacidad|privacy|hevy-strong-alternative/);
   expect(sw).not.toMatch(/cuanto-peso|sobrecarga|registrar|plantilla|how-much|overload|track-workouts|workout-log|xlsx/);
-  for (const path of ['es/', PRIVACY.es, ...GUIDE_PATHS]) {
+  for (const path of ['es/', PRIVACY.es, ALTERNATIVE, ...GUIDE_PATHS]) {
     await page.goto(`./${path}`);
     const sheets = await page.locator('link[rel=stylesheet]').evaluateAll(links => links.map(link => new URL(link.href).pathname));
     expect(sheets.length, path).toBeGreaterThan(0);
     for (const sheet of sheets) expect(sw, sheet).not.toContain(sheet.split('/').pop());
   }
+});
+
+test('la portada en inglés enlaza la alternativa a Hevy y Strong y la de español no', async ({ page }) => {
+  await page.goto('./en/');
+  const links = page.locator(`a[href="${BASE}${ALTERNATIVE}"]`);
+  await expect(links).toHaveCount(2);
+  await expect(page.locator('main').locator(`a[href="${BASE}${ALTERNATIVE}"]`)).toHaveCount(1);
+  await expect(page.locator('footer').locator(`a[href="${BASE}${ALTERNATIVE}"]`)).toHaveCount(1);
+  await page.locator('main').locator(`a[href="${BASE}${ALTERNATIVE}"]`).click();
+  await expect(page).toHaveURL(pageUrl(ALTERNATIVE));
+  await page.goto('./es/');
+  await expect(page.locator(`a[href*="hevy-strong-alternative"]`)).toHaveCount(0);
+  await page.goto(`./${PRIVACY.es}`);
+  await expect(page.locator(`a[href*="hevy-strong-alternative"]`)).toHaveCount(0);
+  const response = await page.goto('./es/hevy-strong-alternative/');
+  expect(response.status()).toBe(404);
+});
+
+test.describe('la alternativa a Hevy y Strong', () => {
+  test('declara idioma, título, canonical y alternativas, y lleva a la app, a la portada y a la política', async ({ page }) => {
+    await page.goto(`./${ALTERNATIVE}`);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page).toHaveTitle(/Hevy Alternative/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('A free Hevy and Strong app alternative');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteUrl(ALTERNATIVE));
+    const alternates = await page.locator('link[rel="alternate"][hreflang]').evaluateAll(links =>
+      links.map(link => [link.getAttribute('hreflang'), link.getAttribute('href')]));
+    expect(alternates).toEqual([['en', siteUrl(ALTERNATIVE)], ['x-default', siteUrl(ALTERNATIVE)]]);
+    await expect(page.locator('main .cta').first()).toHaveAttribute('href', `${BASE}app/en/`);
+    await expect(page.locator('.logo')).toHaveAttribute('href', `${BASE}en/`);
+    await expect(page.locator(`main a[href="${BASE}${PRIVACY.en}"]`)).toHaveCount(1);
+    await expect(page.locator('footer a[aria-current="page"]')).toHaveCount(1);
+  });
+
+  test('compara a gymdiary con Hevy y con Strong y dice cuándo ellos encajan mejor', async ({ page }) => {
+    await page.goto(`./${ALTERNATIVE}`);
+    await expect(page.locator('.compare > li')).toHaveCount(7);
+    await expect(page.locator('.compare > li').first().getByRole('heading', { level: 3 })).toHaveText('Price');
+    await expect(page.getByRole('heading', { level: 2, name: 'When Hevy or Strong fits you better' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'How to switch to gymdiary' })).toBeVisible();
+    await expect(page.locator('time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
+    await expect(page.getByText(/Ready routines \(Full Body, Upper\/Lower, and Push\/Pull\/Legs\)/)).toBeVisible();
+  });
+
+  test('cada enlace externo es https y de una página oficial de Hevy o Strong', async ({ page }) => {
+    await page.goto(`./${ALTERNATIVE}`);
+    const hosts = await page.locator('main a[href^="http"]').evaluateAll(links =>
+      links.map(link => [new URL(link.href).protocol, new URL(link.href).hostname]));
+    expect(hosts.length).toBeGreaterThan(10);
+    for (const [protocol, host] of hosts) {
+      expect(protocol).toBe('https:');
+      expect(OFFICIAL_HOSTS).toContain(host);
+    }
+  });
+
+  test('no carga ningún script', async ({ page }) => {
+    const scripts = [];
+    page.on('request', (request) => {
+      if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname);
+    });
+    await page.goto(`./${ALTERNATIVE}`);
+    await page.waitForLoadState('load');
+    expect(scripts).toEqual([]);
+  });
+
+  test('no se salta con la app instalada', async ({ page }) => {
+    await standalone(page);
+    await page.goto(`./${ALTERNATIVE}`);
+    await page.waitForLoadState('load');
+    await expect(page).toHaveURL(pageUrl(ALTERNATIVE));
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
 });
 
 test('una dirección que no existe responde 404 y enlaza las portadas', async ({ page }) => {
@@ -218,7 +294,7 @@ test('una dirección que no existe responde 404 y enlaza las portadas', async ({
 });
 
 test('ninguna página publicada pide no indexar', async ({ page }) => {
-  for (const path of ['', 'es/', 'en/', PRIVACY.es, PRIVACY.en, ...GUIDE_PATHS, 'app/', 'app/es/', 'app/en/']) {
+  for (const path of ['', 'es/', 'en/', PRIVACY.es, PRIVACY.en, ALTERNATIVE, ...GUIDE_PATHS, 'app/', 'app/es/', 'app/en/']) {
     const response = await page.goto(`./${path}`);
     expect(response.headers()['x-robots-tag'], path).toBeUndefined();
     await expect(page.locator('meta[name="robots"]'), path).toHaveCount(0);

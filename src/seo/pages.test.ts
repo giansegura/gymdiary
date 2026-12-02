@@ -123,6 +123,44 @@ describe('política de privacidad', () => {
   });
 });
 
+describe('alternativa a Hevy y Strong', () => {
+  it('existe solo en inglés', () => {
+    expect(pageEntry('alternative').paths.en).toBe('en/hevy-strong-alternative/');
+    expect(pageEntry('alternative').paths.es).toBeUndefined();
+  });
+
+  it('da en y x-default hacia sí misma', () => {
+    const href = `${SITE}/en/hevy-strong-alternative/`;
+    expect(alternates(pageEntry('alternative'), SITE)).toEqual([
+      { hreflang: 'en', href },
+      { hreflang: 'x-default', href },
+    ]);
+  });
+
+  it('va debajo de la portada', () => {
+    expect(breadcrumb(pageEntry('alternative'), 'en', SITE)).toEqual([
+      { name: 'Home', url: `${SITE}/en/` },
+      { name: 'Hevy & Strong alternative', url: `${SITE}/en/hevy-strong-alternative/` },
+    ]);
+  });
+
+  it('su imagen para compartir tiene nombre propio', () => {
+    expect(shareImageName(pagePath(pageEntry('alternative'), 'en'))).toBe('en-hevy-strong-alternative');
+  });
+
+  it('su título y su descripción llevan las búsquedas', () => {
+    const { title, description, headline } = pageText(pageEntry('alternative'), 'en');
+    [title, description].forEach(text => {
+      expect(text).toMatch(/hevy alternative/i);
+      expect(text).toMatch(/strong app alternative/i);
+      expect(text).toMatch(/free/i);
+    });
+    expect(headline).toMatch(/free/i);
+    expect(headline).toMatch(/hevy/i);
+    expect(headline).toMatch(/strong/i);
+  });
+});
+
 describe('guías', () => {
   const GUIDES = [
     ['how-much-to-lift', 'es/cuanto-peso-levantar/', 'en/how-much-to-lift/', 'Cuánto peso levantar'],
@@ -185,6 +223,7 @@ describe('sitemapXml', () => {
     expect(xml.match(/<url>/g)).toHaveLength(urls);
     expect(xml.match(/<loc>/g)).toHaveLength(urls);
     expect(xml).toContain(`<loc>${SITE}/app/en/</loc>`);
+    expect(xml).toContain(`<loc>${SITE}/en/hevy-strong-alternative/</loc>`);
     expect(xml).toContain(`<loc>${SITE}/en/privacy/</loc>`);
     expect(xml).toContain(`hreflang="x-default" href="${SITE}/en/privacy/"`);
     expect(xml).not.toContain(`<loc>${SITE}/</loc>`);

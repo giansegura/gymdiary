@@ -1,4 +1,5 @@
 import { LANGS, PRIVACY_SLUG, type Lang } from '../i18n/langs.ts';
+import { alternative } from '../i18n/alternative.ts';
 import { messages, type Messages } from '../i18n/messages.ts';
 import { GUIDE_PUBLISHED } from '../guides/guides.ts';
 import { escapeXml } from '../lib/xml.ts';
@@ -57,6 +58,17 @@ export const PAGES = [
       title: m.privacy.metaTitle,
       description: m.privacy.metaDescription,
       headline: m.pages.privacy.headline,
+    }),
+  },
+  {
+    id: 'alternative',
+    parent: 'landing',
+    paths: { en: 'en/hevy-strong-alternative/' },
+    text: () => ({
+      name: alternative.name,
+      title: alternative.title,
+      description: alternative.description,
+      headline: alternative.headline,
     }),
   },
   {

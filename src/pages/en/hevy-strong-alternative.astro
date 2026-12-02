@@ -1,0 +1,117 @@
+---
+import '../../landing/landing.css';
+import Page from '../../layouts/Page.astro';
+import LandingFonts from '../../components/LandingFonts.astro';
+import { LOCALE_TAG, appPath, landingPath, privacyPath } from '../../i18n/langs.ts';
+import { messages } from '../../i18n/messages.ts';
+import { ALTERNATIVE_CHECKED, ALTERNATIVE_SOURCES, alternative, type SourceId } from '../../i18n/alternative.ts';
+import { ROUTINES, routinePlan } from '../../data/routines.ts';
+
+const t = messages.en.landing;
+const app = appPath('en');
+const routines = new Intl.ListFormat(LOCALE_TAG.en, { type: 'conjunction' }).format(ROUTINES.map(id => routinePlan(id, 'en').name));
+const checked = new Intl.DateTimeFormat(LOCALE_TAG.en, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${ALTERNATIVE_CHECKED}T00:00:00Z`));
+const sourceIds = Object.keys(ALTERNATIVE_SOURCES) as SourceId[];
+---
+<Page page="alternative" lang="en" themeColor="#ecebe7">
+  <Fragment slot="head">
+    <LandingFonts />
+  </Fragment>
+    <div class="page">
+      <header class="top">
+        <a class="logo" href={landingPath('en')} translate="no">{messages.en.meta.appTitle}</a>
+        <nav class="nav" aria-label={t.navLabel}>
+          <a class="nav-cta" href={app}>{t.navOpen}</a>
+        </nav>
+      </header>
+
+      <main class="policy alt">
+        <h1 class="section-title">{alternative.headline}</h1>
+        <p class="policy-lead">{alternative.lead}</p>
+        <div class="alt-actions">
+          <a class="cta" href={app}>{t.start}</a>
+        </div>
+
+        <section class="alt-compare">
+          <h2 class="policy-title">{alternative.compareTitle}</h2>
+          <p class="policy-updated">{alternative.checked} <time datetime={ALTERNATIVE_CHECKED}>{checked}</time>. {alternative.checkedNote}</p>
+          <ul class="compare">
+            {alternative.rows.map(row => (
+              <li>
+                <h3>{row.topic}</h3>
+                <dl>
+                  <div class="compare-own">
+                    <dt>{messages.en.meta.appTitle}</dt>
+                    <dd>{typeof row.gymdiary === 'function' ? row.gymdiary(routines) : row.gymdiary}</dd>
+                  </div>
+                  <div>
+                    <dt>{alternative.hevyLabel}</dt>
+                    <dd>
+                      {row.hevy.text}
+                      <span class="compare-sources">
+                        {row.hevy.sources.map(id => <a href={ALTERNATIVE_SOURCES[id].href}>{ALTERNATIVE_SOURCES[id].label}</a>)}
+                      </span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{alternative.strongLabel}</dt>
+                    <dd>
+                      {row.strong.text}
+                      <span class="compare-sources">
+                        {row.strong.sources.map(id => <a href={ALTERNATIVE_SOURCES[id].href}>{ALTERNATIVE_SOURCES[id].label}</a>)}
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="policy-title">{alternative.whyTitle}</h2>
+          <ul class="alt-list">
+            {alternative.why.map(item => <li>{item}</li>)}
+          </ul>
+          <p><a class="alt-link" href={privacyPath('en')}>{t.privacyLink}</a></p>
+        </section>
+
+        <section>
+          <h2 class="policy-title">{alternative.betterTitle}</h2>
+          <p>{alternative.betterLead}</p>
+          <ul class="alt-list">
+            {alternative.better.map(item => (
+              <li>
+                {item.text}
+                <span class="compare-sources">
+                  {item.sources.map(id => <a href={ALTERNATIVE_SOURCES[id].href}>{ALTERNATIVE_SOURCES[id].label}</a>)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="policy-title">{alternative.switchTitle}</h2>
+          <ol class="alt-list">
+            {alternative.switchSteps.map(step => <li>{step}</li>)}
+          </ol>
+        </section>
+
+        <div class="closing">
+          <p class="closing-title">{t.closingTitle}</p>
+          <a class="cta" href={app}>{t.closingCta}</a>
+        </div>
+
+        <p><a class="alt-link" href={landingPath('en')}>{alternative.homeLink}</a></p>
+
+        <section>
+          <h2 class="policy-title">{alternative.sourcesTitle}</h2>
+          <ul class="policy-links">
+            {sourceIds.map(id => <li><a href={ALTERNATIVE_SOURCES[id].href}>{ALTERNATIVE_SOURCES[id].label}</a></li>)}
+          </ul>
+          <p class="policy-updated">{alternative.disclaimer}</p>
+        </section>
+      </main>
+    </div>
+</Page>
