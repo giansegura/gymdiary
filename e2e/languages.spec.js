@@ -1,5 +1,5 @@
 import { expect, test } from './test.js';
-import { ALTERNATIVE, GUIDES, PRIVACY, pageUrl, siteUrl } from './target.js';
+import { ALTERNATIVE, CALCULATORS, GUIDES, PRIVACY, pageUrl, siteUrl } from './target.js';
 import { chooseFullBody } from './screens.js';
 
 const BROWSERS = [
@@ -133,6 +133,7 @@ test('el sitemap lista las páginas de contenido con sus alternativas', async ({
     [{ es: 'es/', en: 'en/' }, ''],
     [{ es: 'app/es/', en: 'app/en/' }, 'app/'],
     [PRIVACY, PRIVACY.en],
+    ...Object.values(CALCULATORS).map(paths => [paths, paths.en]),
     [{ en: ALTERNATIVE }, ALTERNATIVE],
     ...GUIDES.map(({ es, en }) => [{ es, en }, en]),
   ];

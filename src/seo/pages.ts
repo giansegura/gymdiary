@@ -50,6 +50,50 @@ export const PAGES = [
     }),
   },
   {
+    id: 'one-rep-max',
+    parent: 'landing',
+    paths: { es: 'es/calculadora-1rm/', en: 'en/1rm-calculator/' },
+    text: m => ({
+      name: m.pages.oneRepMax.name,
+      title: m.calculators.oneRepMax.metaTitle,
+      description: m.calculators.oneRepMax.metaDescription,
+      headline: m.pages.oneRepMax.headline,
+    }),
+  },
+  {
+    id: 'percentages',
+    parent: 'landing',
+    paths: { es: 'es/tabla-porcentajes-1rm/', en: 'en/1rm-percentage-chart/' },
+    text: m => ({
+      name: m.pages.percentages.name,
+      title: m.calculators.percentages.metaTitle,
+      description: m.calculators.percentages.metaDescription,
+      headline: m.pages.percentages.headline,
+    }),
+  },
+  {
+    id: 'rpe',
+    parent: 'landing',
+    paths: { es: 'es/calculadora-rpe-rir/', en: 'en/rpe-calculator/' },
+    text: m => ({
+      name: m.pages.rpe.name,
+      title: m.calculators.rpe.metaTitle,
+      description: m.calculators.rpe.metaDescription,
+      headline: m.pages.rpe.headline,
+    }),
+  },
+  {
+    id: 'plates',
+    parent: 'landing',
+    paths: { es: 'es/calculadora-discos/', en: 'en/plate-calculator/' },
+    text: m => ({
+      name: m.pages.plates.name,
+      title: m.calculators.plates.metaTitle,
+      description: m.calculators.plates.metaDescription,
+      headline: m.pages.plates.headline,
+    }),
+  },
+  {
     id: 'privacy',
     parent: 'landing',
     paths: { es: `es/${PRIVACY_SLUG.es}/`, en: `en/${PRIVACY_SLUG.en}/` },

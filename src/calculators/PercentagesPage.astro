@@ -1,0 +1,18 @@
+---
+import CalculatorPage from './CalculatorPage.astro';
+import Prose from './Prose.astro';
+import { PercentagesCalculator } from './PercentagesCalculator.tsx';
+import type { Lang } from '../i18n/langs.ts';
+import { messages } from '../i18n/messages.ts';
+
+type Props = { lang: Lang };
+
+const { lang } = Astro.props;
+const { percentages: t, shared } = messages[lang].calculators;
+---
+<CalculatorPage page="percentages" lang={lang}>
+  <PercentagesCalculator slot="tool" client:load lang={lang} t={{ ...shared.form, ...t.form }} />
+  <Prose lang={lang} title={t.use.title} text={t.use.text} />
+  <Prose lang={lang} title={t.reps.title} text={t.reps.text} />
+  <Prose lang={lang} title={t.rounding.title} text={t.rounding.text} related={false} />
+</CalculatorPage>
