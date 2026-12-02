@@ -1,0 +1,9 @@
+---
+import ExerciseRoutines from '../../components/ExerciseRoutines.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import { Content } from '../../guides/en/bench-press.md';
+---
+<GuidePage id="bench-press" lang="en">
+  <Content />
+  <ExerciseRoutines slot="app" id="bench-press" lang="en" />
+</GuidePage>

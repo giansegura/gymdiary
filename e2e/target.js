@@ -27,6 +27,9 @@ export const GUIDES = [
   { id: 'log-template', es: 'es/plantilla-entrenamiento/', en: 'en/workout-log-template/' },
   { id: 'progressive-overload', es: 'es/sobrecarga-progresiva/', en: 'en/progressive-overload/' },
   { id: 'track-workouts', es: 'es/como-registrar-entrenamientos/', en: 'en/how-to-track-workouts/' },
+  { id: 'bench-press', es: 'es/como-hacer-press-banca/', en: 'en/how-to-bench-press/' },
+  { id: 'squat', es: 'es/como-hacer-sentadillas/', en: 'en/how-to-squat/' },
+  { id: 'deadlift', es: 'es/como-hacer-peso-muerto/', en: 'en/how-to-deadlift/' },
 ];
 
 export const GUIDE_PATHS = GUIDES.flatMap((guide) => [guide.es, guide.en]);
