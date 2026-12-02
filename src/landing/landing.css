@@ -32,7 +32,7 @@ body {
 
 a { color: var(--ink); }
 a:hover { color: var(--red); }
-a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
 h1, h2, h3, p { margin: 0; }
 
@@ -492,3 +492,81 @@ a.logo { text-decoration: none; display: inline-flex; align-items: center; min-h
 }
 
 .features { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+
+.guide { max-width: 36em; display: flex; flex-direction: column; gap: 32px; }
+.guide-body { display: flex; flex-direction: column; gap: 16px; overflow-wrap: break-word; }
+.guide-body > :first-child { font-size: 22px; }
+.guide-body h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 36px;
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 3px solid var(--ink);
+}
+.guide-body ul, .guide-body ol { margin: 0; padding-left: 1.25em; display: flex; flex-direction: column; gap: 8px; }
+.guide-body a { overflow-wrap: anywhere; }
+.guide-body table { width: 100%; border-collapse: collapse; font-size: 17px; }
+.guide-body th, .guide-body td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-top: 2px solid var(--ink); overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.guide-body th { font-family: var(--display); font-weight: 900; font-size: 18px; text-transform: uppercase; letter-spacing: 0.04em; border-top-width: 3px; }
+.guide-body tr:last-child td { border-bottom: 3px solid var(--ink); }
+
+.guide-app { border: 3px solid var(--ink); padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.guide-app .policy-title { font-size: 32px; }
+.guide-related { display: flex; flex-direction: column; gap: 12px; }
+.guide-related .policy-title { font-size: 32px; }
+
+.log-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+button.cta { border: 0; cursor: pointer; }
+.log-download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 3px solid var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.log-download:hover { background: var(--ink); color: var(--ground); }
+.log-note { color: var(--ink-soft); font-size: 17px; }
+
+.log-sheet { display: flex; flex-direction: column; gap: 16px; background: #ffffff; border: 3px solid var(--ink); padding: 16px; }
+.log-fields { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; }
+.log-title { font-family: var(--display); font-weight: 900; font-size: 28px; text-transform: uppercase; flex: 1 0 100%; }
+.log-field { display: flex; align-items: baseline; gap: 8px; flex: 1 1 auto; white-space: nowrap; }
+.log-blank { flex: 1 1 8em; min-width: 6em; border-bottom: 2px solid var(--ink); }
+.log-scroll { overflow-x: auto; }
+.log-scroll:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.log-table { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; font-size: 16px; }
+.log-table th, .log-table td { border: 2px solid var(--ink); padding: 6px 8px; text-align: left; vertical-align: top; }
+.log-table th { font-family: var(--display); font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }
+.log-table td { height: 56px; }
+.log-table .log-exercise { vertical-align: bottom; }
+.log-table th:first-child { width: 22%; }
+.log-table th:last-child { width: 22%; }
+.log-target, .log-hint { font-size: 14px; color: var(--ink-soft); }
+.log-next { display: flex; flex-direction: column; gap: 24px; font-weight: 600; }
+.log-line { display: block; border-bottom: 2px solid var(--ink); height: 24px; }
+
+@media print {
+  body:has(.log-sheet) { background: #ffffff; color: #000000; font-size: 11pt; }
+  body:has(.log-sheet) :is(.top, .site-footer, .guide > .section-title, .guide > .policy-updated, .guide-body, .guide-app, .guide-related, .log-actions) { display: none; }
+  body:has(.log-sheet) .page { padding: 0; gap: 0; max-width: none; }
+  body:has(.log-sheet) .guide { max-width: none; gap: 0; }
+  .log-sheet { border: 0; padding: 0; gap: 4mm; break-inside: avoid; }
+  .log-scroll { overflow: visible; }
+  .log-table { min-width: 0; font-size: 10pt; }
+  .log-table th, .log-table td { border: 0.4mm solid #000000; padding: 1.5mm 2mm; }
+  .log-table td { height: 15mm; }
+  .log-target, .log-hint { color: #444444; font-size: 8pt; }
+  .log-title { font-size: 18pt; }
+  .log-blank, .log-line { border-bottom-color: #000000; }
+  .log-next { gap: 8mm; }
+  @page { margin: 10mm; }
+}

@@ -1,6 +1,6 @@
 import type { Lang } from '../i18n/langs.ts';
 import { messages } from '../i18n/messages.ts';
-import { BRAND, absoluteUrl, pageEntry, pagePath, shareImageUrl, type Crumb } from './pages.ts';
+import { BRAND, absoluteUrl, pageEntry, pagePath, pageText, shareImageUrl, type Crumb, type SitePage } from './pages.ts';
 
 export const websiteSchema = (site: string | URL) => ({
   '@type': 'WebSite',
@@ -29,6 +29,24 @@ export const breadcrumbSchema = (items: readonly Crumb[]) => ({
     item: item.url,
   })),
 });
+
+export const articleSchema = (entry: SitePage, lang: Lang, site: string | URL) => {
+  const path = pagePath(entry, lang);
+  const text = pageText(entry, lang);
+  const organization = { '@type': 'Organization', name: BRAND, url: absoluteUrl('', site) };
+  return {
+    '@type': 'Article',
+    headline: text.headline,
+    description: text.description,
+    inLanguage: lang,
+    datePublished: entry.article?.published,
+    dateModified: entry.article?.modified,
+    image: shareImageUrl(path, site),
+    mainEntityOfPage: absoluteUrl(path, site),
+    author: organization,
+    publisher: organization,
+  };
+};
 
 export const jsonLd = (nodes: readonly object[]) =>
   JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes }).replace(/</g, '\\u003c');
