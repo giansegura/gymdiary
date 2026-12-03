@@ -78,6 +78,26 @@ test('el interruptor de la app cambia de idioma y lo recuerda', async ({ page })
   await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
 });
 
+for (const [lang, tab, name, title] of [
+  ['es', 'Planes', '¿Echas algo en falta?', 'Echo en falta: '],
+  ['en', 'Plans', 'Missing something?', 'Missing: '],
+]) {
+  test(`la app en ${lang} enlaza «¿Echas algo en falta?» al final de Planes`, async ({ page }) => {
+    await page.goto(`./app/${lang}/`);
+    if (lang === 'en') await page.getByRole('button', { name: 'Kilograms (kg)' }).click();
+    await chooseFullBody(page, lang);
+    await page.getByRole('button', { name: tab, exact: true }).click();
+    const link = page.getByRole('link', { name, exact: true });
+    await link.scrollIntoViewIfNeeded();
+    await expect(link).toBeVisible();
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    const url = new URL(await link.getAttribute('href'));
+    expect(url.pathname).toBe('/GianSegura/reps/issues/new');
+    expect(url.searchParams.get('title')).toBe(title);
+    await expect(link).toHaveAttribute('target', '_blank');
+  });
+}
+
 for (const [lang, title, description] of [
   ['es', /registrar entrenamientos/, 'App gratis para registrar tus entrenamientos'],
   ['en', /workout log/i, 'gymdiary is a free workout log'],

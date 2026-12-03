@@ -2,6 +2,7 @@ import type { Plan, Session } from '../lib/types.ts';
 import { useCallback, useRef, useState, type ChangeEvent } from 'react';
 import { LANGS, LANG_NAMES, appPath, privacyPath } from '../i18n/langs.ts';
 import { useLocale } from '../i18n/context.ts';
+import { newIssueUrl } from '../lib/addresses.ts';
 import { countSessions } from '../lib/session.ts';
 import { saveLang } from '../lib/storage.ts';
 import { UNITS, type Unit } from '../lib/units.ts';
@@ -166,6 +167,19 @@ export function Plans({
           <button className="btn small" onClick={onExportHistory}>{t.plans.exportHistory}</button>
         </div>
         <p className="data-text data-hint">{t.plans.aiHint}</p>
+        <h3 className="data-subtitle">{t.feedback.title}</h3>
+        <div className="data-actions spaced">
+          <a
+            className="btn small"
+            href={newIssueUrl(t.feedback.issueTitle, t.feedback.issueBody)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-describedby="feedback-hint"
+          >
+            {t.feedback.link}
+          </a>
+        </div>
+        <p id="feedback-hint" className="data-text">{t.feedback.appText}</p>
         <input
           ref={fileInput}
           type="file"

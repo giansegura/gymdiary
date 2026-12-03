@@ -64,14 +64,14 @@ describe('Plans · instalación', () => {
 
   it('sin poder instalar no enseña el apartado', () => {
     renderPlans();
-    expect(subtitles()).toEqual(['Idioma', 'Unidades de peso', 'Copia de seguridad', 'Historial para IA']);
+    expect(subtitles()).toEqual(['Idioma', 'Unidades de peso', 'Copia de seguridad', 'Historial para IA', 'Sugerencias']);
     expect(screen.queryByRole('button', { name: 'Instalar la app' })).toBeNull();
   });
 
   it('pudiendo instalar lo pone entre las unidades y la copia, y el botón lo pide', async () => {
     const onInstall = vi.fn();
     renderPlans({ onInstall });
-    expect(subtitles()).toEqual(['Idioma', 'Unidades de peso', 'Instalación', 'Copia de seguridad', 'Historial para IA']);
+    expect(subtitles()).toEqual(['Idioma', 'Unidades de peso', 'Instalación', 'Copia de seguridad', 'Historial para IA', 'Sugerencias']);
     await userEvent.setup().click(screen.getByRole('button', { name: 'Instalar la app' }));
     expect(onInstall).toHaveBeenCalledOnce();
   });
@@ -164,5 +164,33 @@ describe('Plans · tus datos', () => {
       </LocaleContext.Provider>,
     );
     expect(screen.getByRole('link', { name: "Privacy: what's stored and where" }).getAttribute('href')).toBe('/en/privacy/');
+  });
+
+  const expectFeedbackLink = (heading: string, name: string, title: string, hint: string) => {
+    expect(screen.getByRole('heading', { level: 3, name: heading })).toBeTruthy();
+    const link = screen.getByRole('link', { name });
+    const url = new URL(link.getAttribute('href')!);
+    expect(url.pathname).toBe('/GianSegura/reps/issues/new');
+    expect(url.searchParams.get('title')).toBe(title);
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')?.split(' ')).toEqual(expect.arrayContaining(['noopener', 'noreferrer']));
+    expect(document.getElementById(link.getAttribute('aria-describedby')!)?.textContent).toBe(hint);
+  };
+
+  it('enlaza «¿Echas algo en falta?» a una incidencia nueva', () => {
+    renderPlans();
+    expectFeedbackLink('Sugerencias', '¿Echas algo en falta?', 'Echo en falta: ',
+      'Te lleva a GitHub para abrir una incidencia. Hace falta una cuenta, y lo que escribas allí es público.');
+  });
+
+  it('enlaza «Missing something?» a una incidencia nueva en inglés', () => {
+    render(
+      <LocaleContext.Provider value={{ lang: 'en', unit: 'kg', t: messages.en }}>
+        <Plans plans={plans} activePlanId="p1" sessions={[]} onActivate={vi.fn()} onEdit={vi.fn()} onDuplicate={vi.fn()}
+          onRemove={vi.fn()} onCreate={vi.fn()} onExport={vi.fn()} onExportHistory={vi.fn()} onImport={vi.fn()} onUnitChange={vi.fn()} />
+      </LocaleContext.Provider>,
+    );
+    expectFeedbackLink('Suggestions', 'Missing something?', 'Missing: ',
+      'Takes you to GitHub to open an issue. You need an account, and what you write there is public.');
   });
 });

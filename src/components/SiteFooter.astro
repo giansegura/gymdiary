@@ -1,17 +1,22 @@
 ---
 import type { Lang } from '../i18n/langs.ts';
 import { messages } from '../i18n/messages.ts';
+import { REPO_URL, newIssueUrl } from '../lib/addresses.ts';
 import type { PageId } from '../seo/pages.ts';
 import SiteLinks from './SiteLinks.astro';
 
 type Props = { lang: Lang; page: PageId };
 
 const { lang, page } = Astro.props;
+const { feedback } = messages[lang];
 ---
 <footer class="site-footer">
   <SiteLinks lang={lang} current={page} />
   <p class="footer">
     <span>{messages[lang].landing.footer}</span>
-    <a href="https://github.com/GianSegura/reps">github.com/GianSegura/reps</a>
+    <span class="footer-links">
+      <a href={newIssueUrl(feedback.issueTitle, feedback.issueBody)}>{feedback.link}</a>
+      <a href={REPO_URL}>github.com/GianSegura/reps</a>
+    </span>
   </p>
 </footer>

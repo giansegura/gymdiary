@@ -638,6 +638,13 @@ export const en: Messages = {
     privacyLink: "What's stored and where →",
     footer: 'Free and open source · MIT license',
   },
+  feedback: {
+    title: 'Suggestions',
+    link: 'Missing something?',
+    appText: 'Takes you to GitHub to open an issue. You need an account, and what you write there is public.',
+    issueTitle: 'Missing: ',
+    issueBody: 'What are you missing, and what would you use it for?\n\n',
+  },
   privacy: {
     metaTitle: 'Privacy · gymdiary',
     metaDescription: "What gymdiary stores and where: everything stays in your browser. No accounts, no cookies, no analytics.",
