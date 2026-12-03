@@ -1,5 +1,5 @@
 import type { Day, Exercise, Plan, Session } from '../lib/types.ts';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale, type LocaleValue } from '../i18n/context.ts';
 import { daysAgo, formatDayAgo, formatLongDate, formatShortDate, formatWeight } from '../lib/format.ts';
 import { exerciseEntries, fillSets, lastTime } from '../lib/exerciseHistory.ts';
@@ -79,13 +79,12 @@ type Props = {
   planName: string;
   sessions: Session[];
   now?: Date;
-  notice?: ReactNode;
   onStartWorkout: (day: Day) => void;
   onOpenPlans: () => void;
   onOpenPlan: () => void;
 };
 
-export function Home({ plan, plans, planId, planName, sessions, now = new Date(), notice, onStartWorkout, onOpenPlans, onOpenPlan }: Props) {
+export function Home({ plan, plans, planId, planName, sessions, now = new Date(), onStartWorkout, onOpenPlans, onOpenPlan }: Props) {
   const locale = useLocale();
   const { t } = locale;
   const [chosenId, setChosenId] = useState<string | null>(null);
@@ -123,7 +122,6 @@ export function Home({ plan, plans, planId, planName, sessions, now = new Date()
         <Brand />
       </header>
       <h1 className="sr-only">{t.home.title}</h1>
-      {notice}
       <InstallHint />
       {!hero ? (
         <div className="empty">

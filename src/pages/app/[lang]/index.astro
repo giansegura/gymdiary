@@ -11,8 +11,6 @@ import Page from '../../../layouts/Page.astro';
 import { AppRoot } from '../../../AppRoot.tsx';
 import { LANGS, type Lang } from '../../../i18n/langs.ts';
 import { messages } from '../../../i18n/messages.ts';
-import { isOldAddress } from '../../../lib/addresses.ts';
-import { MOVE_PREFIX } from '../../../lib/move.ts';
 import { ROUTINE_PREFIX } from '../../../lib/routineLink.ts';
 
 export const getStaticPaths = () => LANGS.map(lang => ({ params: { lang } }));
@@ -22,17 +20,6 @@ const t = messages[lang].meta;
 ---
 <Page page="app" lang={lang} themeColor="#0b0b0c" viewport="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" footer={false}>
   <Fragment slot="head">
-    {!isOldAddress() && (
-      <script is:inline define:vars={{ prefix: MOVE_PREFIX }}>
-        if (location.hash.startsWith(prefix)) {
-          window.gymdiaryMove = location.hash;
-          history.replaceState(history.state, '', location.pathname + location.search);
-        }
-        window.addEventListener('hashchange', () => {
-          if (location.hash.startsWith(prefix)) location.reload();
-        });
-      </script>
-    )}
     <script is:inline define:vars={{ routinePrefix: ROUTINE_PREFIX }}>
       if (location.hash.startsWith(routinePrefix)) {
         window.gymdiaryRoutine = location.hash;

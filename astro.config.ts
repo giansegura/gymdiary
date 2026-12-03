@@ -5,9 +5,9 @@ import react from '@astrojs/react';
 import { AstroPWAIntegration } from '@vite-pwa/astro';
 import type { AstroIntegration } from 'astro';
 import { defineConfig } from 'astro/config';
-import { deployTarget } from './deploy-target.ts';
+import { SITE_URL } from './src/lib/addresses.ts';
 
-const { site, base, outDir } = deployTarget();
+const base = '/';
 
 const cssName = (originalFileNames: readonly string[]) => {
   if (originalFileNames.some(name => name.includes('src/pages/app/'))) return 'app';
@@ -61,9 +61,8 @@ const preloadAppChunks = (): AstroIntegration => ({
 });
 
 export default defineConfig({
-  site,
+  site: SITE_URL,
   base,
-  outDir,
   i18n: {
     locales: ['es', 'en'],
     defaultLocale: 'es',

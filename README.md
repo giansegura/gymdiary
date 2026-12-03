@@ -15,12 +15,6 @@ at `/app/es/` and `/app/en/`. The addresses `/` and `/app/` send you to the
 right language. The site also has [calculators](https://gymdiary.pages.dev/en/1rm-calculator/)
 for your one rep max, percentages, RPE and plates.
 
-The previous address, https://giansegura.github.io/reps/, keeps working for
-now, with the data saved there. Its app shows a notice that takes that data to
-the new address in one tap: it travels in the link after `#`, so no server sees
-it, and nothing is changed or deleted in the old app. The file backup works too
-(see *Your data*), and the notice offers it when the data doesn't fit in a link.
-
 ## Install on your phone
 
 gymdiary is a web app that installs like a native one and works offline.
@@ -94,16 +88,10 @@ npm run build && npm run preview
 ```
 
 When CI passes, pushing to `main` deploys to Cloudflare Pages
-(https://gymdiary.pages.dev, base `/`) and, from its own build with base
-`/reps/`, to GitHub Pages (the previous address). Every pull request from a
-branch of this repository (not forks or Dependabot) gets a preview at
+(https://gymdiary.pages.dev). Every pull request from a branch of this
+repository (not forks or Dependabot) gets a preview at
 `https://pr-<number>.gymdiary.pages.dev`, which asks search engines not to
 index it.
-
-`DEPLOY_TARGET=github-pages npm run build` builds the previous address into
-`dist-github-pages`; the same variable works with `npx playwright test`, which
-also needs the default build (`npm run build`) because `e2e/move.spec.js` serves
-`dist` as the new address.
 
 Every page uses the layout `src/layouts/Page.astro` and has an entry in
 `src/seo/pages.ts`. From there come its title, description, canonical and

@@ -67,7 +67,7 @@ export type StoredData = {
 };
 
 export type Backup = {
-  app: 'reps';
+  app: 'gymdiary';
   version: number;
   exportedAt: string;
   plans: PlansState;
@@ -89,7 +89,7 @@ export type PlanHistoryEntry = {
 };
 
 export type PlanFile = {
-  app: 'reps';
+  app: 'gymdiary';
   kind: 'plan';
   version: number;
   exportedAt: string;

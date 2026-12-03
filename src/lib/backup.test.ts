@@ -36,7 +36,7 @@ const withExercise = (patch: Record<string, unknown>) =>
 describe('createBackup', () => {
   it('envuelve planes y sesiones con app, version y fecha', () => {
     expect(createBackup(plans, sessions, now)).toEqual({
-      app: 'reps',
+      app: 'gymdiary',
       version: 3,
       exportedAt: now.toISOString(),
       plans,
@@ -47,7 +47,7 @@ describe('createBackup', () => {
 
 describe('backupFileName', () => {
   it('usa la fecha local', () => {
-    expect(backupFileName(now)).toBe('reps-2026-10-09.json');
+    expect(backupFileName(now)).toBe('gymdiary-2026-10-09.json');
   });
 });
 
@@ -101,8 +101,15 @@ describe('parseBackup', () => {
     expect(parseBackup(toText({ version: 4, plans: 'otro formato' }))).toEqual({ ok: false, reason: 'newer' });
   });
 
-  it('reconoce un archivo de plan', () => {
-    expect(parseBackup(JSON.stringify(createPlanFile(plans.plans[0], sessions, now)))).toEqual({ ok: false, reason: 'plan' });
+  it('reconoce un archivo de plan, sea de gymdiary o de la app anterior', () => {
+    const planFile = createPlanFile(plans.plans[0], sessions, now);
+    expect(parseBackup(JSON.stringify(planFile))).toEqual({ ok: false, reason: 'plan' });
+    expect(parseBackup(JSON.stringify({ ...planFile, app: 'reps' }))).toEqual({ ok: false, reason: 'plan' });
+  });
+
+  it('acepta una copia con app gymdiary y otra con app reps', () => {
+    expect(parseBackup(toText({ app: 'gymdiary' }))).toEqual({ ok: true, plans, sessions });
+    expect(parseBackup(toText({ app: 'reps' }))).toEqual({ ok: true, plans, sessions });
   });
 
   it('usa el primer plan si activePlanId no existe', () => {
@@ -143,6 +150,66 @@ describe('parseBackup', () => {
     ['nombre de sesión no texto', toText({ sessions: [{ ...sessions[0], names: { e1: 5 } }] })],
   ])('rechaza %s', (_label, text) => {
     expect(parseBackup(text)).toEqual({ ok: false, reason: 'invalid' });
+  });
+});
+
+describe('copias de la app anterior, con "app": "reps"', () => {
+  const legacyPlans = {
+    activePlanId: 'p1',
+    plans: [{
+      id: 'p1',
+      name: 'Torso / Pierna',
+      days: [{ id: 'd1', label: 'Día A', color: '#22c55e', exercises: [{ id: 'e1', name: 'Sentadilla', sets: 3, reps: '8' }] }],
+    }],
+  };
+  const legacyText = (version: number, rest: Record<string, unknown>) =>
+    JSON.stringify({ app: 'reps', version, exportedAt: '2026-09-01T10:00:00.000Z', plans: legacyPlans, ...rest });
+  const set = (weight: string) => ({ e1: { 1: { weight, reps: '8', done: true } } });
+
+  it('la versión 1 se importa y se migra', () => {
+    const result = parseBackup(legacyText(1, { sessions: [{ dayId: 'd1', date: '2026-08-01T10:00:00.000Z', exercises: set('60') }] }));
+    expect(result).toEqual({
+      ok: true,
+      plans: legacyPlans,
+      sessions: [{
+        planId: 'p1',
+        dayId: 'd1',
+        date: '2026-08-01T10:00:00.000Z',
+        exercises: set('60'),
+        notes: {},
+        unit: 'kg',
+        names: { e1: 'Sentadilla' },
+      }],
+    });
+  });
+
+  it('la versión 2 se importa con los pesos en kg y la preferencia de unidad', () => {
+    const result = parseBackup(legacyText(2, {
+      unit: 'lb',
+      sessions: [{ planId: 'p1', dayId: 'd1', date: '2026-08-01T10:00:00.000Z', exercises: set('62.5'), notes: {} }],
+    }));
+    expect(result).toEqual({
+      ok: true,
+      plans: legacyPlans,
+      sessions: [{
+        planId: 'p1',
+        dayId: 'd1',
+        date: '2026-08-01T10:00:00.000Z',
+        exercises: set('62.5'),
+        notes: {},
+        unit: 'kg',
+        names: { e1: 'Sentadilla' },
+      }],
+      unit: 'lb',
+    });
+  });
+
+  it('la versión 3 se importa tal cual, con las unidades de cada entreno', () => {
+    const sessions = [
+      { planId: 'p1', dayId: 'd1', date: '2026-08-01T10:00:00.000Z', exercises: set('60'), notes: {}, unit: 'kg', names: { e1: 'Sentadilla' } },
+      { planId: 'p1', dayId: 'd1', date: '2026-08-08T10:00:00.000Z', exercises: set('135'), notes: {}, unit: 'lb', names: { e1: 'Sentadilla' } },
+    ];
+    expect(parseBackup(legacyText(3, { unit: 'lb', sessions }))).toEqual({ ok: true, plans: legacyPlans, sessions, unit: 'lb' });
   });
 });
 

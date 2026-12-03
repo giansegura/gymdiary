@@ -1,4 +1,4 @@
-import { useRef, type ChangeEvent, type ReactNode } from 'react';
+import { useRef, type ChangeEvent } from 'react';
 import { routineOrder, routinePlan, recommendedRoutine, type RoutineId } from '../data/routines.ts';
 import { useLocale } from '../i18n/context.ts';
 import { BreakableName } from './BreakableName.tsx';
@@ -12,7 +12,6 @@ type Props = {
   from: 'first' | 'plans';
   days: number;
   onDaysChange: (days: number) => void;
-  notice?: ReactNode;
   onUse: (id: RoutineId) => void;
   onView: (id: RoutineId) => void;
   onCreate: () => void;
@@ -20,7 +19,7 @@ type Props = {
   onBack?: () => void;
 };
 
-export const Routines = ({ from, days, onDaysChange, notice, onUse, onView, onCreate, onImport, onBack }: Props) => {
+export const Routines = ({ from, days, onDaysChange, onUse, onView, onCreate, onImport, onBack }: Props) => {
   const { t, lang } = useLocale();
   const fileInput = useRef<HTMLInputElement>(null);
   const first = from === 'first';
@@ -46,7 +45,6 @@ export const Routines = ({ from, days, onDaysChange, notice, onUse, onView, onCr
           </button>
         </header>
       )}
-      {first && notice}
       {first && <p className="intro-line">{t.routines.intro}</p>}
       <h1 className="sheet-title">{t.routines.title}</h1>
       <p className="page-hint">{t.routines.hint}</p>

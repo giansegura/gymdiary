@@ -1,13 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { EXERCISE_GUIDES_PUBLISHED } from '../guides/guides.ts';
 import { breadcrumb, pageEntry } from './pages.ts';
 import { articleSchema, breadcrumbSchema, jsonLd, softwareApplicationSchema, websiteSchema } from './schema.ts';
 
 const SITE = 'https://gymdiary.pages.dev';
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
 
 describe('jsonLd', () => {
   it('no deja un < sin escapar', () => {
@@ -21,11 +17,6 @@ describe('jsonLd', () => {
 describe('websiteSchema', () => {
   it('lleva el nombre y la raíz del sitio, y nada más', () => {
     expect(websiteSchema(SITE)).toEqual({ '@type': 'WebSite', name: 'gymdiary', url: `${SITE}/` });
-  });
-
-  it('en la dirección antigua apunta a su carpeta', () => {
-    vi.stubEnv('BASE_URL', '/reps/');
-    expect(websiteSchema('https://giansegura.github.io').url).toBe('https://giansegura.github.io/reps/');
   });
 });
 

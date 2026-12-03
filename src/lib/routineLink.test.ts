@@ -15,7 +15,7 @@ describe('linkedRoutine', () => {
     '#routine=plan1',
     '#routine=full-body&x=1',
     '#routine=Full-Body',
-    '#move=zabc',
+    '#otra=zabc',
     'routine=full-body',
     '',
     undefined,

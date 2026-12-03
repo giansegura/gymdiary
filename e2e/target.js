@@ -1,15 +1,15 @@
 import path from 'node:path';
-import { deployTarget } from '../deploy-target.ts';
+import { SITE_URL } from '../src/lib/addresses.ts';
 
-export const { site: SITE, base: BASE } = deployTarget();
+export const BASE = '/';
 
-export const OUT_DIR = path.join(import.meta.dirname, '..', deployTarget().outDir);
+export const OUT_DIR = path.join(import.meta.dirname, '..', 'dist');
 
 export const BASE_URL = `http://localhost:4173${BASE}`;
 
 export const pageUrl = (path = '') => `${BASE_URL}${path}`;
 
-export const siteUrl = (path = '') => new URL(`${BASE}${path}`, SITE).href;
+export const siteUrl = (path = '') => new URL(`${BASE}${path}`, SITE_URL).href;
 
 export const PRIVACY = { es: 'es/privacidad/', en: 'en/privacy/' };
 

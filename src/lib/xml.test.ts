@@ -7,10 +7,10 @@ describe('escapeXml', () => {
   });
 
   it('no toca una dirección normal', () => {
-    expect(escapeXml('https://giansegura.github.io/reps/es/')).toBe('https://giansegura.github.io/reps/es/');
+    expect(escapeXml('https://gymdiary.pages.dev/es/')).toBe('https://gymdiary.pages.dev/es/');
   });
 
   it('no deja que un valor cierre el atributo', () => {
-    expect(escapeXml('/reps/"onload="x')).not.toContain('"');
+    expect(escapeXml('/app/"onload="x')).not.toContain('"');
   });
 });

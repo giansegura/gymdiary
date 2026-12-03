@@ -451,7 +451,7 @@ Origen: `src/App.jsx:82`.
 
 | Captura | En la imagen |
 | --- | --- |
-| ![F30: portada de Reps tras pulsar Atrás durante un entreno](capturas/f30-atras-sale-de-la-app-390.png) | Un solo Atrás durante el entreno deja a la persona en la portada. |
+| ![F30: portada de la app tras pulsar Atrás durante un entreno](capturas/f30-atras-sale-de-la-app-390.png) | Un solo Atrás durante el entreno deja a la persona en la portada. |
 
 ### F31. Una serie sin hacer vuelve como la última vez
 
@@ -620,7 +620,7 @@ Un récord es más peso que nunca en ese ejercicio, en series hechas y con repet
   - Recoger `beforeinstallprompt` antes de que se monte React y quitar el aviso de arriba de Hoy.
   - En Android y en Chrome de escritorio, ofrecerlo tras guardar un entreno, nunca antes del primero: el resumen pasa a «Entreno guardado», con la oferta encima de la lista, si la app no está instalada ni se ha dicho «Ahora no» (boceto 07). «Instalar la app» abre el diálogo del navegador; se acepte o se cancele, la app va a Hoy y no vuelve a ofrecerlo sola. «Ahora no» hace lo mismo. Cuando no hay oferta, «Guardar entreno» va a Hoy como ahora.
   - En iPhone, con Safari y sin instalar, en tres puntos:
-    1. Antes de que haya datos, en la pantalla de primera vez y bajo la rutina recomendada, un aviso: «Antes de empezar, añade Reps a tu pantalla de inicio: lo que apuntes en Safari puede no pasar a la app», con «Cómo», que abre los dos pasos dibujados (bocetos 13 y 08). No bloquea, no pide respuesta y no sale en otros aparatos.
+    1. Antes de que haya datos, en la pantalla de primera vez y bajo la rutina recomendada, un aviso: «Antes de empezar, añade gymdiary a tu pantalla de inicio: lo que apuntes en Safari puede no pasar a la app», con «Cómo», que abre los dos pasos dibujados (bocetos 13 y 08). No bloquea, no pide respuesta y no sale en otros aparatos.
     2. Tras guardar un entreno en Safari, nunca antes del primero, la misma oferta, que abre tres pasos: «Exportar copia» y guardarla en Archivos (el paso queda marcado como hecho); «Compartir → Añadir a pantalla de inicio»; y, ya en la app instalada, «Tengo una copia» y elegirla en Archivos (boceto 14).
     3. Si una prueba en un iPhone real demuestra que los datos se comparten, los puntos 1 y 2 se quitan y el iPhone sigue el momento de Android, con los dos pasos del boceto 08.
   - Los dibujos de los bocetos 08 y 14 son orientativos. La guía actual de Apple, leída en parte, cambia el camino hasta «Compartir» según la disposición de las pestañas, pide desplazar la lista y nombra una opción «Open as Web App». Se ajustan al probar en un iPhone.
@@ -655,7 +655,7 @@ Un récord es más peso que nunca en ese ejercicio, en series hechas y con repet
 
 ## Bocetos
 
-Son páginas fijas en `bocetos/`, a 390 px, con los estilos y las tipografías de la app, su aspecto actual y el nombre «Reps». Se abren como archivo después de `npm ci`. Enlazan `src/styles.css`, que cambiará en la fase 3: la imagen es la referencia aprobada. Los datos son inventados.
+Son páginas fijas en `bocetos/`, a 390 px, con los estilos y las tipografías de la app, su aspecto actual y el nombre que tenía entonces la app. Se abren como archivo después de `npm ci`. Enlazan `src/styles.css`, que cambiará en la fase 3: la imagen es la referencia aprobada. Los datos son inventados.
 
 | 01. Primera vez | 02. Una rutina |
 | --- | --- |

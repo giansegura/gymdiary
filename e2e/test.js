@@ -23,13 +23,12 @@ export const runAxe = async (page) => {
   }, AXE);
 };
 
-const isExternal = (url, origins) => {
+const isExternal = (url, origin) => {
   const target = new URL(url);
-  return (target.protocol === 'http:' || target.protocol === 'https:') && !origins.includes(target.origin);
+  return (target.protocol === 'http:' || target.protocol === 'https:') && target.origin !== origin;
 };
 
 export const test = base.extend({
-  allowedOrigins: [[], { option: true }],
   context: async ({ context }, use) => {
     await context.addInitScript(() => {
       window.addEventListener('beforeinstallprompt', (event) => {
@@ -40,11 +39,11 @@ export const test = base.extend({
     });
     await use(context);
   },
-  page: async ({ page, baseURL, allowedOrigins }, use) => {
-    const origins = [new URL(baseURL).origin, ...allowedOrigins];
+  page: async ({ page, baseURL }, use) => {
+    const origin = new URL(baseURL).origin;
     const external = [];
     page.on('request', (request) => {
-      if (isExternal(request.url(), origins)) external.push(request.url());
+      if (isExternal(request.url(), origin)) external.push(request.url());
     });
     await use(page);
     expect(external, 'peticiones a terceros').toEqual([]);
