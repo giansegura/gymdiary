@@ -24,26 +24,29 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 - **En español y en inglés.**
 - **Que la encuentren en Google:** no compitiendo de frente con Hevy o Strong por «app de gimnasio», sino ganando búsquedas concretas donde una web sencilla y útil es mejor respuesta que una app que hay que instalar.
 
-## Cómo está hoy (29/11/2026)
+## Cómo está hoy (3/12/2026)
 
+- **gymdiary**, en `https://gymdiary.pages.dev` (Cloudflare Pages, con una vista previa por PR). La dirección vieja, `giansegura.github.io/reps/`, se sigue publicando hasta la mudanza (fase 6), y la app nueva se trae los datos de la vieja.
 - React 19 y Astro, en TypeScript. Es una app instalable (PWA) que funciona sin conexión.
-- Una portada en `giansegura.github.io/reps/` y la app en `/reps/app/`, publicadas en GitHub Pages.
-- Interfaz solo en español.
+- En español y en inglés: la app, la portada de cada idioma, la política de privacidad y las páginas para Google.
 - **Funciones:**
+  - pantalla de primera vez con tres rutinas listas;
   - planes de entreno, con sus días y ejercicios;
-  - cada entreno se rellena con lo de la última vez;
+  - cada entreno se rellena con lo de la última vez, y apuntar una serie cuesta menos teclas;
+  - descanso con vibración, que sobrevive a recargar;
+  - etiqueta «Récord», kg y lb, y Progreso abre en el peso máximo y el último ejercicio mirado;
   - notas por ejercicio y superseries;
-  - progreso con gráficas e historial;
-  - compartir e importar planes;
-  - copia de seguridad en un archivo.
-- Los datos están solo en el navegador (`localStorage`), con migraciones entre versiones de los datos.
-- Calidad: tests unitarios (Vitest), tests de extremo a extremo (Playwright), lint, CI y PRs con títulos tipo Conventional Commits.
+  - compartir e importar planes, y copia de seguridad en un archivo;
+  - ofrece la instalación tras guardar un entreno en Android y Chrome de escritorio;
+  - enlace «¿Echas algo en falta?» a las incidencias de GitHub.
+- **Páginas para Google:** calculadoras (1RM, porcentajes, RPE y RIR, discos), rutinas (cada una con un botón que la añade a la app), guías (peso y cuándo subirlo, sobrecarga progresiva, cómo apuntar los entrenos, plantilla de registro), guías de press de banca, sentadilla y peso muerto, y la alternativa a Hevy y Strong en inglés. Cada página tiene su título, imagen para compartir y datos para buscadores.
+- Los datos están solo en el navegador (`localStorage`), con migraciones entre versiones de los datos. Una sola ventana de la app a la vez, para que ninguna pise a otra.
+- Calidad: tests unitarios (Vitest), de extremo a extremo (Playwright), lint, Lighthouse en el CI, CodeQL y PRs con títulos tipo Conventional Commits.
 
-**Lo que hoy frena el SEO:**
-- La dirección es una subcarpeta de una página personal.
-- «Reps» es una palabra genérica con la que nunca se sale primero.
-- Hay una sola página pública.
-- La app se pinta en el navegador, así que Google apenas ve contenido.
+**Lo que aún frena el SEO:**
+- La web nueva no está dada de alta en Search Console ni en Bing ([#91](https://github.com/giansegura/reps/issues/91)).
+- La dirección vieja sigue publicada y no redirige a la nueva ([#93](https://github.com/giansegura/reps/issues/93)).
+- Aún no hay enlaces desde otros sitios ([#94](https://github.com/giansegura/reps/issues/94)).
 
 ## Decisiones tomadas
 
@@ -143,11 +146,8 @@ Objetivo: saber qué escribe en Google, en español y en inglés, la persona que
 
 ## Fase 1: nombre y marca
 
-1. [#41](https://github.com/giansegura/reps/issues/41) Fijar los criterios del nombre
-2. [#42](https://github.com/giansegura/reps/issues/42) Proponer 10 nombres con su dirección comprobada
-3. [#43](https://github.com/giansegura/reps/issues/43) Elegir el nombre
-4. [#44](https://github.com/giansegura/reps/issues/44) Decidir si se crea una organización de GitHub con el nombre nuevo
-5. [#45](https://github.com/giansegura/reps/issues/45) Identidad: logo, icono, colores y tipografía
+1. [#44](https://github.com/giansegura/reps/issues/44) Decidir si se crea una organización de GitHub con el nombre nuevo
+2. [#45](https://github.com/giansegura/reps/issues/45) Identidad: logo, icono, colores y tipografía
 
 Elegido el 30/11/2026: **gymdiary**, en `gymdiary.pages.dev` ([#43](https://github.com/giansegura/reps/issues/43)). Queda de la marca: la identidad y cómo se escribe el nombre ([#45](https://github.com/giansegura/reps/issues/45)), la organización de GitHub ([#44](https://github.com/giansegura/reps/issues/44)) y cambiar «Reps» por el nombre nuevo en la app, el manifiesto y la portada (sin incidencia todavía: lo decide el dueño). Sigue abierta la de los criterios del nombre ([#41](https://github.com/giansegura/reps/issues/41)): cerrarla o no también lo decide el dueño.
 
@@ -166,36 +166,19 @@ Objetivo: que apuntar una serie sea lo más rápido posible y que alguien que ll
 
 ## Fase 3: la nueva base
 
-1. [#48](https://github.com/giansegura/reps/issues/48) Web en español e inglés
-2. [#49](https://github.com/giansegura/reps/issues/49) Probar en un móvil real la app instalada tras pasar a Astro
-3. [#50](https://github.com/giansegura/reps/issues/50) Pasar a TypeScript 7 cuando lo admitan typescript-eslint y @astrojs/check
-4. [#51](https://github.com/giansegura/reps/issues/51) Crear la cuenta gratuita de Cloudflare
-5. [#106](https://github.com/giansegura/reps/issues/106) Crear el token de API y los secretos del repositorio para Cloudflare Pages
-6. [#52](https://github.com/giansegura/reps/issues/52) Publicar en Cloudflare Pages con la dirección nueva
-7. [#53](https://github.com/giansegura/reps/issues/53) Comprobar en Cloudflare Pages que la PWA se instala y funciona sin conexión
-8. Construir los cambios de la fase 2. Las decisiones aprobadas están al final de `docs/ux/revision.md`: todas menos la 6 y la 19.
-   - [#54](https://github.com/giansegura/reps/issues/54) Apuntar una serie con menos teclas y sin datos falsos
-   - [#55](https://github.com/giansegura/reps/issues/55) Pantalla de primera vez con tres rutinas listas
-   - [#56](https://github.com/giansegura/reps/issues/56) No perder datos ni arrastrar errores
-   - [#57](https://github.com/giansegura/reps/issues/57) Descanso con vibración y que sobreviva a recargar
-   - [#58](https://github.com/giansegura/reps/issues/58) Etiqueta «Récord» en el resumen y en Progreso
-   - [#59](https://github.com/giansegura/reps/issues/59) Unidades kg y lb, convirtiendo al mostrar
-   - [#60](https://github.com/giansegura/reps/issues/60) Progreso abre en peso máximo y en el último ejercicio mirado
-   - [#61](https://github.com/giansegura/reps/issues/61) Ofrecer la instalación tras guardar un entreno en Android y Chrome de escritorio
-   - [#62](https://github.com/giansegura/reps/issues/62) Accesibilidad: 48 px, contraste, 14 px, rem y lector de pantalla
-   - [#63](https://github.com/giansegura/reps/issues/63) Construir el aviso de instalar en iPhone
-9. [#64](https://github.com/giansegura/reps/issues/64) Llevarse los datos desde la web vieja
+1. [#49](https://github.com/giansegura/reps/issues/49) Probar en un móvil real la app instalada tras pasar a Astro
+2. [#50](https://github.com/giansegura/reps/issues/50) Pasar a TypeScript 7 cuando lo admitan typescript-eslint y @astrojs/check
+3. [#63](https://github.com/giansegura/reps/issues/63) Construir el aviso de instalar en iPhone (el último cambio de la fase 2 que queda por construir; las decisiones están al final de `docs/ux/revision.md`)
 
 **Hecha cuando:** la app nueva está en la dirección nueva, en dos idiomas, y un usuario de la vieja se pasa con un toque sin perder nada.
 
 ## Fase 4: entrar con Google y sincronizar
 
-1. [#65](https://github.com/giansegura/reps/issues/65) Política de privacidad en los dos idiomas
-2. [#66](https://github.com/giansegura/reps/issues/66) Proyecto de Google Cloud propio de la app
-3. [#67](https://github.com/giansegura/reps/issues/67) «Entrar con Google» opcional
-4. [#68](https://github.com/giansegura/reps/issues/68) Sincronizar con el Drive del usuario
-5. [#69](https://github.com/giansegura/reps/issues/69) Sin conexión o si Google falla, todo sigue funcionando
-6. [#70](https://github.com/giansegura/reps/issues/70) Cerrar sesión deja los datos en el dispositivo
+1. [#66](https://github.com/giansegura/reps/issues/66) Proyecto de Google Cloud propio de la app
+2. [#67](https://github.com/giansegura/reps/issues/67) «Entrar con Google» opcional
+3. [#68](https://github.com/giansegura/reps/issues/68) Sincronizar con el Drive del usuario
+4. [#69](https://github.com/giansegura/reps/issues/69) Sin conexión o si Google falla, todo sigue funcionando
+5. [#70](https://github.com/giansegura/reps/issues/70) Cerrar sesión deja los datos en el dispositivo
 
 **Hecha cuando:** apuntas en el móvil, abres en el ordenador con la misma cuenta y ahí está.
 
@@ -203,26 +186,7 @@ Objetivo: que apuntar una serie sea lo más rápido posible y que alguien que ll
 
 Las páginas salen de la tabla de la fase 0, en el orden de «Páginas de la fase 5, en orden» de `docs/seo/palabras-clave.md`.
 
-1. [#71](https://github.com/giansegura/reps/issues/71) SEO técnico en todas las páginas
-2. [#72](https://github.com/giansegura/reps/issues/72) Velocidad: Core Web Vitals y Lighthouse en el CI
-3. [#73](https://github.com/giansegura/reps/issues/73) Página: calculadora de 1RM
-4. [#74](https://github.com/giansegura/reps/issues/74) Página: cuánto peso levantar y cuándo subirlo
-5. [#75](https://github.com/giansegura/reps/issues/75) Página: plantilla de registro de entrenamiento
-6. [#76](https://github.com/giansegura/reps/issues/76) Página: rutina torso-pierna de 4 días
-7. [#77](https://github.com/giansegura/reps/issues/77) Página: rutina de gimnasio para mujer
-8. [#78](https://github.com/giansegura/reps/issues/78) Página: rutina para principiantes
-9. [#79](https://github.com/giansegura/reps/issues/79) Página: portada por idioma
-10. [#80](https://github.com/giansegura/reps/issues/80) Página: calculadora de RPE y RIR
-11. [#81](https://github.com/giansegura/reps/issues/81) Página: rutina 5x5
-12. [#82](https://github.com/giansegura/reps/issues/82) Página: rutina full body de 3 días
-13. [#83](https://github.com/giansegura/reps/issues/83) Página: guía de sobrecarga progresiva
-14. [#84](https://github.com/giansegura/reps/issues/84) Página: porcentajes del 1RM
-15. [#85](https://github.com/giansegura/reps/issues/85) Página: alternativa a Hevy y Strong, en inglés
-16. [#86](https://github.com/giansegura/reps/issues/86) Página: rutina push pull legs
-17. [#87](https://github.com/giansegura/reps/issues/87) Página: calculadora de discos con el peso de la barra
-18. [#88](https://github.com/giansegura/reps/issues/88) Página: cómo apuntar los entrenos
-19. [#89](https://github.com/giansegura/reps/issues/89) Página: instalar en el móvil
-20. [#90](https://github.com/giansegura/reps/issues/90) Páginas: guías de ejercicios
+1. [#89](https://github.com/giansegura/reps/issues/89) Página: instalar en el móvil
 
 **Hecha cuando:** las páginas prioritarias de la tabla están publicadas en los dos idiomas y pasan Lighthouse. Excepción: la página de la alternativa a Hevy y Strong ([#85](https://github.com/giansegura/reps/issues/85)) va solo en inglés, porque el estudio no tiene búsquedas en español para ella («sin señal»).
 
@@ -240,7 +204,6 @@ Las páginas salen de la tabla de la fase 0, en el orden de «Páginas de la fas
 
 1. [#96](https://github.com/giansegura/reps/issues/96) Revisión mensual en Search Console
 2. [#97](https://github.com/giansegura/reps/issues/97) Preparar contenido antes de enero y septiembre
-3. [#98](https://github.com/giansegura/reps/issues/98) Enlace «¿Echas algo en falta?» a las incidencias de GitHub
 
 ---
 
@@ -254,3 +217,6 @@ Las páginas salen de la tabla de la fase 0, en el orden de «Páginas de la fas
 - **29/11/2026:** decidido el método: este archivo es el plan y cada tarea pendiente es una incidencia de GitHub, con una etiqueta y un hito por fase.
 - **29/11/2026:** cambiadas dos decisiones del 28/11/2026. La web va en el plan gratis de Vercel (Hobby), en `<nombre>.vercel.app`, y no en Cloudflare Pages; y no se compra dominio. El motivo: ganar experiencia con las plataformas gratuitas (doji sigue en GitHub Pages). El mismo día quedó creada la cuenta gratuita de Vercel, entrando con GitHub como `giansegura`; conectar el repo sigue pendiente.
 - **30/11/2026:** cambiada la decisión del alojamiento del 29/11/2026: Cloudflare Pages (plan gratis, Direct Upload, publicado desde GitHub Actions) en vez de Vercel, porque en Vercel y Netlify los nombres claros estaban cogidos y para usar una plataforma gratuita distinta por proyecto. Elegido el nombre: gymdiary, en `gymdiary.pages.dev`. Sigue sin dominio propio.
+- **30/11/2026, fase 3, los cambios de la revisión de uso (PRs #108, #110–#112, #115, #116 y #118):** etiqueta «Récord», descanso que sobrevive a recargar y vibra, ofrecer la instalación tras guardar un entreno, accesibilidad (48 px, contraste, 14 px, rem y lector de pantalla), ver y corregir cualquier entreno guardado y una sola ventana de la app a la vez.
+- **1–2/12/2026, fase 3 cerrada y fase 4 empezada (PRs #117, #120, #122, #123, #125, #127 y #128):** renombrada a gymdiary; publicada en Cloudflare Pages en `gymdiary.pages.dev`, con la PWA comprobada sin conexión; la app nueva se trae los datos de la dirección vieja; pantalla de primera vez con tres rutinas; Progreso abre en el peso máximo; política de privacidad en los dos idiomas. Decidido el 1/12/2026 que la app nueva vacía no ofrece traer datos de la web vieja.
+- **2–3/12/2026, fase 5 casi entera (PRs #124, #126, #129–#135):** Lighthouse en el CI; título, imagen y datos para buscadores en cada página; portadas por idioma y la alternativa a Hevy y Strong; calculadoras de 1RM, porcentajes, RPE y RIR y discos; una página por rutina con botón para añadirla a la app; guías de peso, sobrecarga, registro y plantilla; guías de press de banca, sentadilla y peso muerto; y el enlace «¿Echas algo en falta?» (fase 7). Queda la página de instalar en el móvil ([#89](https://github.com/giansegura/reps/issues/89)). El check de títulos de PR pasó a `pull_request`, porque GitHub dejó de arrancar `pull_request_target` en repos públicos.
