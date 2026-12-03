@@ -35,8 +35,6 @@ import { setTotals, startTime } from './lib/workout.ts';
 import { installPrompt } from './lib/install.ts';
 import { NO_REST } from './lib/rest.ts';
 import { backupFileName, createBackup, readBackupFile } from './lib/backup.ts';
-import { isOldAddress } from './lib/addresses.ts';
-import { decodeMove, forgetMove, pendingMove } from './lib/move.ts';
 import { forgetRoutine, pendingRoutine } from './lib/routineLink.ts';
 import { historyFileName, renderHistory } from './lib/history.ts';
 import { createPlanFile, planFileName, readPlanFile } from './lib/planFile.ts';
@@ -65,12 +63,11 @@ import {
   findPlanByDay,
   withRoutine,
 } from './lib/plans.ts';
-import type { BackupOk, Day, Exercise, Notes, Plan, PlansState, Rest, Session, SetEntry, StoredData, Workout as WorkoutData } from './lib/types.ts';
+import type { BackupOk, Day, Exercise, Notes, Plan, PlansState, Rest, Session, SetEntry, Workout as WorkoutData } from './lib/types.ts';
 import type { PlanDiff } from './lib/planImport.ts';
 import type { Metric, Period } from './lib/progress.ts';
 import { ConfirmSheet, type ConfirmOptions } from './components/ConfirmSheet.tsx';
 import { Home } from './components/Home.tsx';
-import { MoveNotice } from './components/MoveNotice.tsx';
 import { Workout } from './components/Workout.tsx';
 import { Plans } from './components/Plans.tsx';
 import { Progress } from './components/Progress.tsx';
@@ -110,9 +107,9 @@ type Ask = (options: ConfirmOptions) => Promise<boolean>;
 const saveErrorToast = (t: Messages, e: unknown, fallback: string) =>
   (e instanceof ReadOnlyError ? t.app.newerData : fallback);
 
-const askToReplace = (ask: Ask, t: Messages, { plans, sessions }: BackupOk, textOf: (summary: string) => string) => {
+const askToReplace = (ask: Ask, t: Messages, { plans, sessions }: BackupOk) => {
   const summary = t.app.replaceSummary(t.common.plans(plans.plans.length), t.common.workouts(sessions.length));
-  return ask({ title: t.app.replaceTitle, text: textOf(summary), confirmLabel: t.app.replace, danger: true });
+  return ask({ title: t.app.replaceTitle, text: t.app.replaceText(summary), confirmLabel: t.app.replace, danger: true });
 };
 
 const askToResume = async (ask: Ask, t: Messages, text: string, markedSets: number) => {
@@ -133,41 +130,6 @@ const askToResume = async (ask: Ask, t: Messages, text: string, markedSets: numb
     });
     if (discard) return false;
   }
-};
-
-type Received = { imported?: BackupOk; unit?: Unit; message?: string; failure?: string };
-
-const includesAll = (stored: unknown[], received: unknown[]) => {
-  const known = new Set(stored.map(item => JSON.stringify(item)));
-  return received.every(item => known.has(JSON.stringify(item)));
-};
-
-const isAlreadyHere = ({ plans, sessions }: StoredData, received: BackupOk) =>
-  !!plans && includesAll(plans.plans, received.plans.plans) && includesAll(sessions, received.sessions);
-
-const receiveMove = async (hash: string, ask: Ask, t: Messages, stored: StoredData, corrupt: boolean): Promise<Received> => {
-  const received = await decodeMove(hash);
-  if (!received.ok) return { message: received.reason === 'newer' ? t.app.backupNewer : t.move.invalid };
-  if (isAlreadyHere(stored, received)) {
-    if (!received.unit || loadUnit()) return { message: t.move.already };
-    saveUnit(received.unit);
-    return { unit: received.unit, message: t.move.already };
-  }
-  const unfinished = loadWIP() !== null;
-  if (corrupt || unfinished || hasStoredData()) {
-    const textOf = (summary: string) =>
-      [t.move.replaceText(summary), ...(unfinished ? [t.move.withWorkout] : [])].join(' ');
-    if (!(await askToReplace(ask, t, received, textOf))) return {};
-  }
-  try {
-    await saveAllData({ plans: received.plans, sessions: received.sessions });
-  } catch (e) {
-    console.error(e);
-    return { failure: saveErrorToast(t, e, t.app.noSpace) };
-  }
-  clearWIP();
-  if (received.unit) saveUnit(received.unit);
-  return { imported: received, unit: received.unit, message: t.app.imported };
 };
 
 type Props = { lang?: Lang };
@@ -519,7 +481,7 @@ export default function App({ lang = 'es' }: Props) {
       showToast(errors[result.reason] ?? t.app.backupInvalid);
       return;
     }
-    if (!(await askToReplace(ask, t, result, t.app.replaceText))) return;
+    if (!(await askToReplace(ask, t, result))) return;
     try {
       await saveAllData({ plans: result.plans, sessions: result.sessions });
     } catch (e) {
@@ -598,15 +560,7 @@ export default function App({ lang = 'es' }: Props) {
       }
       setSessions(data.sessions);
       let activeState = data.plans ?? defaultPlans(lang);
-      const hash = pendingMove();
-      const moved = hash ? await receiveMove(hash, ask, t, data, corrupt) : {};
-      forgetMove();
-      if (moved.imported) {
-        setSessions(moved.imported.sessions);
-        activeState = moved.imported.plans;
-      }
-      if (moved.unit) setUnit(moved.unit);
-      else if (unit === null) await pickUnit();
+      if (unit === null) await pickUnit();
       const wip = loadWIP();
       const firstTime = !corrupt && !hasCorruptCopy() && !hasStoredData() && wip === null;
       const linkedId = corrupt ? null : pendingRoutine();
@@ -656,7 +610,7 @@ export default function App({ lang = 'es' }: Props) {
       const linkedMessage = kept && (getActivePlan(activeState).id === kept.id
         ? t.app.routineActive(kept.name)
         : t.app.routineAdded(kept.name));
-      const message = moved.failure ?? (corrupt ? t.app.corrupt : moved.message) ?? linkedMessage;
+      const message = corrupt ? t.app.corrupt : linkedMessage;
       if (message) showToast(message);
     })().catch(setLoadError);
   }, [lang, t, unit]);
@@ -823,7 +777,6 @@ export default function App({ lang = 'es' }: Props) {
             onStartWorkout={startWorkout}
             onOpenPlans={() => setView('plans')}
             onOpenPlan={() => openPlanEditor(activePlan.id)}
-            notice={isOldAddress() && <MoveNotice plans={plansState} sessions={sessions} onExport={exportData} />}
           />
         )}
         {view === 'routines' && (
@@ -831,7 +784,6 @@ export default function App({ lang = 'es' }: Props) {
             from={routinesFrom}
             days={routineDays}
             onDaysChange={setRoutineDays}
-            notice={isOldAddress() && <MoveNotice plans={plansState} sessions={sessions} onExport={exportData} />}
             onUse={(id) => void chooseRoutine(id)}
             onView={viewRoutine}
             onCreate={createOwnPlan}

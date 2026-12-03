@@ -5,6 +5,12 @@ import { isUnit } from './units.ts';
 
 export const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 
+export const APP_NAME = 'gymdiary';
+
+const KNOWN_APP_NAMES: readonly unknown[] = [APP_NAME, 'reps'];
+
+export const isAppName = (value: unknown) => KNOWN_APP_NAMES.includes(value);
+
 const isString = (value: unknown): value is string => typeof value === 'string';
 
 const isOptionalString = (value: unknown): value is string | undefined => value === undefined || isString(value);

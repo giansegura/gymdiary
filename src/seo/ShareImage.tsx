@@ -1,4 +1,4 @@
-import { NEW_ADDRESS } from '../lib/addresses.ts';
+import { SITE_URL } from '../lib/addresses.ts';
 import { BRAND } from './pages.ts';
 
 const PLATES = ['#d7261e', '#1f4fbf', '#f2c230', '#18773f'];
@@ -27,7 +27,7 @@ export const ShareImage = ({ headline }: { headline: string }) => (
     </div>
     <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
       <div style={{ display: 'flex', fontFamily: 'Barlow Semi Condensed', fontWeight: 600, fontSize: 34, color: '#55544e' }}>
-        {new URL(NEW_ADDRESS.site).host}
+        {new URL(SITE_URL).host}
       </div>
       <div style={{ display: 'flex' }}>
         {PLATES.map(color => (

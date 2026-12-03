@@ -1,6 +1,6 @@
-# Pendientes de reps
+# Pendientes de gymdiary
 
-El plan para convertir reps en una web pública seria, en español e inglés, que con el tiempo salga arriba en Google.
+El plan para convertir gymdiary en una web pública seria, en español e inglés, que con el tiempo salga arriba en Google.
 
 **Cómo se usa este archivo**
 
@@ -11,7 +11,7 @@ El plan para convertir reps en una web pública seria, en español e inglés, qu
 - Las incidencias cerradas se quedan en su lista hasta que se cierra su fase.
 - Una tarea nueva: se abre su incidencia, con su etiqueta y su hito, y se añade aquí en su sitio.
 - Cuando se cierra una fase entera, se borra su sección y se apunta en el historial de abajo.
-- «Reps» es el nombre que se ve hoy. El nuevo es **gymdiary**, elegido el 30/11/2026; falta su identidad (fase 1), y cambiarlo en la web lo decide el dueño.
+- El nombre es **gymdiary**, elegido el 30/11/2026. El repo se sigue llamando `reps` hasta [#92](https://github.com/giansegura/reps/issues/92).
 
 ---
 
@@ -26,7 +26,7 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 
 ## Cómo está hoy (3/12/2026)
 
-- **gymdiary**, en `https://gymdiary.pages.dev` (Cloudflare Pages, con una vista previa por PR). La dirección vieja, `giansegura.github.io/reps/`, se sigue publicando hasta la mudanza (fase 6), y la app nueva se trae los datos de la vieja.
+- **gymdiary**, en `https://gymdiary.pages.dev` (Cloudflare Pages, con una vista previa por PR).
 - React 19 y Astro, en TypeScript. Es una app instalable (PWA) que funciona sin conexión.
 - En español y en inglés: la app, la portada de cada idioma, la política de privacidad y las páginas para Google.
 - **Funciones:**
@@ -44,15 +44,14 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 - Calidad: tests unitarios (Vitest), de extremo a extremo (Playwright), lint, Lighthouse en el CI, CodeQL y PRs con títulos tipo Conventional Commits.
 
 **Lo que aún frena el SEO:**
-- La web nueva no está dada de alta en Search Console ni en Bing ([#91](https://github.com/giansegura/reps/issues/91)).
-- La dirección vieja sigue publicada y no redirige a la nueva ([#93](https://github.com/giansegura/reps/issues/93)).
+- La web no está dada de alta en Search Console ni en Bing ([#91](https://github.com/giansegura/reps/issues/91)).
 - Aún no hay enlaces desde otros sitios ([#94](https://github.com/giansegura/reps/issues/94)).
 
 ## Decisiones tomadas
 
 ### Lo que no se toca: instalarla en el móvil en dos toques
 
-- Hoy reps se instala en el móvil desde el navegador (Safari: «Compartir», «Añadir a pantalla de inicio»; Chrome: «Instalar app»), sin tiendas, y funciona sin conexión.
+- Hoy gymdiary se instala en el móvil desde el navegador (Safari: «Compartir», «Añadir a pantalla de inicio»; Chrome: «Instalar app»), sin tiendas, y funciona sin conexión.
 - Es de lo que más gusta y se mantiene en todas las fases. La fase 2 lo mejora y la fase 5 lo usa para posicionar (ver abajo).
 
 
@@ -78,13 +77,13 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 
 ### Alojamiento en Cloudflare Pages
 
-- **Qué:** la web pasa de GitHub Pages a [Cloudflare Pages](https://developers.cloudflare.com/pages/), plan gratis, en `https://gymdiary.pages.dev`: portada en `/` (según el idioma del navegador), `/es/` y `/en/`, y app en `/app/es/` y `/app/en/`, sin `/reps/`. `giansegura.github.io/reps` sigue un tiempo, con el aviso de mudanza y el botón que lleva los datos ([#64](https://github.com/giansegura/reps/issues/64), [#93](https://github.com/giansegura/reps/issues/93)). Decidido el 30/11/2026; cambia lo decidido el 29/11/2026 (Vercel).
+- **Qué:** la web está en [Cloudflare Pages](https://developers.cloudflare.com/pages/), plan gratis, en `https://gymdiary.pages.dev`: portada en `/` (según el idioma del navegador), `/es/` y `/en/`, y app en `/app/es/` y `/app/en/`. Decidido el 30/11/2026; cambia lo decidido el 29/11/2026 (Vercel).
 - **Cómo se publica:** el proyecto `gymdiary` es de Direct Upload, lo crea el dueño para reservar el nombre y [no se puede conectar a Git después](https://developers.cloudflare.com/pages/get-started/direct-upload/). Publica GitHub Actions [con Wrangler](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/) (`wrangler pages deploy`): `main` solo si pasa el CI, y cada PR como despliegue de rama ([#52](https://github.com/giansegura/reps/issues/52)). Usa un token de Cloudflare que solo tiene «Cloudflare Pages: Edit» y el identificador de la cuenta, como secretos del repositorio ([#106](https://github.com/giansegura/reps/issues/106)).
 - **Por qué:**
   - En Vercel y Netlify los nombres claros estaban cogidos; en Cloudflare Pages están libres. La reserva de `gymdiary.pages.dev` se confirma al crear el proyecto ([#106](https://github.com/giansegura/reps/issues/106)).
   - La cuenta ya existe ([#51](https://github.com/giansegura/reps/issues/51)).
-  - Cada proyecto en una plataforma gratuita distinta: doji en GitHub Pages, reps en Cloudflare Pages; Vercel y Netlify quedan para futuros proyectos.
-  - Redirecciones de verdad (301), en [`_redirects`](https://developers.cloudflare.com/pages/configuration/redirects/), y cabeceras propias, en [`_headers`](https://developers.cloudflare.com/pages/configuration/headers/), necesarias para migrar sin perder lo ganado y para la seguridad.
+  - Cada proyecto en una plataforma gratuita distinta: doji en GitHub Pages, gymdiary en Cloudflare Pages; Vercel y Netlify quedan para futuros proyectos.
+  - Redirecciones de verdad (301), en [`_redirects`](https://developers.cloudflare.com/pages/configuration/redirects/), y cabeceras propias, en [`_headers`](https://developers.cloudflare.com/pages/configuration/headers/), necesarias para cambiar direcciones sin perder lo ganado y para la seguridad.
   - [Vista previa](https://developers.cloudflare.com/pages/configuration/preview-deployments/) de cada PR, con `noindex`.
   - Sirve desde [348 ciudades](https://www.cloudflare.com/network/).
   - GitHub Pages no da redirecciones ni cabeceras propias ni vistas previas.
@@ -108,9 +107,9 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
   - **El alojamiento gratuito se comparte con desconocidos.** Google avisa de que, si buena parte de las páginas de un alojamiento son spam, [puede actuar contra todo el servicio](https://support.google.com/webmasters/answer/9044175).
     - Qué se hace: mirar «Acciones manuales» en Search Console ([#96](https://github.com/giansegura/reps/issues/96)) y tener la web lista para mudarse.
   - **Menos marca y confianza en los resultados.** Se ve `gymdiary.pages.dev`, no un dominio propio. Cuánto cuesta no está medido. Google dice que [las palabras del dominio apenas influyen y que la terminación casi no importa](https://developers.google.com/search/docs/fundamentals/seo-starter-guide): por ese lado se pierde marca, no relevancia.
-    - Qué se hace: un nombre propio que se recuerde, en los títulos y como [nombre del sitio](https://developers.google.com/search/docs/appearance/site-names) con datos estructurados ([#71](https://github.com/giansegura/reps/issues/71)); Google lo admite en un subdominio, pero no en una carpeta como la de ahora (`/reps/`). Y enlaces de sitios reales ([#94](https://github.com/giansegura/reps/issues/94)).
-  - **Si algún día se compra un dominio, hay que mudarse otra vez.** Según Google, [con redirecciones permanentes no se pierde PageRank, pero las posiciones pueden oscilar un tiempo](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes), y enseñar las direcciones nuevas puede llevar unas semanas. Y los datos guardados en el navegador se quedan en la dirección vieja.
-    - Qué se hace: si la dirección sigue siendo nuestra, Cloudflare explica cómo [redirigirla al dominio](https://developers.cloudflare.com/pages/how-to/redirect-to-custom-domain/) con Bulk Redirects y una redirección permanente (301), y Search Console tiene el [cambio de dirección](https://support.google.com/webmasters/answer/9370220) (para dominios y subdominios, no para carpetas). Los datos necesitarían otra mudanza como la de [#64](https://github.com/giansegura/reps/issues/64).
+    - Qué se hace: un nombre propio que se recuerde, en los títulos y como [nombre del sitio](https://developers.google.com/search/docs/appearance/site-names) con datos estructurados ([#71](https://github.com/giansegura/reps/issues/71)); Google lo admite en un subdominio, pero no en una carpeta. Y enlaces de sitios reales ([#94](https://github.com/giansegura/reps/issues/94)).
+  - **Si algún día se compra un dominio, hay que mudar la web.** Según Google, [con redirecciones permanentes no se pierde PageRank, pero las posiciones pueden oscilar un tiempo](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes), y enseñar las direcciones nuevas puede llevar unas semanas. Y los datos guardados en el navegador se quedan en la dirección vieja.
+    - Qué se hace: si la dirección sigue siendo nuestra, Cloudflare explica cómo [redirigirla al dominio](https://developers.cloudflare.com/pages/how-to/redirect-to-custom-domain/) con Bulk Redirects y una redirección permanente (301), y Search Console tiene el [cambio de dirección](https://support.google.com/webmasters/answer/9370220) (para dominios y subdominios, no para carpetas). Los datos guardados en el navegador no pasan solos: habría que llevarlos con la copia en archivo.
   - **Search Console solo por prefijo de URL.** La propiedad de dominio [pide un registro DNS](https://support.google.com/webmasters/answer/34592), que en `.pages.dev` es de Cloudflare.
     - Qué se hace: verificar con un [archivo HTML o una etiqueta meta](https://support.google.com/webmasters/answer/9008080) ([#91](https://github.com/giansegura/reps/issues/91)).
   - **La marca en «Entrar con Google» está por confirmar.** Google pide verificar el dominio que queda [justo debajo de un sufijo público](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification); `pages.dev` está en la [lista de sufijos públicos](https://publicsuffix.org/list/public_suffix_list.dat), así que sería `gymdiary.pages.dev`.
@@ -149,9 +148,9 @@ Objetivo: saber qué escribe en Google, en español y en inglés, la persona que
 1. [#44](https://github.com/giansegura/reps/issues/44) Decidir si se crea una organización de GitHub con el nombre nuevo
 2. [#45](https://github.com/giansegura/reps/issues/45) Identidad: logo, icono, colores y tipografía
 
-Elegido el 30/11/2026: **gymdiary**, en `gymdiary.pages.dev` ([#43](https://github.com/giansegura/reps/issues/43)). Queda de la marca: la identidad y cómo se escribe el nombre ([#45](https://github.com/giansegura/reps/issues/45)), la organización de GitHub ([#44](https://github.com/giansegura/reps/issues/44)) y cambiar «Reps» por el nombre nuevo en la app, el manifiesto y la portada (sin incidencia todavía: lo decide el dueño). Sigue abierta la de los criterios del nombre ([#41](https://github.com/giansegura/reps/issues/41)): cerrarla o no también lo decide el dueño.
+Elegido el 30/11/2026: **gymdiary**, en `gymdiary.pages.dev` ([#43](https://github.com/giansegura/reps/issues/43)). Queda de la marca: la identidad y cómo se escribe el nombre ([#45](https://github.com/giansegura/reps/issues/45)) y la organización de GitHub ([#44](https://github.com/giansegura/reps/issues/44)). Sigue abierta la de los criterios del nombre ([#41](https://github.com/giansegura/reps/issues/41)): cerrarla o no también lo decide el dueño.
 
-**No se renombra ni se mueve el repo todavía.** GitHub redirige el código, pero no las direcciones de GitHub Pages: `giansegura.github.io/reps/app/` dejaría de abrir y la gente no llegaría a sus datos. El repo se renombra en la fase 6 ([#92](https://github.com/giansegura/reps/issues/92)), cuando la mudanza de la fase 3 esté funcionando.
+El repo se renombra a `gymdiary` en la fase 6 ([#92](https://github.com/giansegura/reps/issues/92)), cuando esté decidida la organización ([#44](https://github.com/giansegura/reps/issues/44)).
 
 **Hecha cuando:** hay nombre (gymdiary) con su dirección reservada, y están decididas la identidad y la organización de GitHub.
 
@@ -170,7 +169,7 @@ Objetivo: que apuntar una serie sea lo más rápido posible y que alguien que ll
 2. [#50](https://github.com/giansegura/reps/issues/50) Pasar a TypeScript 7 cuando lo admitan typescript-eslint y @astrojs/check
 3. [#63](https://github.com/giansegura/reps/issues/63) Construir el aviso de instalar en iPhone (el último cambio de la fase 2 que queda por construir; las decisiones están al final de `docs/ux/revision.md`)
 
-**Hecha cuando:** la app nueva está en la dirección nueva, en dos idiomas, y un usuario de la vieja se pasa con un toque sin perder nada.
+**Hecha cuando:** la app está en `gymdiary.pages.dev`, en dos idiomas.
 
 ## Fase 4: entrar con Google y sincronizar
 
@@ -193,10 +192,9 @@ Las páginas salen de la tabla de la fase 0, en el orden de «Páginas de la fas
 ## Fase 6: lanzamiento y que la gente llegue
 
 1. [#91](https://github.com/giansegura/reps/issues/91) Search Console y Bing Webmaster Tools con la dirección nueva
-2. [#92](https://github.com/giansegura/reps/issues/92) Renombrar el repo y dejar `reps` con el aviso de mudanza
-3. [#93](https://github.com/giansegura/reps/issues/93) Redirigir la web vieja a la nueva
-4. [#94](https://github.com/giansegura/reps/issues/94) Conseguir enlaces desde otros sitios
-5. [#95](https://github.com/giansegura/reps/issues/95) Proponer la app a los artículos de «mejores apps»
+2. [#92](https://github.com/giansegura/reps/issues/92) Renombrar el repo a gymdiary
+3. [#94](https://github.com/giansegura/reps/issues/94) Conseguir enlaces desde otros sitios
+4. [#95](https://github.com/giansegura/reps/issues/95) Proponer la app a los artículos de «mejores apps»
 
 **Hecha cuando:** la web está en Google en los dos idiomas y hay al menos 10 enlaces de sitios reales.
 
@@ -220,3 +218,4 @@ Las páginas salen de la tabla de la fase 0, en el orden de «Páginas de la fas
 - **30/11/2026, fase 3, los cambios de la revisión de uso (PRs #108, #110–#112, #115, #116 y #118):** etiqueta «Récord», descanso que sobrevive a recargar y vibra, ofrecer la instalación tras guardar un entreno, accesibilidad (48 px, contraste, 14 px, rem y lector de pantalla), ver y corregir cualquier entreno guardado y una sola ventana de la app a la vez.
 - **1–2/12/2026, fase 3 cerrada y fase 4 empezada (PRs #117, #120, #122, #123, #125, #127 y #128):** renombrada a gymdiary; publicada en Cloudflare Pages en `gymdiary.pages.dev`, con la PWA comprobada sin conexión; la app nueva se trae los datos de la dirección vieja; pantalla de primera vez con tres rutinas; Progreso abre en el peso máximo; política de privacidad en los dos idiomas. Decidido el 1/12/2026 que la app nueva vacía no ofrece traer datos de la web vieja.
 - **2–3/12/2026, fase 5 casi entera (PRs #124, #126, #129–#135):** Lighthouse en el CI; título, imagen y datos para buscadores en cada página; portadas por idioma y la alternativa a Hevy y Strong; calculadoras de 1RM, porcentajes, RPE y RIR y discos; una página por rutina con botón para añadirla a la app; guías de peso, sobrecarga, registro y plantilla; guías de press de banca, sentadilla y peso muerto; y el enlace «¿Echas algo en falta?» (fase 7). Queda la página de instalar en el móvil ([#89](https://github.com/giansegura/reps/issues/89)). El check de títulos de PR pasó a `pull_request`, porque GitHub dejó de arrancar `pull_request_target` en repos públicos.
+- **3/12/2026:** el dueño decide que gymdiary empieza de cero: la web anterior, `giansegura.github.io/reps/`, se cierra sin aviso de mudanza ni redirecciones, y se deja el nombre «reps». Se quitan su build y su publicación en GitHub Pages, el aviso de mudanza y la recepción de datos por enlace; las copias de la app anterior (`"app": "reps"`, versiones 1 a 3) se siguen importando, y los archivos que exporta la app pasan a llamarse `gymdiary-…`. [#93](https://github.com/giansegura/reps/issues/93) se cierra como no planeada y [#92](https://github.com/giansegura/reps/issues/92) queda solo en renombrar el repo a gymdiary.

@@ -22,7 +22,7 @@ const weekday = (date: Date, { lang }: Locale) => date.toLocaleDateString(LOCALE
 
 const byDate = (a: Session, b: Session) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 
-export const historyFileName = (now: Date) => `reps-historial-${localDate(now)}.md`;
+export const historyFileName = (now: Date) => `gymdiary-historial-${localDate(now)}.md`;
 
 const countLine = (sessions: Session[], locale: Locale) => {
   const { history } = textsOf(locale);

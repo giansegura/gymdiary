@@ -34,7 +34,7 @@ const now = new Date(2026, 9, 26, 18, 32);
 
 describe('historyFileName', () => {
   it('usa la fecha local y extensión markdown', () => {
-    expect(historyFileName(now)).toBe('reps-historial-2026-10-26.md');
+    expect(historyFileName(now)).toBe('gymdiary-historial-2026-10-26.md');
   });
 });
 

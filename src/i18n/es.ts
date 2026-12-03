@@ -423,17 +423,6 @@ export const es = {
     how: 'iPhone: Compartir → Añadir a pantalla de inicio · Android: menú ⋮ → Instalar app',
     dismiss: 'Entendido',
   },
-  move: {
-    title: 'Nos mudamos',
-    text: 'Abre la nueva app con tus datos. Aquí no se borra nada.',
-    textEmpty: 'Abre la nueva app en gymdiary.pages.dev.',
-    tooBig: 'Tus datos no caben en el enlace. Exporta una copia e impórtala en la nueva app.',
-    open: 'Abrir la nueva app',
-    invalid: '✗ El enlace no trae datos válidos. Usa «Exportar copia» en la app anterior e impórtala aquí',
-    already: '✓ Tus datos ya estaban aquí',
-    replaceText: (summary: string) => `Lo que tienes en esta app se reemplazará por lo de la app anterior: ${summary}.`,
-    withWorkout: 'Se perderá también tu entreno a medias.',
-  },
   history: {
     title: 'Historial de entrenamientos · gymdiary',
     exported: 'Exportado',
@@ -668,7 +657,7 @@ export const es = {
     updated: 'Última actualización:',
     lead: 'gymdiary no tiene cuentas, ni anuncios, ni analítica, ni cookies, ni un servidor que reciba lo que apuntas. Tus planes y tus entrenos se guardan solo en el navegador de tu dispositivo y no se envían a ningún sitio. Nadie más puede verlos, tampoco quien hace gymdiary.',
     storedTitle: 'Qué se guarda en tu dispositivo',
-    storedText: 'Todo va en el almacenamiento local (localStorage) de tu navegador y es solo del sitio donde usas gymdiary: gymdiary.pages.dev y la dirección anterior, giansegura.github.io, guardan cada una lo suyo. En otro navegador u otro móvil no están tus datos.',
+    storedText: 'Todo va en el almacenamiento local (localStorage) de tu navegador y es solo de gymdiary.pages.dev. En otro navegador u otro móvil no están tus datos.',
     stored: [
       {
         what: 'Tus planes',
@@ -702,17 +691,15 @@ export const es = {
     leavesText: 'Nada, salvo lo que tú decidas sacar:',
     leaves: [
       'Los archivos que exportas: la copia de seguridad, el historial para IA, un plan para editar con IA y, si la app falla, la descarga de tus datos. Van a donde tú elijas, a tus descargas o a la app con la que los compartas. Si se los das a una IA o a otra persona, lo que hagan con ellos depende de ellas.',
-      'La mudanza desde la dirección anterior: tus datos viajan dentro del enlace, después de «#». Esa parte del enlace no se envía a ningún servidor. La nueva app la lee, guarda los datos en tu dispositivo y la quita de la barra de direcciones.',
     ],
     hostTitle: 'Quién sirve la web',
     host: [
-      'gymdiary es una web estática. Cloudflare Pages sirve gymdiary.pages.dev y GitHub Pages sirve la dirección anterior. Como con cualquier web, al abrirla tu navegador pide los archivos a sus servidores, y esos servidores reciben tu dirección IP y datos técnicos de la petición, como el navegador y la página que pides.',
-      'gymdiary no recibe nada de eso ni cuenta las visitas. GitHub guarda la dirección IP de quien visita una web de GitHub Pages, por seguridad. Cloudflare trata las direcciones IP y los datos del tráfico para servir y proteger las webs, y pide a tu navegador que le avise si una página no llega a cargar (Network Error Logging). Según Cloudflare, esos avisos no guardan tu dirección IP.',
+      'gymdiary es una web estática que sirve Cloudflare Pages. Como con cualquier web, al abrirla tu navegador pide los archivos a los servidores de Cloudflare, y esos servidores reciben tu dirección IP y datos técnicos de la petición, como el navegador y la página que pides.',
+      'gymdiary no recibe nada de eso ni cuenta las visitas. Cloudflare trata las direcciones IP y los datos del tráfico para servir y proteger las webs, y pide a tu navegador que le avise si una página no llega a cargar (Network Error Logging). Según Cloudflare, esos avisos no guardan tu dirección IP.',
     ],
     hostLinks: [
       { label: 'Privacidad de Cloudflare', href: 'https://www.cloudflare.com/es-es/privacypolicy/' },
       { label: 'Avisos de errores de red de Cloudflare', href: 'https://developers.cloudflare.com/network-error-logging/' },
-      { label: 'Qué guarda GitHub Pages', href: 'https://docs.github.com/es/pages/getting-started-with-github-pages/what-is-github-pages#data-collection' },
     ],
     noneTitle: 'Lo que no hay',
     none: 'Ni cuentas, ni cookies, ni anuncios, ni analítica, ni seguimiento. La app no pide nada a otras webs: las letras y los iconos van dentro.',

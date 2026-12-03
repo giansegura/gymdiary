@@ -97,11 +97,6 @@ describe('Routines · primera vez', () => {
     fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [file] } });
     expect(onImport).toHaveBeenCalledWith(file);
   });
-
-  it('enseña el aviso que llega, solo en la primera vez', () => {
-    renderRoutines({ notice: <p>Nos mudamos</p> });
-    expect(screen.getByText('Nos mudamos')).toBeTruthy();
-  });
 });
 
 describe('Routines · marca', () => {
@@ -131,12 +126,11 @@ describe('Routines · marca', () => {
 describe('Routines · desde Planes', () => {
   it('vuelve a Planes y no tiene ni la línea de entrada ni Tengo una copia', async () => {
     const onBack = vi.fn();
-    const { container } = renderRoutines({ from: 'plans', onBack, onImport: undefined, notice: <p>Nos mudamos</p> });
+    const { container } = renderRoutines({ from: 'plans', onBack, onImport: undefined });
     await userEvent.setup().click(screen.getByRole('button', { name: 'Planes' }));
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('gymdiary')).toBeNull();
     expect(screen.queryByText('Apunta tus series. La próxima vez verás lo que levantaste.')).toBeNull();
-    expect(screen.queryByText('Nos mudamos')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Tengo una copia' })).toBeNull();
     expect(container.querySelector('input[type="file"]')).toBeNull();
     expect(screen.getByRole('button', { name: 'Crear la mía' })).toBeTruthy();

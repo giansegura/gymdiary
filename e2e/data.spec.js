@@ -29,9 +29,9 @@ test('exporta una copia válida', async ({ page }) => {
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Exportar copia' }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/^reps-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(download.suggestedFilename()).toMatch(/^gymdiary-\d{4}-\d{2}-\d{2}\.json$/);
   const backup = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
-  expect(backup).toMatchObject({ app: 'reps', version: 3 });
+  expect(backup).toMatchObject({ app: 'gymdiary', version: 3 });
   expect(backup.plans.plans[0].name).toBe('Full Body');
 });
 
@@ -58,7 +58,7 @@ test('exporta el historial para IA en markdown', async ({ page }) => {
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Exportar historial para IA' }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/^reps-historial-\d{4}-\d{2}-\d{2}\.md$/);
+  expect(download.suggestedFilename()).toMatch(/^gymdiary-historial-\d{4}-\d{2}-\d{2}\.md$/);
   const text = fs.readFileSync(await download.path(), 'utf8');
   expect(text).toContain('# Historial de entrenamientos · gymdiary');
   expect(text).toContain('Entrenos: 1 (del 2026-03-01 al 2026-03-01)');
@@ -78,6 +78,7 @@ test('rechaza un archivo que no es una copia', async ({ page }) => {
 });
 
 test('importa una copia y la conserva tras recargar', async ({ page }) => {
+  expect(fixture('backup.json')).toMatchObject({ app: 'reps', version: 1 });
   await openPlans(page);
   await page.locator('input[type=file]').setInputFiles(backupPath);
   await expect(page.getByRole('alertdialog', { name: '¿Reemplazar tus datos?' })).toContainText('2 planes y 1 entreno');
@@ -94,6 +95,18 @@ test('importa una copia y la conserva tras recargar', async ({ page }) => {
   await expect(torso).toContainText('Press inclinado');
   await expect(torso).toContainText('30 kg');
   await expect(torso).toContainText('última vez mar 29 sept');
+});
+
+test('importa una copia de la versión 3 de la app anterior ("app": "reps")', async ({ page }) => {
+  const backup = fixture('backup-v3.json');
+  expect(backup).toMatchObject({ app: 'reps', version: 3 });
+  await openPlans(page);
+  await importFile(page, fixturePath('backup-v3.json'));
+  await page.reload();
+  expect(await storedSessions(page)).toEqual(backup.sessions);
+  expect(await page.evaluate(() => localStorage.getItem('reps-unit'))).toBe('lb');
+  await expect(page.getByRole('button', { name: 'Fuerza 3 días' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Día A' })).toBeVisible();
 });
 
 test('cancelar la importación no cambia nada', async ({ page }) => {

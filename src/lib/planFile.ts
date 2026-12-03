@@ -4,7 +4,7 @@ import type { Lang } from '../i18n/langs.ts';
 import { DEFAULT_LOCALE, textsOf, type Locale } from '../i18n/locale.ts';
 import { deletedDay, deletedExercise, doneSets, localDate, localTime, noteText, setText } from './history.ts';
 import { MAX_REST, MIN_REST, parseRest, nextColor } from './plan.ts';
-import { isObject, isValidPlan } from './schema.ts';
+import { APP_NAME, isAppName, isObject, isValidPlan } from './schema.ts';
 import { setsInKg } from './session.ts';
 
 export const PLAN_FILE_KIND = 'plan';
@@ -50,7 +50,7 @@ export const planHistory = (plan: Plan, sessions: Session[], locale: Locale = DE
 };
 
 export const createPlanFile = (plan: Plan, sessions: Session[], now: Date, locale: Locale = DEFAULT_LOCALE): PlanFile => ({
-  app: 'reps',
+  app: APP_NAME,
   kind: PLAN_FILE_KIND,
   version: CURRENT_VERSION,
   exportedAt: now.toISOString(),
@@ -66,7 +66,7 @@ const slug = (name: string) => name
   .replace(/[^a-z0-9]+/g, '-')
   .replace(/^-+|-+$/g, '') || 'plan';
 
-export const planFileName = (plan: Pick<Plan, 'name'>, now: Date) => `reps-plan-${slug(plan.name)}-${localDate(now)}.json`;
+export const planFileName = (plan: Pick<Plan, 'name'>, now: Date) => `gymdiary-plan-${slug(plan.name)}-${localDate(now)}.json`;
 
 const INVALID = { ok: false, reason: 'invalid' } as const;
 const NEWER = { ok: false, reason: 'newer' } as const;
@@ -145,7 +145,7 @@ export const parsePlanFile = (text: string): ParsedPlanFile => {
   } catch {
     return INVALID;
   }
-  if (!isObject(data) || data.app !== 'reps') return INVALID;
+  if (!isObject(data) || !isAppName(data.app)) return INVALID;
   if (data.kind !== PLAN_FILE_KIND) return isObject(data.plans) && Array.isArray(data.sessions) ? BACKUP : INVALID;
   if (!isVersion(data.version)) return INVALID;
   if (data.version > CURRENT_VERSION) return NEWER;

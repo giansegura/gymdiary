@@ -44,15 +44,15 @@ const editedByAI = (data) => {
   return edited;
 };
 
-const upload = (page, data, name = 'reps-plan.json', mimeType = 'application/json') =>
+const upload = (page, data, name = 'gymdiary-plan.json', mimeType = 'application/json') =>
   page.locator('input[type=file]').setInputFiles({ name, mimeType, buffer: Buffer.from(JSON.stringify(data)) });
 
 test('exporta un plan para IA', async ({ page }) => {
   await seed(page);
   await openEditor(page);
   const { name, data } = await exportPlan(page);
-  expect(name).toMatch(/^reps-plan-full-body-\d{4}-\d{2}-\d{2}\.json$/);
-  expect(data).toMatchObject({ app: 'reps', kind: 'plan', version: 3 });
+  expect(name).toMatch(/^gymdiary-plan-full-body-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(data).toMatchObject({ app: 'gymdiary', kind: 'plan', version: 3 });
   expect(data.plan.name).toBe('Full Body');
   expect(data.history[0].exercises[0]).toEqual({ id: 'squat', name: 'Sentadilla', sets: ['60 kg × 8'] });
 });

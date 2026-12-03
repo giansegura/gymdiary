@@ -40,7 +40,7 @@ const done = (weight: string, reps: string) => ({ weight, reps, done: true });
 describe('createPlanFile', () => {
   it('envuelve el plan con app, kind, versión, fecha e instrucciones', () => {
     expect(createPlanFile(plan, [], now)).toEqual({
-      app: 'reps',
+      app: 'gymdiary',
       kind: 'plan',
       version: 3,
       exportedAt: now.toISOString(),
@@ -111,9 +111,9 @@ describe('planHistory', () => {
 
 describe('planFileName', () => {
   it('nombre de archivo', () => {
-    expect(planFileName({ name: 'Torso / Pierna' }, now)).toBe('reps-plan-torso-pierna-2026-11-10.json');
-    expect(planFileName({ name: 'Fuerza 5×5' }, now)).toBe('reps-plan-fuerza-5-5-2026-11-10.json');
-    expect(planFileName({ name: '' }, now)).toBe('reps-plan-plan-2026-11-10.json');
+    expect(planFileName({ name: 'Torso / Pierna' }, now)).toBe('gymdiary-plan-torso-pierna-2026-11-10.json');
+    expect(planFileName({ name: 'Fuerza 5×5' }, now)).toBe('gymdiary-plan-fuerza-5-5-2026-11-10.json');
+    expect(planFileName({ name: '' }, now)).toBe('gymdiary-plan-plan-2026-11-10.json');
   });
 });
 
@@ -129,6 +129,11 @@ describe('parsePlanFile', () => {
   it('acepta lo que exporta createPlanFile', () => {
     const sessions = [session(new Date(2026, 2, 1, 10, 0), { e1: { 1: done('60', '8') } })];
     expect(parsePlanFile(JSON.stringify(createPlanFile(plan, sessions, now)))).toEqual({ ok: true, plan });
+  });
+
+  it('acepta un plan con app gymdiary y otro de la app anterior, con app reps', () => {
+    expect(parsePlanFile(fileText({ app: 'gymdiary' }))).toEqual({ ok: true, plan });
+    expect(parsePlanFile(fileText({ app: 'reps' }))).toEqual({ ok: true, plan });
   });
 
   it('acepta un archivo sin history ni instructions', () => {
@@ -231,6 +236,7 @@ describe('parsePlanFile', () => {
   it('reconoce una copia completa', () => {
     const plansState = { activePlanId: 'p1', plans: [plan] };
     expect(parsePlanFile(JSON.stringify(createBackup(plansState, [], now)))).toEqual({ ok: false, reason: 'backup' });
+    expect(parsePlanFile(JSON.stringify({ ...createBackup(plansState, [], now), app: 'reps' }))).toEqual({ ok: false, reason: 'backup' });
   });
 
   it('versión más nueva', () => {
