@@ -1,0 +1,110 @@
+---
+import '../landing/landing.css';
+import Page from '../layouts/Page.astro';
+import LandingFonts from './LandingFonts.astro';
+import SaveLang from './SaveLang.astro';
+import SiteHeader from './SiteHeader.astro';
+import { ROUTINE_PAGES, routinePageId } from '../data/routinePages.ts';
+import { routinePlan, type RoutineId } from '../data/routines.ts';
+import type { Lang } from '../i18n/langs.ts';
+import { messages } from '../i18n/messages.ts';
+import { routineHref } from '../lib/routineLink.ts';
+import { pageEntry, pageHref, pageText } from '../seo/pages.ts';
+
+type Props = { lang: Lang; routine: RoutineId };
+
+const { lang, routine } = Astro.props;
+const m = messages[lang];
+const t = m.routinePages;
+const copy = t.pages[routine];
+const plan = routinePlan(routine, lang);
+const useHref = routineHref(lang, routine);
+const others = ROUTINE_PAGES.filter(page => page.routine !== routine).map(({ routine: id }) => ({
+  id,
+  href: pageHref(routinePageId(id), lang),
+  name: pageText(pageEntry(routinePageId(id)), lang).name,
+  summary: t.pages[id].summary,
+}));
+const sections = [
+  { title: t.whoTitle, paragraphs: copy.who },
+  { title: t.weekTitle, paragraphs: copy.week },
+  { title: t.progressTitle, paragraphs: copy.progress },
+  { title: t.appTitle, paragraphs: t.appText },
+];
+---
+<Page page={routinePageId(routine)} lang={lang} themeColor="#ecebe7">
+  <Fragment slot="head">
+    <LandingFonts />
+  </Fragment>
+  <div class="page">
+    <SiteHeader lang={lang} page={routinePageId(routine)} />
+
+    <main class="routine">
+      <header class="routine-intro">
+        <h1 class="section-title">{copy.headline}</h1>
+        <p class="routine-lead">{copy.lead[0]}</p>
+      </header>
+
+      <div class="routine-use">
+        <a class="cta" href={useHref}>{m.routines.use}</a>
+        <p>{t.useNote}</p>
+      </div>
+
+      <div class="routine-intro">
+        {copy.lead.slice(1).map(paragraph => <p>{paragraph}</p>)}
+      </div>
+
+      <dl class="routine-facts">
+        <div><dt>{t.daysPerWeek}</dt><dd>{copy.facts.days}</dd></div>
+        <div><dt>{t.workouts}</dt><dd>{m.common.workouts(plan.days.length)}</dd></div>
+        <div><dt>{t.level}</dt><dd>{copy.facts.level}</dd></div>
+        <div><dt>{t.equipment}</dt><dd>{copy.facts.equipment}</dd></div>
+      </dl>
+
+      <section class="routine-section">
+        <h2 class="policy-title">{t.workoutsTitle}</h2>
+        {plan.days.map(day => (
+          <div class="routine-day">
+            <h3 id={day.id}><span class="routine-dot" style={`background:${day.color}`} aria-hidden="true"></span>{day.label}</h3>
+            <table aria-labelledby={day.id}>
+              <thead>
+                <tr><th scope="col">{t.exercise}</th><th scope="col">{t.setsReps}</th></tr>
+              </thead>
+              <tbody>
+                {day.exercises.map(exercise => (
+                  <tr><th scope="row">{exercise.name}</th><td>{exercise.sets} × {exercise.reps}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+        <p class="routine-safety">{t.safety}</p>
+      </section>
+
+      {sections.map(section => (
+        <section class="routine-section">
+          <h2 class="policy-title">{section.title}</h2>
+          {section.paragraphs.map(paragraph => <p>{paragraph}</p>)}
+        </section>
+      ))}
+
+      <div class="routine-use">
+        <a class="cta" href={useHref}>{m.routines.use}</a>
+        <p>{t.useNote}</p>
+      </div>
+
+      <section class="routine-section">
+        <h2 class="policy-title">{t.moreTitle}</h2>
+        <ul class="routine-more">
+          {others.map(other => (
+            <li>
+              <a href={other.href} hreflang={lang}>{other.name}</a>
+              <span>{other.summary}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  </div>
+  <SaveLang />
+</Page>

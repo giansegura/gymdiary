@@ -1,4 +1,5 @@
 import { expect, test } from './test.js';
+import { ROUTINE_PAGES, routinePagePath } from '../src/data/routinePages.ts';
 import { ALTERNATIVE, BASE, CALCULATOR_PATHS, CALCULATORS, GUIDE_PATHS, PRIVACY, pageUrl, siteUrl } from './target.js';
 import { OFFICIAL_HOSTS } from '../src/i18n/alternative.ts';
 import { chooseFullBody } from './screens.js';
@@ -70,7 +71,7 @@ for (const lang of ['es', 'en']) {
 test.describe('con la pantalla de un móvil', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  for (const [name, path] of [['la portada en es', 'es/'], ['la portada en en', 'en/'], ['la política en es', PRIVACY.es], ['la política en en', PRIVACY.en], ...CALCULATOR_PATHS.map(path => [`la página ${path}`, path]), ...GUIDE_PATHS.map((path) => [`la guía ${path}`, path])]) {
+  for (const [name, path] of [['la portada en es', 'es/'], ['la portada en en', 'en/'], ['la política en es', PRIVACY.es], ['la política en en', PRIVACY.en], ['una rutina en es', routinePagePath('upper-lower', 'es')], ['una rutina en en', routinePagePath('upper-lower', 'en')], ...CALCULATOR_PATHS.map(path => [`la página ${path}`, path]), ...GUIDE_PATHS.map((path) => [`la guía ${path}`, path])]) {
     test(`${name} no se mueve cuando las fuentes llegan tarde`, async ({ page }) => {
       let release;
       const released = new Promise((resolve) => { release = resolve; });
@@ -199,14 +200,16 @@ for (const lang of ['es', 'en']) {
   });
 }
 
-test('el service worker no guarda la portada, la política, las calculadoras ni las guías', async ({ page }) => {
+test('el service worker no guarda la portada, la política, las calculadoras, las guías ni las páginas de rutinas', async ({ page }) => {
   const sw = await (await page.request.get('sw.js')).text();
   expect(sw).not.toMatch(/privacidad|privacy|hevy-strong-alternative/);
   expect(sw).not.toMatch(/cuanto-peso|sobrecarga|registrar|plantilla|how-much|overload|track-workouts|workout-log|xlsx/);
   for (const slug of Object.values(CALCULATORS).flatMap(paths => Object.values(paths))) {
     expect(sw, slug).not.toContain(slug.split('/')[1]);
   }
-  for (const path of ['es/', PRIVACY.es, ALTERNATIVE, ...GUIDE_PATHS, ...CALCULATOR_PATHS]) {
+  const routines = ROUTINE_PAGES.flatMap(({ slug }) => Object.values(slug));
+  for (const slug of routines) expect(sw, slug).not.toContain(slug);
+  for (const path of ['es/', PRIVACY.es, ALTERNATIVE, ...GUIDE_PATHS, ...CALCULATOR_PATHS, routinePagePath('five-by-five', 'es'), routinePagePath('five-by-five', 'en')]) {
     await page.goto(`./${path}`);
     const sheets = await page.locator('link[rel=stylesheet]').evaluateAll(links => links.map(link => new URL(link.href).pathname));
     expect(sheets.length, path).toBeGreaterThan(0);
@@ -328,7 +331,7 @@ test('una dirección que no existe responde 404 y enlaza las portadas', async ({
 });
 
 test('ninguna página publicada pide no indexar', async ({ page }) => {
-  for (const path of ['', 'es/', 'en/', PRIVACY.es, PRIVACY.en, ALTERNATIVE, ...GUIDE_PATHS, 'app/', 'app/es/', 'app/en/']) {
+  for (const path of ['', 'es/', 'en/', PRIVACY.es, PRIVACY.en, ALTERNATIVE, ...GUIDE_PATHS, 'app/', 'app/es/', 'app/en/', ...ROUTINE_PAGES.flatMap(({ routine }) => ['es', 'en'].map(lang => routinePagePath(routine, lang)))]) {
     const response = await page.goto(`./${path}`);
     expect(response.headers()['x-robots-tag'], path).toBeUndefined();
     await expect(page.locator('meta[name="robots"]'), path).toHaveCount(0);

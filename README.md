@@ -53,6 +53,10 @@ of websites you haven't opened in a while, but installed apps are exempt.
 - Three ready routines to start with (Full Body, Upper/Lower and
   Push/Pull/Legs), with one suggested by how many days a week you train; or
   build your own.
+- Every routine has its own page on the website (`/es/…` and `/en/…`), with
+  its table of workouts and a *Use this routine* button that adds it to the app
+  and makes it active, without touching your other plans or your workouts. The
+  5×5, beginner and glute-focus routines are reached from those pages.
 - Several training plans, one active at a time.
 - Plans you can duplicate; days and exercises you can edit and reorder.
 - Each workout is pre-filled with the sets you did last time, also after
@@ -134,6 +138,14 @@ dependencies. The step-by-step guides to the bench press, squat and deadlift
 use the same layer, and the routines listed in their app box are
 read from the app's ready-made routines (`src/data/routines.ts`) when the
 site is built.
+
+The routine pages are generated from `src/data/routinePages.ts` (their
+addresses) and `src/data/routines.ts` (the same data the app uses, so the table
+on a page is the routine you get). The page's button opens
+`/app/<lang>/#routine=<id>`: the app adds that routine, or only makes it active
+if you already have it, and drops the fragment from the address. The ids of the
+routines, their days and their exercises are fixed once published, because
+saved plans and links depend on them.
 
 ## Contributing
 

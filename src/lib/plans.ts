@@ -45,6 +45,12 @@ export const replacePlan = (state: PlansState, plan: Plan): PlansState => ({
 
 export const setActivePlan = (state: PlansState, planId: string): PlansState => ({ ...state, activePlanId: planId });
 
+export const withRoutine = (state: PlansState | null, plan: Plan): PlansState => {
+  if (state === null) return { activePlanId: plan.id, plans: [plan] };
+  if (state.plans.some(p => p.id === plan.id)) return setActivePlan(state, plan.id);
+  return setActivePlan(addPlan(state, plan), plan.id);
+};
+
 export const getActivePlan = (state: PlansState) =>
   state.plans.find(p => p.id === state.activePlanId) || state.plans[0];
 

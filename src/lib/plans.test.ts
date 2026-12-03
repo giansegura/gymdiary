@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duplicatePlan, removePlan, replacePlan, withFreshIds } from './plans.ts';
+import { duplicatePlan, removePlan, replacePlan, withFreshIds, withRoutine } from './plans.ts';
 import type { Plan } from './types.ts';
 
 const state = {
@@ -54,5 +54,37 @@ describe('replacePlan', () => {
   it('sustituye solo el plan con ese id y conserva el activo', () => {
     const next = { id: 'p2', name: 'B2', days: [] };
     expect(replacePlan(state, next)).toEqual({ activePlanId: 'p1', plans: [state.plans[0], next] });
+  });
+});
+
+describe('withRoutine', () => {
+  const routine: Plan = { id: 'upper-lower', name: 'Torso-Pierna', days: [{ id: 'upper-lower-1', label: 'Torso A', color: '#22c55e', exercises: [] }] };
+
+  it('sin datos, deja solo esa rutina y activa', () => {
+    expect(withRoutine(null, routine)).toEqual({ activePlanId: 'upper-lower', plans: [routine] });
+  });
+
+  it('si no la tiene, la añade al final y la activa sin tocar los demás planes', () => {
+    const next = withRoutine(state, routine);
+    expect(next.activePlanId).toBe('upper-lower');
+    expect(next.plans).toHaveLength(3);
+    expect(next.plans[0]).toBe(state.plans[0]);
+    expect(next.plans[1]).toBe(state.plans[1]);
+    expect(next.plans[2]).toBe(routine);
+  });
+
+  it('si ya la tiene, solo la activa y respeta lo que la persona cambió', () => {
+    const edited: Plan = { ...routine, name: 'Mi torso', days: [] };
+    const current = { activePlanId: 'p1', plans: [state.plans[0], edited, state.plans[1]] };
+    const next = withRoutine(current, routine);
+    expect(next.activePlanId).toBe('upper-lower');
+    expect(next.plans).toEqual(current.plans);
+    expect(next.plans[1]).toBe(edited);
+  });
+
+  it('no cambia el estado de partida', () => {
+    const before = JSON.stringify(state);
+    withRoutine(state, routine);
+    expect(JSON.stringify(state)).toBe(before);
   });
 });

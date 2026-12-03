@@ -3,6 +3,8 @@ import { alternative } from '../i18n/alternative.ts';
 import { messages, type Messages } from '../i18n/messages.ts';
 import { EXERCISE_GUIDES_PUBLISHED, GUIDE_PUBLISHED } from '../guides/guides.ts';
 import { escapeXml } from '../lib/xml.ts';
+import { ROUTINE_PAGES, routinePageId, routinePagePath } from '../data/routinePages.ts';
+import type { RoutineId } from '../data/routines.ts';
 
 export type PageText = { name: string; title: string; description: string; headline: string };
 
@@ -23,6 +25,16 @@ export type Crumb = { name: string; url: string };
 export type PublishedPage = { entry: SitePage; lang?: Lang; path: string };
 
 export const BRAND = messages.es.meta.appTitle;
+
+const routineEntry = <const I extends RoutineId>(routine: I) => ({
+  id: routinePageId(routine),
+  parent: 'landing',
+  paths: { es: routinePagePath(routine, 'es'), en: routinePagePath(routine, 'en') },
+  text: (m: Messages): PageText => {
+    const { name, title, description, headline } = m.routinePages.pages[routine];
+    return { name, title, description, headline };
+  },
+}) satisfies SitePage;
 
 export const PAGES = [
   {
@@ -164,6 +176,7 @@ export const PAGES = [
     article: { published: EXERCISE_GUIDES_PUBLISHED, modified: EXERCISE_GUIDES_PUBLISHED },
     text: m => m.pages.deadlift,
   },
+  ...ROUTINE_PAGES.map(({ routine }) => routineEntry(routine)),
 ] as const satisfies readonly SitePage[];
 
 export type PageId = (typeof PAGES)[number]['id'];
