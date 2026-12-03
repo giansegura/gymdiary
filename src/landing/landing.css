@@ -751,3 +751,10 @@ button.cta { border: 0; cursor: pointer; }
   .routine { gap: 32px; }
   .routine-lead { font-size: 18px; }
 }
+
+.guide-routines { align-self: stretch; }
+.guide-routines li { overflow-wrap: break-word; }
+
+@media (min-width: 768px) {
+  .guide > .section-title { -webkit-hyphens: manual; hyphens: manual; }
+}

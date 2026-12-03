@@ -566,6 +566,24 @@ export const es = {
       description: 'Qué apuntar de cada entreno y dónde hacerlo: papel, hoja de cálculo o app. Un registro sencillo para comparar cada sesión con la anterior y progresar.',
       headline: 'Cómo registrar tus entrenamientos',
     },
+    benchPress: {
+      name: 'Press banca',
+      title: 'Cómo hacer press banca, paso a paso · gymdiary',
+      description: 'Cómo hacer press banca con buena técnica: colocación, agarre, bajada y subida, errores frecuentes y variantes, con las reglas de la IPF y las fuentes.',
+      headline: 'Cómo hacer press banca, paso a paso',
+    },
+    squat: {
+      name: 'Sentadillas',
+      title: 'Cómo hacer sentadillas, con y sin barra · gymdiary',
+      description: 'Cómo hacer sentadillas bien, sin peso, con mancuerna y con barra: postura, profundidad, errores frecuentes y variantes, con los estudios sobre rodillas.',
+      headline: 'Cómo hacer sentadillas, con y sin barra',
+    },
+    deadlift: {
+      name: 'Peso muerto',
+      title: 'Cómo hacer peso muerto: convencional y rumano · gymdiary',
+      description: 'Cómo hacer peso muerto paso a paso: agarre, colocación, subida y bajada, la variante rumana y el sumo, con los errores más comunes y las fuentes citadas.',
+      headline: 'Cómo hacer peso muerto, paso a paso',
+    },
     guide: {
       updated: 'Actualizada el',
       related: 'Sigue leyendo',
@@ -576,7 +594,12 @@ export const es = {
         'log-template': 'En cada ejercicio puedes dejar una nota con su fecha, por ejemplo el ajuste de la máquina o el agarre, y la verás la próxima vez que lo hagas.',
         'progressive-overload': 'gymdiary te enseña lo que hiciste la última vez en cada ejercicio y marca «Récord» cuando levantas más peso que nunca.',
         'track-workouts': 'gymdiary guarda tus series y tus notas en tu dispositivo, sin cuenta, y te las enseña la próxima vez que hagas ese ejercicio.',
+        'bench-press': 'En gymdiary, cada vez que haces press de banca, la serie sale con el peso y las repeticiones de la última vez.',
+        squat: 'En gymdiary, cada vez que haces sentadilla, la serie sale con el peso y las repeticiones de la última vez.',
+        deadlift: 'En gymdiary, cada vez que haces peso muerto, la serie sale con el peso y las repeticiones de la última vez.',
       },
+      routinesIntro: 'Viene en estas rutinas listas:',
+      routineRest: (rest: string) => `descanso\u00a0${rest}`,
     },
   },
   landing: {

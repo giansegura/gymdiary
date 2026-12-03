@@ -27,7 +27,7 @@ const appText = t.guide.appText[id];
 
     <main class="guide">
       <h1 class="section-title">{text.headline}</h1>
-      <UpdatedDate lang={lang} label={t.guide.updated} iso={GUIDE_PUBLISHED} />
+      <UpdatedDate lang={lang} label={t.guide.updated} iso={entry.article?.modified ?? GUIDE_PUBLISHED} />
       <slot name="top" />
       <div class="guide-body">
         <slot />
@@ -36,6 +36,7 @@ const appText = t.guide.appText[id];
       <aside class="guide-app">
         <h2 class="policy-title">{t.guide.appTitle}</h2>
         <p>{appText}</p>
+        <slot name="app" />
         <a class="cta" href={appPath(lang)}>{t.guide.appCta}</a>
       </aside>
 

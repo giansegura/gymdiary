@@ -1,0 +1,25 @@
+---
+import { EXERCISE_GUIDES, exerciseRoutines, type ExerciseGuideId } from '../guides/exercises.ts';
+import type { Lang } from '../i18n/langs.ts';
+import { messages } from '../i18n/messages.ts';
+import { formatRest } from '../lib/format.ts';
+
+type Props = { id: ExerciseGuideId; lang: Lang };
+
+const { id, lang } = Astro.props;
+const t = messages[lang].pages.guide;
+const rows = exerciseRoutines(EXERCISE_GUIDES[id], lang);
+---
+{rows.length > 0 && (
+  <>
+    <p>{t.routinesIntro}</p>
+    <ul class="policy-list guide-routines">
+      {rows.map(row => (
+        <li>
+          <strong>{row.plan}</strong>
+          <span>{`${row.day}\u00a0— ${row.exercise}\u00a0· ${row.sets}\u00a0×\u00a0${row.reps}\u00a0· ${t.routineRest(formatRest(row.rest))}`}</span>
+        </li>
+      ))}
+    </ul>
+  </>
+)}

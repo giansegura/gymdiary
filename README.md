@@ -134,7 +134,10 @@ The guides are Markdown, in `src/guides/<language>/<id>.md`, drawn by
 `src/components/GuidePage.astro`; their long text stays out of
 `src/i18n/` so it does not travel in the app's bundle. The `.xlsx` of the
 workout log template is written at build time by `src/guides/xlsx.ts`, with no
-dependencies.
+dependencies. The step-by-step guides to the bench press, squat and deadlift
+use the same layer, and the routines listed in their app box are
+read from the app's ready-made routines (`src/data/routines.ts`) when the
+site is built.
 
 The routine pages are generated from `src/data/routinePages.ts` (their
 addresses) and `src/data/routines.ts` (the same data the app uses, so the table
