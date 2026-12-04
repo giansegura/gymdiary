@@ -15,7 +15,7 @@ RackMath ya junta en inglés calculadora de discos y un registro que se puede us
 | Buscador `WebSearch` del asistente, índice de EE. UU. | Usada | Quién responde cada búsqueda, en dos pasadas. **No es el orden de Google** |
 | Mapas del sitio y páginas públicas | Usadas | Competencia y secciones por tema |
 | Resultados de Google (`google.com/search`) | Bloqueada | Sin JavaScript no muestra resultados; un navegador sin interfaz recibió un captcha. `robots.txt` prohíbe `/search`. Sin «Otras preguntas de los usuarios» |
-| Google Trends | Bloqueada | 429 en `/trends/explore` y su API; 429 en un reintento al final. Sin comparaciones ni estacionalidad |
+| Google Trends | Parcial | El 29/11/2026, 429 en `/trends/explore` y su API; 429 en un reintento al final. El 04/12/2026 dio 2 de 8 comparaciones (España y México): [`tendencias-y-preguntas.md`](tendencias-y-preguntas.md#cómo-se-ha-hecho) |
 | Planificador de palabras clave | No usada | Necesita la cuenta de Google Ads del dueño |
 | Resultados de DuckDuckGo | Bloqueada | 202 con página de desafío |
 | Resultados de Bing | Descartada | Su [`robots.txt`](https://www.bing.com/robots.txt) prohíbe `/search`, como el de Google; además, en el sondeo previo mezcló resultados de otro tema |
@@ -300,7 +300,7 @@ Hevy publica además una [comparativa de precios](https://www.hevyapp.com/hevy-p
 | Hueco: web, gratis, sin cuenta y con todo incluido | **En duda.** En inglés RackMath ya junta calculadoras, programas y un registro web que se puede usar sin cuenta, aunque pide crear una (probado con una serie); importar programas y sincronizar son de Pro. En español no se ha visto en lo abierto ninguna web que lo junte: Strength Level tiene calculadoras y registro, pero este pide cuenta. No es una búsqueda exhaustiva | C29, C30, C34, C50–C53 |
 | StrengthLog es buen ejemplo de calculadoras y guías que traen tráfico | Tiene las páginas. El tráfico no se puede comprobar | S1, C2, C3 |
 | «Cómo hacer press banca» tiene muchísima competencia | Sin confirmar: sale Alta/Media (est.), y «Media» no demuestra ni poca ni mucha competencia | B38 |
-| Enero y septiembre suben | No comprobable: Trends bloqueado | — |
+| Enero y septiembre suben | En parte: enero sí en los dos idiomas, con base débil; septiembre no. Ver [`tendencias-y-preguntas.md`](tendencias-y-preguntas.md#hipótesis-enero-y-septiembre-suben) | T1, T2, V1–V8 de [`tendencias-y-preguntas.md`](tendencias-y-preguntas.md#evidencia) |
 
 De la lista semilla, sin señal: «app para apuntar series gimnasio», «registro de entrenamiento online», «calculadora de discos barra», «5x5» en español (ambigua), «cuánto peso subir cada semana» y «gym tracker without app». Con volumen Baja: «workout log online», «rir» y «5x5» en inglés.
 
