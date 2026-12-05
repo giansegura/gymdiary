@@ -7,8 +7,8 @@ type ExerciseKey = keyof Messages['defaultPlan']['exercises'];
 
 export const EXERCISE_GUIDES = {
   'bench-press': ['bench'],
-  squat: ['squat'],
-  deadlift: ['rdl'],
+  squat: ['squat', 'gobletSquat'],
+  deadlift: ['rdl', 'deadlift'],
 } as const satisfies Record<string, readonly ExerciseKey[]>;
 
 export type ExerciseGuideId = keyof typeof EXERCISE_GUIDES;
@@ -42,3 +42,8 @@ export const exerciseRoutines = (keys: readonly ExerciseKey[], lang: Lang): Exer
     );
   });
 };
+
+export const exerciseGuideFor = (name: string, lang: Lang): ExerciseGuideId | undefined =>
+  (Object.keys(EXERCISE_GUIDES) as ExerciseGuideId[]).find(id =>
+    EXERCISE_GUIDES[id].some(key => messages[lang].defaultPlan.exercises[key] === name),
+  );

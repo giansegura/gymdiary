@@ -36,7 +36,7 @@ This is an example with made-up numbers, not a plan you have to follow. Say an e
 | 5 | 90 lb | 12, 12, 12 |
 | 6 | 95 lb | 9, 8, 8 |
 
-This is **double progression**: you add reps inside the range and, when you reach the top on every set, you add weight and start again from the bottom. Every week doesn't need to go perfectly; as long as the trend goes up, you're doing fine.
+This is **double progression**: you add reps inside the range and, when you reach the top on every set, you add weight and start again from the bottom. Every week doesn't need to go perfectly; as long as the trend goes up, you're doing fine. The [beginner gym routine](../beginner-gym-routine/) uses this same double progression, with a range of 10 to 12.
 
 ## What to do when you stall
 

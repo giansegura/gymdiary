@@ -36,7 +36,7 @@ En powerlifting, el reglamento de la IPF exige que la cabeza, los hombros y los 
 
 ## Cuántas series y repeticiones
 
-Depende de tu objetivo y de cómo te recuperes. Empieza por [cuánto peso levantar](../cuanto-peso-levantar/), que explica cómo elegir el peso de cada serie, y sigue con [sobrecarga progresiva](../sobrecarga-progresiva/) para saber cuándo subirlo. Para el resto del cuerpo, [cómo hacer sentadillas](../como-hacer-sentadillas/) y [cómo hacer peso muerto](../como-hacer-peso-muerto/) completan los tres básicos.
+Depende de tu objetivo y de cómo te recuperes. En las rutinas de gymdiary lleva 3 series de 8, salvo en la [rutina 5x5](../rutina-5x5/) (5 series de 5) y en la [rutina para principiantes](../rutina-gimnasio-principiantes/) (de 10 a 12 repeticiones). Empieza por [cuánto peso levantar](../cuanto-peso-levantar/), que explica cómo elegir el peso de cada serie, y sigue con [sobrecarga progresiva](../sobrecarga-progresiva/) para saber cuándo subirlo. Para el resto del cuerpo, [cómo hacer sentadillas](../como-hacer-sentadillas/) y [cómo hacer peso muerto](../como-hacer-peso-muerto/) completan los tres básicos.
 
 ## Fuentes
 

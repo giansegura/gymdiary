@@ -14,6 +14,8 @@ export const GUIDE_PUBLISHED = '2026-12-02';
 
 export const EXERCISE_GUIDES_PUBLISHED = '2026-12-02';
 
+export const GUIDES_REVISED = '2026-12-05';
+
 export const RELATED: Record<GuideId, readonly GuideId[]> = {
   'how-much-to-lift': ['progressive-overload', 'track-workouts', 'log-template'],
   'log-template': ['track-workouts', 'progressive-overload', 'how-much-to-lift'],

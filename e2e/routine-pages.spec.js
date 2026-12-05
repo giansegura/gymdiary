@@ -1,7 +1,8 @@
 import { ROUTINE_PAGES, routinePagePath } from '../src/data/routinePages.ts';
 import { routinePlan } from '../src/data/routines.ts';
 import { messages } from '../src/i18n/messages.ts';
-import { BASE, pageUrl } from './target.js';
+import { exerciseGuideFor } from '../src/guides/exercises.ts';
+import { BASE, GUIDES, pageUrl } from './target.js';
 import { seed, storedData } from './screens.js';
 import { expect, runAxe, test } from './test.js';
 
@@ -32,6 +33,29 @@ for (const lang of LANGS) {
             await expect(row.getByRole('rowheader')).toHaveText(exercise.name);
             await expect(row.getByRole('cell')).toHaveText(`${exercise.sets} × ${exercise.reps}`);
           }
+        }
+      });
+
+      test('los ejercicios con guía la enlazan y los enlaces del texto responden 200', async ({ page }) => {
+        await page.goto(`./${path}`);
+        for (const day of routinePlan(routine, lang).days) {
+          const table = page.getByRole('table', { name: day.label, exact: true });
+          for (const [index, exercise] of day.exercises.entries()) {
+            const header = table.getByRole('row').nth(index + 1).getByRole('rowheader');
+            const guide = exerciseGuideFor(exercise.name, lang);
+            if (guide) {
+              await expect(header.getByRole('link')).toHaveAttribute('href', `${BASE}${GUIDES.find(entry => entry.id === guide)[lang]}`);
+            } else {
+              await expect(header.getByRole('link')).toHaveCount(0);
+            }
+          }
+        }
+        const hrefs = await page.locator('main .routine-intro a, main .routine-section p a').evaluateAll(links => links.map(link => link.getAttribute('href')));
+        expect(hrefs.length).toBeGreaterThanOrEqual(3);
+        for (const target of hrefs) {
+          expect(target.startsWith(BASE)).toBe(true);
+          expect(target).not.toBe(`${BASE}${path}`);
+          expect((await page.request.get(target)).status()).toBe(200);
         }
       });
 

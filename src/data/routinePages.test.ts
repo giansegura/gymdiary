@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LANGS } from '../i18n/langs.ts';
 import { messages } from '../i18n/messages.ts';
+import { splitLinks } from '../calculators/richText.ts';
 import { PAGES, pageEntry, pagePath, pageText } from '../seo/pages.ts';
 import { ROUTINE_PAGES, routinePage, routinePageId, routinePagePath } from './routinePages.ts';
 import { ALL_ROUTINES } from './routines.ts';
@@ -64,5 +65,54 @@ describe('páginas de rutinas', () => {
       expect(description.length, `${lang} ${routine}`).toBeGreaterThanOrEqual(120);
       expect(description.length, `${lang} ${routine}`).toBeLessThanOrEqual(155);
     }));
+  });
+
+  describe('enlaces dentro del texto', () => {
+    const strings = (value: unknown): string[] => {
+      if (typeof value === 'string') return [value];
+      if (Array.isArray(value)) return value.flatMap(strings);
+      if (value && typeof value === 'object') return Object.values(value).flatMap(strings);
+      return [];
+    };
+
+    const linked = (lang: (typeof LANGS)[number], routine: (typeof ALL_ROUTINES)[number]) => {
+      const { lead, who, week, progress } = messages[lang].routinePages.pages[routine];
+      const shared = messages[lang].routinePages.appText;
+      return strings([lead, who, week, progress, shared]).flatMap(splitLinks).flatMap(piece => ('page' in piece ? [piece.page] : []));
+    };
+
+    it('cada enlace lleva a una página que existe y no a la propia', () => {
+      const ids: string[] = PAGES.map(page => page.id);
+      LANGS.forEach(lang => ALL_ROUTINES.forEach(routine => {
+        linked(lang, routine).forEach(id => {
+          expect(ids, `${lang} ${routine} ${id}`).toContain(id);
+          expect(id, `${lang} ${routine}`).not.toBe(routinePageId(routine));
+        });
+      }));
+    });
+
+    it('cada rutina enlaza cuánto peso levantar y la sobrecarga progresiva', () => {
+      LANGS.forEach(lang => ALL_ROUTINES.forEach(routine => {
+        expect(linked(lang, routine), `${lang} ${routine}`).toEqual(expect.arrayContaining(['how-much-to-lift', 'progressive-overload']));
+      }));
+    });
+
+    it('los dos idiomas enlazan las mismas páginas', () => {
+      ALL_ROUTINES.forEach(routine => {
+        expect([...new Set(linked('es', routine))].sort(), routine).toEqual([...new Set(linked('en', routine))].sort());
+      });
+    });
+
+    it('los textos que van fuera de los párrafos no llevan enlaces', () => {
+      LANGS.forEach(lang => {
+        const t = messages[lang].routinePages;
+        const { moreIntro, moreFirstTime, useNote, safety } = t;
+        strings([moreIntro, moreFirstTime, useNote, safety]).forEach(text => expect(text).not.toContain('[['));
+        ALL_ROUTINES.forEach(routine => {
+          const { name, title, description, headline, summary, readTable, facts } = t.pages[routine];
+          strings([name, title, description, headline, summary, readTable, facts]).forEach(text => expect(text, `${lang} ${routine}`).not.toContain('[['));
+        });
+      });
+    });
   });
 });

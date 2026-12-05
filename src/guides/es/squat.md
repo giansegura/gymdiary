@@ -39,14 +39,14 @@ Es una recomendación muy repetida que las rodillas no pasen de la punta de los 
 
 ## Variantes
 
-- **Goblet.** Con una mancuerna delante del pecho: buena para aprender y para series de más repeticiones.
+- **Goblet.** Con una mancuerna delante del pecho: buena para aprender y para series de más repeticiones. Es la sentadilla de la [rutina para principiantes](../rutina-gimnasio-principiantes/).
 - **Frontal.** La barra descansa por delante, sobre los hombros.
 - **Búlgara.** Con un pie apoyado atrás en un banco. En gymdiary está agrupada con la prensa como «Búlgara / Prensa».
 - **Prensa.** En máquina, con la espalda apoyada. En gymdiary tienes «Prensa».
 
 ## Cuántas series y repeticiones
 
-Mira [cuánto peso levantar](../cuanto-peso-levantar/) para elegir el peso de cada serie y [sobrecarga progresiva](../sobrecarga-progresiva/) para saber cuándo subirlo. Los otros dos básicos son [cómo hacer press banca](../como-hacer-press-banca/) y [cómo hacer peso muerto](../como-hacer-peso-muerto/).
+En las rutinas de gymdiary la sentadilla lleva 3 series de 8, y 5 series de 5 en la [rutina 5x5](../rutina-5x5/), donde va en los dos entrenos. Mira [cuánto peso levantar](../cuanto-peso-levantar/) para elegir el peso de cada serie y [sobrecarga progresiva](../sobrecarga-progresiva/) para saber cuándo subirlo. Los otros dos básicos son [cómo hacer press banca](../como-hacer-press-banca/) y [cómo hacer peso muerto](../como-hacer-peso-muerto/).
 
 ## Fuentes
 

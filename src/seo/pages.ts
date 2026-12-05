@@ -1,7 +1,7 @@
 import { LANGS, PRIVACY_SLUG, type Lang } from '../i18n/langs.ts';
 import { alternative } from '../i18n/alternative.ts';
 import { messages, type Messages } from '../i18n/messages.ts';
-import { EXERCISE_GUIDES_PUBLISHED, GUIDE_PUBLISHED } from '../guides/guides.ts';
+import { EXERCISE_GUIDES_PUBLISHED, GUIDE_PUBLISHED, GUIDES_REVISED } from '../guides/guides.ts';
 import { escapeXml } from '../lib/xml.ts';
 import { ROUTINE_PAGES, routinePageId, routinePagePath } from '../data/routinePages.ts';
 import type { RoutineId } from '../data/routines.ts';
@@ -131,7 +131,7 @@ export const PAGES = [
     id: 'how-much-to-lift',
     parent: 'landing',
     paths: { es: 'es/cuanto-peso-levantar/', en: 'en/how-much-to-lift/' },
-    article: { published: GUIDE_PUBLISHED, modified: GUIDE_PUBLISHED },
+    article: { published: GUIDE_PUBLISHED, modified: GUIDES_REVISED },
     text: m => m.pages.howMuchToLift,
   },
   {
@@ -145,7 +145,7 @@ export const PAGES = [
     id: 'progressive-overload',
     parent: 'landing',
     paths: { es: 'es/sobrecarga-progresiva/', en: 'en/progressive-overload/' },
-    article: { published: GUIDE_PUBLISHED, modified: GUIDE_PUBLISHED },
+    article: { published: GUIDE_PUBLISHED, modified: GUIDES_REVISED },
     text: m => m.pages.progressiveOverload,
   },
   {
@@ -159,21 +159,21 @@ export const PAGES = [
     id: 'bench-press',
     parent: 'landing',
     paths: { es: 'es/como-hacer-press-banca/', en: 'en/how-to-bench-press/' },
-    article: { published: EXERCISE_GUIDES_PUBLISHED, modified: EXERCISE_GUIDES_PUBLISHED },
+    article: { published: EXERCISE_GUIDES_PUBLISHED, modified: GUIDES_REVISED },
     text: m => m.pages.benchPress,
   },
   {
     id: 'squat',
     parent: 'landing',
     paths: { es: 'es/como-hacer-sentadillas/', en: 'en/how-to-squat/' },
-    article: { published: EXERCISE_GUIDES_PUBLISHED, modified: EXERCISE_GUIDES_PUBLISHED },
+    article: { published: EXERCISE_GUIDES_PUBLISHED, modified: GUIDES_REVISED },
     text: m => m.pages.squat,
   },
   {
     id: 'deadlift',
     parent: 'landing',
     paths: { es: 'es/como-hacer-peso-muerto/', en: 'en/how-to-deadlift/' },
-    article: { published: EXERCISE_GUIDES_PUBLISHED, modified: EXERCISE_GUIDES_PUBLISHED },
+    article: { published: EXERCISE_GUIDES_PUBLISHED, modified: GUIDES_REVISED },
     text: m => m.pages.deadlift,
   },
   ...ROUTINE_PAGES.map(({ routine }) => routineEntry(routine)),
