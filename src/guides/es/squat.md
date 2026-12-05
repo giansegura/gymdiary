@@ -46,7 +46,7 @@ Es una recomendación muy repetida que las rodillas no pasen de la punta de los 
 
 ## Cuántas series y repeticiones
 
-En las rutinas de gymdiary la sentadilla lleva 3 series de 8, y 5 series de 5 en la [rutina 5x5](../rutina-5x5/), donde va en los dos entrenos. Mira [cuánto peso levantar](../cuanto-peso-levantar/) para elegir el peso de cada serie y [sobrecarga progresiva](../sobrecarga-progresiva/) para saber cuándo subirlo. Los otros dos básicos son [cómo hacer press banca](../como-hacer-press-banca/) y [cómo hacer peso muerto](../como-hacer-peso-muerto/).
+En las rutinas de gymdiary la sentadilla lleva 3 series de 8, y 5 series de 5 en la [rutina 5x5](../rutina-5x5/), donde va en los dos entrenos. La [rutina para principiantes](../rutina-gimnasio-principiantes/) lleva la sentadilla goblet, con 3 series de 10 a 12. Mira [cuánto peso levantar](../cuanto-peso-levantar/) para elegir el peso de cada serie y [sobrecarga progresiva](../sobrecarga-progresiva/) para saber cuándo subirlo. Los otros dos básicos son [cómo hacer press banca](../como-hacer-press-banca/) y [cómo hacer peso muerto](../como-hacer-peso-muerto/).
 
 ## Fuentes
 

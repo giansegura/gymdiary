@@ -46,7 +46,7 @@ A much-repeated recommendation is to keep your knees from moving past your toes.
 
 ## How many sets and reps
 
-In gymdiary's routines the squat has 3 sets of 8, and 5 sets of 5 in the [5x5 workout](../5x5-workout/), where it is in both workouts. See [how much to lift](../how-much-to-lift/) to choose the weight for each set and [progressive overload](../progressive-overload/) to know when to add weight. The other two basics are [how to bench press](../how-to-bench-press/) and [how to deadlift](../how-to-deadlift/).
+In gymdiary's routines the squat has 3 sets of 8, and 5 sets of 5 in the [5x5 workout](../5x5-workout/), where it is in both workouts. The [beginner gym routine](../beginner-gym-routine/) uses the goblet squat, with 3 sets of 10 to 12. See [how much to lift](../how-much-to-lift/) to choose the weight for each set and [progressive overload](../progressive-overload/) to know when to add weight. The other two basics are [how to bench press](../how-to-bench-press/) and [how to deadlift](../how-to-deadlift/).
 
 ## Sources
 
