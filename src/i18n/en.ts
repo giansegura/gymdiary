@@ -730,6 +730,8 @@ export const en: Messages = {
     ],
     safety: 'If you have an injury or a medical condition, check with a professional before you start.',
     moreTitle: 'More routines',
+    moreIntro: 'Pick by how many days a week you can train: two or three, full body; four, upper lower; five or six, push pull legs.',
+    moreFirstTime: 'If this is your first time in a gym, the beginner routine is the simplest.',
     pages: {
       'upper-lower': {
         name: 'Upper lower split',
@@ -737,6 +739,7 @@ export const en: Messages = {
         description: 'A 4-day upper lower split with the full table of workouts, sets and reps. Every muscle group twice a week. Use it free in the app.',
         headline: 'Upper lower split, 4\u00a0days\u00a0a\u00a0week',
         summary: 'Four days: upper and lower body, each twice.',
+        readTable: '“3 × 8” means 3 sets of 8 reps.',
         lead: [
           'The upper lower split divides the week into four workouts: two upper body and two lower body. They go upper A, lower A, upper B, lower B, so every part of the body gets trained twice a week.',
           'In the A workouts the main lifts are 8 or 10 reps; in the B workouts they run from 10 to 15 and the movements change for the same muscles (incline press instead of bench press, leg press instead of squat).',
@@ -748,16 +751,16 @@ export const en: Messages = {
         },
         who: [
           'For anyone who can train four days a week and wants to hit each muscle group twice instead of giving it a single day. It suits you if you already handle the basics (squat, bench press, row) and have a gym with barbells, cables and machines.',
-          'If you can only train two or three days, full body fits better. If you would rather split the upper body into push and pull and you train five or six days, look at push pull legs.',
+          'If you can only train two or three days, [[routine-full-body|full body]] fits better. If you would rather split the upper body into push and pull and you train five or six days, look at [[routine-push-pull-legs|push pull legs]]. If this is your first time in a gym, start with the [[routine-beginner|beginner routine]].',
         ],
         week: [
           'A common layout is upper on Monday and Thursday and lower on Tuesday and Friday, in the order upper A, lower A, upper B, lower B. Any other order works as long as you do not stack two lower workouts back to back.',
           'In gymdiary there is no fixed week: the app always offers the next workout after your last. If you miss a day, you pick up with the one that is due, and nothing gets skipped.',
         ],
         progress: [
-          'Start with a weight that leaves you two or three reps in reserve at the end of every set, meaning you stop short of your limit. When you complete all the sets at the reps in the table with good form, add a little weight next time.',
+          'Start with a weight that leaves you two or three reps in reserve at the end of every set, meaning you stop short of your limit; the guide to [[how-much-to-lift|how much to lift]] shows how to find it on day one. When you complete all the sets at the reps in the table with good form, add a little weight next time.',
           'If you lose reps after adding weight, that is normal: stay at that weight until you complete all the sets again. On smaller exercises, like lateral raises or curls, use smaller jumps.',
-          'Because every set comes filled in with what you did last time, you can see at a glance which weight or reps to beat.',
+          'Because every set comes filled in with what you did last time, you can see at a glance which weight or reps to beat; beating it a little at a time is [[progressive-overload|progressive overload]].',
         ],
       },
       'glute-focus': {
@@ -766,6 +769,7 @@ export const en: Messages = {
         description: 'A 3-day gym routine for women with more work on glutes and legs: the full table of exercises, sets and reps. Free to use in the app.',
         headline: 'Gym routine for women',
         summary: 'Three days with more work on glutes and legs.',
+        readTable: '“3 × 8” means 3 sets of 8 reps; “30-45s” means 30 to 45 seconds.',
         lead: [
           'This gym routine for women has three workouts a week: glutes and quads, upper body, and glutes and hamstrings. The glutes get trained twice, with hip thrusts in both lower body workouts, and the upper body has a day of its own.',
           'The principles of strength training are the same for everyone: lift weights that challenge you, with good form, and add a little at a time. This routine puts more work into glutes and legs because that is what many people want to prioritize when they look for a routine like this; nothing about it changes because you are a woman.',
@@ -776,16 +780,16 @@ export const en: Messages = {
           equipment: 'Gym: barbell, dumbbells, cables and machines',
         },
         who: [
-          'For anyone who wants to train three days a week and put glutes and legs first without dropping the upper body. It suits you if you have already done squats and Romanian deadlifts with good form; if this is your first time in a gym, start with the beginner routine.',
-          'Any other routine on this site works for you too: upper lower and full body train the whole body with a different split. Pick the one that fits the days you can train.',
+          'For anyone who wants to train three days a week and put glutes and legs first without dropping the upper body. It suits you if you have already done squats and Romanian deadlifts with good form; if this is your first time in a gym, start with the [[routine-beginner|beginner routine]].',
+          'Any other routine on this site works for you too: [[routine-upper-lower|upper lower]] and [[routine-full-body|full body]] train the whole body with a different split. Pick the one that fits the days you can train.',
         ],
         week: [
           'Three non-consecutive days, for example Monday, Wednesday and Friday, in this order: glutes and quads, upper body, glutes and hamstrings. That way the upper body workout sits between the two glute workouts.',
           'In gymdiary, workouts rotate: the next one after your last is always up, whether you train three days or four.',
         ],
         progress: [
-          'The hip thrust, squat and Romanian deadlift are where you will move the most weight. Start with one that leaves you two or three reps in reserve and add to it steadily.',
-          'When you complete all the sets at the reps in the table with good form, add a little weight next time. If you lose reps after adding weight, stay at that weight until you get them back.',
+          'The hip thrust, squat and Romanian deadlift are where you will move the most weight. Start with one that leaves you two or three reps in reserve, meaning you stop short of your limit, and add to it steadily; the guide to [[how-much-to-lift|how much to lift]] shows how to find it on day one.',
+          'When you complete all the sets at the reps in the table with good form, add a little weight next time: that is [[progressive-overload|progressive overload]]. If you lose reps after adding weight, stay at that weight until you get them back.',
           'On isolation exercises (lateral raises, hip abduction, leg curls) the jumps in weight should be small. If you do not have small weights, add a rep before you add weight.',
         ],
       },
@@ -795,6 +799,7 @@ export const en: Messages = {
         description: 'A beginner gym routine: two workouts that alternate, three days a week, with the full table of exercises and how to add weight over time.',
         headline: 'Beginner gym routine',
         summary: 'Two alternating workouts, starting on machines.',
+        readTable: '“3 × 10-12” means 3 sets of 10 to 12 reps; “30-45s” means 30 to 45 seconds.',
         lead: [
           'This beginner routine has two workouts, A and B, that alternate over three days a week: A, B, A one week; B, A, B the next. Each one mixes legs, push and pull, so you train your whole body every time, with few exercises and three sets of each.',
           'It starts with exercises that are quick to learn, like the leg press and the lat pulldown, and adds the bench press, Romanian deadlift and overhead press to build technique. Almost everything runs at 10 to 12 reps, a range where you can focus on form without going to your limit.',
@@ -806,15 +811,15 @@ export const en: Messages = {
         },
         who: [
           'For anyone starting out, or coming back to the gym after a long time, who wants a short, clear plan without choosing exercises: nine in total across the two workouts, five in A and four in B.',
-          'Ask someone at the gym to check your form on the goblet squat, Romanian deadlift and presses, or film yourself. When the routine gets too easy, move on to full body or upper lower.',
+          'Ask someone at the gym to check your form on the goblet squat, Romanian deadlift and presses, or film yourself: the guides to the [[squat|squat]], [[deadlift|deadlift]] and [[bench-press|bench press]] explain each step. When the routine gets too easy, move on to [[routine-full-body|full body]] or [[routine-upper-lower|upper lower]].',
         ],
         week: [
           'Three non-consecutive days, for example Monday, Wednesday and Friday. Two days a week works too: you do A and B, and the next week you carry on with whichever is next.',
           'Since workouts rotate in gymdiary, you do not have to keep track of whether it is A or B: open the app and the next one after your last is already picked.',
         ],
         progress: [
-          'Start light: a weight that leaves you two or three reps in reserve at the end of every set. The first weeks are more about learning the movement than adding weight.',
-          'Use double progression: every set has a range, 10 to 12 reps. When you reach 12 on every set, add a little weight next time and start again from 10. On the plank, try to hold a few seconds longer each time.',
+          'Start light: a weight that leaves you two or three reps in reserve at the end of every set, meaning you stop short of your limit; the guide to [[how-much-to-lift|how much to lift]] shows how to find it on day one. The first weeks are more about learning the movement than adding weight.',
+          'Use double progression, which the guide to [[progressive-overload|progressive overload]] walks through with a six-week example: every set has a range, 10 to 12 reps. When you reach 12 on every set, add a little weight next time and start again from 10. On the plank, try to hold a few seconds longer each time.',
           'gymdiary fills in every set with what you did last time: your job is to beat it with one more rep or a bit more weight.',
         ],
       },
@@ -824,6 +829,7 @@ export const en: Messages = {
         description: 'A 5x5 workout with workouts A and B: five sets of five on squat, bench, row and press, one set on deadlift, and how to add weight.',
         headline: '5x5 workout: workouts A\u00a0and\u00a0B',
         summary: 'Five sets of five on a few basic lifts.',
+        readTable: '“5 × 5” means 5 sets of 5 reps; “1 × 5” means a single set of 5.',
         lead: [
           'The 5x5 workout is built on five sets of five reps on a few basic lifts. There are two workouts that alternate: A, with squat, bench press and barbell row, and B, with squat, overhead press and deadlift.',
           'The squat is in both workouts, so training three days a week you squat every time. The deadlift is a single set of five, because it is the most tiring lift. Rest between sets is three minutes.',
@@ -835,16 +841,16 @@ export const en: Messages = {
         },
         who: [
           'For anyone who wants to focus on a few basic lifts and watch the weight on the bar go up. Each workout has just three exercises.',
-          'You need a barbell, plates, a rack and a bench, so this is a gym routine. If you have never squatted or deadlifted, learn the technique with light weight before you load the bar.',
+          'You need a barbell, plates, a rack and a bench, so this is a gym routine. If you have never squatted or deadlifted, learn the technique with light weight before you load the bar: the guides to the [[squat|squat]], [[bench-press|bench press]] and [[deadlift|deadlift]] explain each step. If this is your first time in a gym, start with the [[routine-beginner|beginner routine]].',
         ],
         week: [
           'Three non-consecutive days, alternating A and B: A, B, A one week; B, A, B the next. Monday, Wednesday and Friday is the most common.',
           'With three minutes of rest between sets, the workout runs long. In gymdiary the rest timer starts by itself when you mark each set, and in this routine it alerts you at three minutes.',
         ],
         progress: [
-          'The rule is simple: when you complete all five sets of five at the same weight, add weight next time using the smallest jump you have, the smallest plates in your gym. If you do not complete them, repeat the same weight.',
-          'On day one, pick a weight that makes all five sets easy, with two or three reps in reserve on the last one, and build up from there. If you stall for several sessions in a row, drop the weight a little and climb again. On the deadlift, with its single set, the same rule applies.',
-          'Each workout remembers what you did last time on that exercise and fills in the sets with that weight. Change it before you start when it is time to add weight.',
+          'The rule is simple: when you complete all five sets of five at the same weight, add weight next time using the smallest jump you have, the smallest plates in your gym. If you do not complete them, repeat the same weight. That is [[progressive-overload|progressive overload]] in its simplest form.',
+          'On day one, pick a weight that makes all five sets easy, with two or three reps in reserve on the last one, meaning you stop short of your limit, and build up from there; the guide to [[how-much-to-lift|how much to lift]] shows how to find that first weight. If you stall for several sessions in a row, drop the weight a little and climb again. On the deadlift, with its single set, the same rule applies.',
+          'In gymdiary, the squat in workout A and the one in workout B are logged separately: each comes filled in with what you did last time in that same workout. Since the squat goes up every session, the one in each workout shows the weight from two workouts ago: before you start, set it to your last squat, the one you did in the other workout, plus the jump if you completed all five sets. The other lifts appear in only one workout: they come filled in with last time\'s weight, and you change it before you start when it is time to add weight.',
         ],
       },
       'full-body': {
@@ -853,6 +859,7 @@ export const en: Messages = {
         description: 'A full body workout for 3 days a week with the table of workouts, exercises, sets and reps. Legs and upper body in every session. Free in the app.',
         headline: 'Full body workout, 3\u00a0days\u00a0a\u00a0week',
         summary: 'Three days with legs and upper body in each.',
+        readTable: '“3 × 8” means 3 sets of 8 reps; “30-45s” means 30 to 45 seconds.',
         lead: [
           'The three-day full body workout splits the whole body across three workouts, and each one trains legs and upper body. It is the plan gymdiary comes with out of the box.',
           'The workouts have five or six exercises with three sets. The first centres on the basics (squat, bench press, pull-ups, row and overhead press); the second loads the back of the leg and the glutes; the third carries accessories and arms.',
@@ -864,16 +871,16 @@ export const en: Messages = {
         },
         who: [
           'For anyone who trains two or three days a week and wants the whole body worked in every pass through the routine. It is the one gymdiary recommends when you say you train two or three days.',
-          'If you later want to train four days, upper lower splits the work better; with five or six days, look at push pull legs.',
+          'If you have never trained with weights, the [[routine-beginner|beginner routine]] has fewer exercises and starts on machines. If you later want to train four days, [[routine-upper-lower|upper lower]] splits the work better; with five or six days, look at [[routine-push-pull-legs|push pull legs]].',
         ],
         week: [
           'Three days with rest between them, for example Monday, Wednesday and Friday, in the order of the table. With two days a week you do the workouts one at a time and carry on with the next: a full pass takes longer, but the whole body still gets worked.',
           'Because workouts rotate in gymdiary, there is no fixed week: the next one after your last is always up, whether you train two days or three.',
         ],
         progress: [
-          'Start with a weight that leaves you two or three reps in reserve at the end of every set. When you complete all the sets at the reps in the table with good form, add a little weight next time.',
+          'Start with a weight that leaves you two or three reps in reserve at the end of every set, meaning you stop short of your limit; the guide to [[how-much-to-lift|how much to lift]] shows how to find it on day one. When you complete all the sets at the reps in the table with good form, add a little weight next time.',
           'Bodyweight exercises, like pull-ups, dips, the plank or back extensions, can be logged at your body weight and progressed a little at a time with extra reps or added weight once they get too easy.',
-          'In gymdiary every set comes with what you did last time, so the target for each day is in plain sight: one more rep or a bit more weight.',
+          'In gymdiary every set comes with what you did last time, so the target for each day is in plain sight: one more rep or a bit more weight. That is [[progressive-overload|progressive overload]].',
         ],
       },
       'push-pull-legs': {
@@ -882,6 +889,7 @@ export const en: Messages = {
         description: 'A push pull legs (PPL) routine: push, pull and legs across three rotating workouts. The table of exercises, sets and reps. Free to use in the app.',
         headline: 'PPL routine: push pull legs',
         summary: 'Push, pull and legs in three rotating workouts.',
+        readTable: '“3 × 8” means 3 sets of 8 reps.',
         lead: [
           'Push pull legs (PPL) divides workouts by type of movement: push (chest, shoulders and triceps), pull (back and biceps) and legs. It is three workouts that repeat in that order.',
           'With three days you train each group once a week; with six, twice. With four or five days the order keeps rotating, so the split shifts from one week to the next.',
@@ -893,16 +901,16 @@ export const en: Messages = {
         },
         who: [
           'For anyone who can train five or six days a week and prefers every day to have a clear focus. It is the one gymdiary recommends for those five or six days.',
-          'With fewer days, full body (two or three) or upper lower (four) is a better fit.',
+          'With fewer days, [[routine-full-body|full body]] (two or three) or [[routine-upper-lower|upper lower]] (four) is a better fit. If this is your first time in a gym, start with the [[routine-beginner|beginner routine]].',
         ],
         week: [
           'With six days: push, pull, legs, then start over, with the day off wherever you like. With five, the same order with one day less.',
           'In gymdiary the cycle does not depend on the day of the week: the app offers the next workout after your last, so a missed day does not throw anything off.',
         ],
         progress: [
-          'Start with a weight that leaves you two or three reps in reserve at the end of every set. When you complete all the sets at the reps in the table with good form, add a little weight next time.',
+          'Start with a weight that leaves you two or three reps in reserve at the end of every set, meaning you stop short of your limit; the guide to [[how-much-to-lift|how much to lift]] shows how to find it on day one. When you complete all the sets at the reps in the table with good form, add a little weight next time.',
           'The pull-ups on the pull day can be done at your body weight. When you have reps to spare, add weight or switch to the lat pulldown with more load.',
-          'With each exercise trained once or twice a week, the set filled in with last time tells you what to beat in each workout.',
+          'With each exercise trained once or twice a week, the set filled in with last time tells you what to beat in each workout, and beating it a little at a time is [[progressive-overload|progressive overload]].',
         ],
       },
     },

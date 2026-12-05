@@ -36,7 +36,7 @@ Es un ejemplo con números inventados, no una pauta que haya que seguir. Supón 
 | 5 | 40 kg | 12, 12, 12 |
 | 6 | 42,5 kg | 9, 8, 8 |
 
-Se trata de la **doble progresión**: subes repeticiones dentro del rango y, cuando llegas al tope en todas las series, subes el peso y vuelves a empezar desde abajo. No hace falta que cada semana salga perfecta; con que la tendencia suba, vas bien.
+Se trata de la **doble progresión**: subes repeticiones dentro del rango y, cuando llegas al tope en todas las series, subes el peso y vuelves a empezar desde abajo. No hace falta que cada semana salga perfecta; con que la tendencia suba, vas bien. La [rutina para principiantes](../rutina-gimnasio-principiantes/) usa esta misma doble progresión, con un rango de 10 a 12.
 
 ## Qué hacer si te estancas
 

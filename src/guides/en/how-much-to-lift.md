@@ -22,7 +22,7 @@ It depends on what you want:
 - On muscle: both find similar growth across very different loads, in studies where sets were taken to failure.
 - On getting started: the [2009 ACSM stand](https://pubmed.ncbi.nlm.nih.gov/19204579/) recommended that beginners use loads they could lift for 8 to 12 reps at most.
 
-That is why the practical move is to choose a rep range (for example, 8 to 12) and work inside it.
+That is why the practical move is to choose a rep range (for example, 8 to 12) and work inside it. If you do not have a routine yet, the [beginner gym routine](../beginner-gym-routine/) already comes with a range of 10 to 12 reps on almost everything, and the [full body workout for 3 days](../full-body-workout-3-days/) is the one the app suggests if you train two or three days.
 
 ## When to increase weight: double progression
 

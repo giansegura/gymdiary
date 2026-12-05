@@ -1,0 +1,11 @@
+---
+import { splitLinks } from '../calculators/richText.ts';
+import type { Lang } from '../i18n/langs.ts';
+import { pageHref, type PageId } from '../seo/pages.ts';
+
+type Props = { lang: Lang; text: string };
+
+const { lang, text } = Astro.props;
+const pieces = splitLinks(text);
+---
+{pieces.map(piece => 'page' in piece ? <a href={pageHref(piece.page as PageId, lang)} hreflang={lang}>{piece.label}</a> : piece.text)}

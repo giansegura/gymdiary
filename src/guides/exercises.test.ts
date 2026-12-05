@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ROUTINES, routinePlan } from '../data/routines.ts';
+import { ALL_ROUTINES, ROUTINES, routinePlan } from '../data/routines.ts';
 import { LANGS } from '../i18n/langs.ts';
 import { messages } from '../i18n/messages.ts';
 import { DEFAULT_REST } from '../lib/plan.ts';
-import { EXERCISE_GUIDES, exerciseRoutines } from './exercises.ts';
+import { EXERCISE_GUIDES, exerciseGuideFor, exerciseRoutines } from './exercises.ts';
 import { GUIDE_IDS } from './guides.ts';
 
 const expected = (name: string, lang: 'es' | 'en') =>
@@ -80,5 +80,36 @@ describe('exerciseRoutines', () => {
     Object.values(EXERCISE_GUIDES).forEach(keys =>
       keys.forEach(key => expect(messages.es.defaultPlan.exercises).toHaveProperty(key)),
     );
+  });
+});
+
+describe('exerciseGuideFor', () => {
+  const names = (lang: 'es' | 'en') => messages[lang].defaultPlan.exercises;
+
+  it('da la guía de cada ejercicio que la tiene, en los dos idiomas', () => {
+    LANGS.forEach(lang => {
+      const exercises = names(lang);
+      expect(exerciseGuideFor(exercises.squat, lang)).toBe('squat');
+      expect(exerciseGuideFor(exercises.gobletSquat, lang)).toBe('squat');
+      expect(exerciseGuideFor(exercises.rdl, lang)).toBe('deadlift');
+      expect(exerciseGuideFor(exercises.deadlift, lang)).toBe('deadlift');
+      expect(exerciseGuideFor(exercises.bench, lang)).toBe('bench-press');
+    });
+  });
+
+  it('no da guía a los ejercicios que no la tienen', () => {
+    LANGS.forEach(lang => {
+      const exercises = names(lang);
+      expect(exerciseGuideFor(exercises.legPress, lang)).toBeUndefined();
+      expect(exerciseGuideFor(exercises.incline, lang)).toBeUndefined();
+      expect(exerciseGuideFor('', lang)).toBeUndefined();
+    });
+  });
+
+  it('cada rutina tiene al menos un ejercicio con guía', () => {
+    LANGS.forEach(lang => ALL_ROUTINES.forEach(routine => {
+      const guided = routinePlan(routine, lang).days.flatMap(day => day.exercises).filter(exercise => exerciseGuideFor(exercise.name, lang));
+      expect(guided.length, `${lang} ${routine}`).toBeGreaterThan(0);
+    }));
   });
 });

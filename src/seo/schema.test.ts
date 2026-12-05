@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EXERCISE_GUIDES_PUBLISHED } from '../guides/guides.ts';
+import { EXERCISE_GUIDES_PUBLISHED, GUIDES_REVISED } from '../guides/guides.ts';
 import { breadcrumb, pageEntry } from './pages.ts';
 import { articleSchema, breadcrumbSchema, jsonLd, softwareApplicationSchema, websiteSchema } from './schema.ts';
 
@@ -48,7 +48,7 @@ describe('articleSchema', () => {
     expect(schema.inLanguage).toBe('en');
     expect(schema.headline).toBe('How much should I lift, and when do I add weight?');
     expect(schema.datePublished).toBe('2026-12-02');
-    expect(schema.dateModified).toBe('2026-12-02');
+    expect(schema.dateModified).toBe(GUIDES_REVISED);
     expect(schema.mainEntityOfPage).toBe(`${SITE}/en/how-much-to-lift/`);
     expect(schema.image).toBe(`${SITE}/og/en-how-much-to-lift.png`);
     expect(schema.author).toEqual({ '@type': 'Organization', name: 'gymdiary', url: `${SITE}/` });

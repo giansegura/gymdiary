@@ -3,10 +3,12 @@ import '../landing/landing.css';
 import Page from '../layouts/Page.astro';
 import LandingFonts from './LandingFonts.astro';
 import SaveLang from './SaveLang.astro';
+import LinkedText from './LinkedText.astro';
 import SiteHeader from './SiteHeader.astro';
 import { ROUTINE_PAGES, routinePageId } from '../data/routinePages.ts';
 import { routinePlan, type RoutineId } from '../data/routines.ts';
 import type { Lang } from '../i18n/langs.ts';
+import { exerciseGuideFor } from '../guides/exercises.ts';
 import { messages } from '../i18n/messages.ts';
 import { routineHref } from '../lib/routineLink.ts';
 import { pageEntry, pageHref, pageText } from '../seo/pages.ts';
@@ -42,7 +44,7 @@ const sections = [
     <main class="routine">
       <header class="routine-intro">
         <h1 class="section-title">{copy.headline}</h1>
-        <p class="routine-lead">{copy.lead[0]}</p>
+        <p class="routine-lead"><LinkedText lang={lang} text={copy.lead[0]} /></p>
       </header>
 
       <div class="routine-use">
@@ -51,7 +53,7 @@ const sections = [
       </div>
 
       <div class="routine-intro">
-        {copy.lead.slice(1).map(paragraph => <p>{paragraph}</p>)}
+        {copy.lead.slice(1).map(paragraph => <p><LinkedText lang={lang} text={paragraph} /></p>)}
       </div>
 
       <dl class="routine-facts">
@@ -63,6 +65,7 @@ const sections = [
 
       <section class="routine-section">
         <h2 class="policy-title">{t.workoutsTitle}</h2>
+        <p>{copy.readTable}</p>
         {plan.days.map(day => (
           <div class="routine-day">
             <h3 id={day.id}><span class="routine-dot" style={`background:${day.color}`} aria-hidden="true"></span>{day.label}</h3>
@@ -71,9 +74,15 @@ const sections = [
                 <tr><th scope="col">{t.exercise}</th><th scope="col">{t.setsReps}</th></tr>
               </thead>
               <tbody>
-                {day.exercises.map(exercise => (
-                  <tr><th scope="row">{exercise.name}</th><td>{exercise.sets} × {exercise.reps}</td></tr>
-                ))}
+                {day.exercises.map(exercise => {
+                  const guide = exerciseGuideFor(exercise.name, lang);
+                  return (
+                    <tr>
+                      <th scope="row">{guide ? <a href={pageHref(guide, lang)} hreflang={lang}>{exercise.name}</a> : exercise.name}</th>
+                      <td>{exercise.sets} × {exercise.reps}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -84,7 +93,7 @@ const sections = [
       {sections.map(section => (
         <section class="routine-section">
           <h2 class="policy-title">{section.title}</h2>
-          {section.paragraphs.map(paragraph => <p>{paragraph}</p>)}
+          {section.paragraphs.map(paragraph => <p><LinkedText lang={lang} text={paragraph} /></p>)}
         </section>
       ))}
 
@@ -95,6 +104,7 @@ const sections = [
 
       <section class="routine-section">
         <h2 class="policy-title">{t.moreTitle}</h2>
+        <p>{routine === 'beginner' ? t.moreIntro : `${t.moreIntro} ${t.moreFirstTime}`}</p>
         <ul class="routine-more">
           {others.map(other => (
             <li>

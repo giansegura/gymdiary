@@ -36,7 +36,7 @@ In powerlifting, the IPF rules require your head, shoulders and glutes to stay i
 
 ## How many sets and reps
 
-That depends on your goal and how well you recover. Start with [how much to lift](../how-much-to-lift/), which explains how to choose the weight for each set, and then read [progressive overload](../progressive-overload/) to know when to add weight. The other two basics are [how to squat](../how-to-squat/) and [how to deadlift](../how-to-deadlift/).
+That depends on your goal and how well you recover. In gymdiary's routines it has 3 sets of 8, except in the [5x5 workout](../5x5-workout/) (5 sets of 5) and the [beginner gym routine](../beginner-gym-routine/) (10 to 12 reps). Start with [how much to lift](../how-much-to-lift/), which explains how to choose the weight for each set, and then read [progressive overload](../progressive-overload/) to know when to add weight. The other two basics are [how to squat](../how-to-squat/) and [how to deadlift](../how-to-deadlift/).
 
 ## Sources
 

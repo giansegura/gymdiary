@@ -733,6 +733,8 @@ export const es = {
     ],
     safety: 'Si tienes una lesión o una condición médica, consulta con un profesional antes de empezar.',
     moreTitle: 'Más rutinas',
+    moreIntro: 'Elige por los días que puedes entrenar a la semana: con dos o tres, la full body; con cuatro, la torso-pierna; con cinco o seis, la push pull legs.',
+    moreFirstTime: 'Si es tu primera vez en el gimnasio, la rutina para principiantes es la más sencilla.',
     pages: {
       'upper-lower': {
         name: 'Rutina torso-pierna',
@@ -740,6 +742,7 @@ export const es = {
         description: 'Rutina torso-pierna de 4 días con la tabla de entrenos, series y repeticiones. Cada parte del cuerpo, dos veces por semana. Úsala gratis en la app.',
         headline: 'Rutina torso pierna de 4\u00a0días',
         summary: 'Cuatro días: torso y pierna, cada uno dos veces.',
+        readTable: '«3 × 8» quiere decir 3 series de 8 repeticiones.',
         lead: [
           'La rutina torso-pierna reparte la semana en cuatro entrenos: dos de torso y dos de pierna. Se alternan torso A, pierna A, torso B y pierna B, de modo que cada parte del cuerpo se trabaja dos veces por semana.',
           'En los entrenos A los ejercicios principales llevan 8 o 10 repeticiones; en los B van de 10 a 15 y cambian los movimientos para los mismos músculos (press inclinado en lugar de press de banca, prensa en lugar de sentadilla).',
@@ -751,16 +754,16 @@ export const es = {
         },
         who: [
           'Para quien puede entrenar cuatro días a la semana y quiere trabajar cada grupo muscular dos veces, en lugar de dedicarle un solo día. Va bien si ya manejas los básicos (sentadilla, press de banca, remo) y tienes un gimnasio con barras, poleas y máquinas.',
-          'Si solo puedes entrenar dos o tres días, la full body se adapta mejor. Si prefieres separar el torso en empuje y tirón y entrenas cinco o seis días, mira push pull legs.',
+          'Si solo puedes entrenar dos o tres días, la [[routine-full-body|full body]] se adapta mejor. Si prefieres separar el torso en empuje y tirón y entrenas cinco o seis días, mira [[routine-push-pull-legs|push pull legs]]. Si es tu primera vez en el gimnasio, empieza por la [[routine-beginner|rutina para principiantes]].',
         ],
         week: [
           'Un reparto habitual es lunes y jueves de torso, y martes y viernes de pierna, con el orden torso A, pierna A, torso B, pierna B. Cualquier otro vale mientras no encadenes dos entrenos de pierna seguidos.',
           'En gymdiary no hay semana fija: la app te propone siempre el siguiente al último que hiciste. Si un día fallas, al volver sigues por el que toca, sin saltarte ninguno.',
         ],
         progress: [
-          'Empieza con un peso con el que acabes cada serie con dos o tres repeticiones en reserva, es decir, sin llegar al límite. Cuando hagas todas las series con las repeticiones de la tabla y con buena técnica, sube un poco el peso la próxima vez.',
+          'Empieza con un peso con el que acabes cada serie con dos o tres repeticiones en reserva, es decir, sin llegar al límite; la guía de [[how-much-to-lift|cuánto peso levantar]] explica cómo encontrarlo el primer día. Cuando hagas todas las series con las repeticiones de la tabla y con buena técnica, sube un poco el peso la próxima vez.',
           'Si al subir pierdes repeticiones, es normal: mantén ese peso hasta que vuelvas a completar todas las series. En los ejercicios pequeños, como las elevaciones laterales o el curl, sube a saltos más pequeños.',
-          'Como cada serie sale rellena con lo que hiciste la última vez, ves de un vistazo qué peso o cuántas repeticiones tienes que superar.',
+          'Como cada serie sale rellena con lo que hiciste la última vez, ves de un vistazo qué peso o cuántas repeticiones tienes que superar; superarlo poco a poco es la [[progressive-overload|sobrecarga progresiva]].',
         ],
       },
       'glute-focus': {
@@ -769,6 +772,7 @@ export const es = {
         description: 'Rutina de gimnasio para mujer de 3 días con más trabajo de glúteo y pierna: la tabla de ejercicios, series y repeticiones. Gratis en la app.',
         headline: 'Rutina de gym para mujer',
         summary: 'Tres días con más trabajo de glúteo y pierna.',
+        readTable: '«3 × 8» quiere decir 3 series de 8 repeticiones; «30-45s», de 30 a 45 segundos.',
         lead: [
           'Esta rutina de gimnasio para mujer tiene tres entrenos a la semana: glúteo y cuádriceps, torso, y glúteo y femoral. El glúteo se trabaja dos veces, con hip thrust en los dos entrenos de pierna, y el torso tiene su propio día.',
           'Los principios de la fuerza son los mismos para todo el mundo: mover pesos que suponen un reto, con buena técnica y subiendo poco a poco. Esta rutina pone más trabajo en glúteos y piernas porque es lo que mucha gente quiere priorizar cuando busca una rutina así; no cambia nada por ser mujer.',
@@ -779,16 +783,16 @@ export const es = {
           equipment: 'Gimnasio: barra, mancuernas, poleas y máquinas',
         },
         who: [
-          'Para quien quiere entrenar tres días y dar prioridad a glúteos y piernas sin dejar el torso. Va bien si ya has hecho sentadilla y peso muerto rumano con buena técnica; si es tu primera vez en el gimnasio, empieza por la rutina para principiantes.',
-          'Cualquier otra rutina de esta web también te sirve: torso-pierna o full body trabajan todo el cuerpo con otro reparto. Elige la que encaje con los días que puedes entrenar.',
+          'Para quien quiere entrenar tres días y dar prioridad a glúteos y piernas sin dejar el torso. Va bien si ya has hecho sentadilla y peso muerto rumano con buena técnica; si es tu primera vez en el gimnasio, empieza por la [[routine-beginner|rutina para principiantes]].',
+          'Cualquier otra rutina de esta web también te sirve: [[routine-upper-lower|torso-pierna]] o [[routine-full-body|full body]] trabajan todo el cuerpo con otro reparto. Elige la que encaje con los días que puedes entrenar.',
         ],
         week: [
           'Tres días no consecutivos, por ejemplo lunes, miércoles y viernes, en este orden: glúteo y cuádriceps, torso, y glúteo y femoral. Así los dos entrenos de glúteo quedan separados por el de torso.',
           'En gymdiary los entrenos rotan: te toca siempre el siguiente al último que hiciste, entrenes tres días o cuatro.',
         ],
         progress: [
-          'El hip thrust, la sentadilla y el peso muerto rumano son donde más peso vas a mover. Empieza con uno con el que te queden dos o tres repeticiones en reserva y sube de forma constante.',
-          'Cuando completes todas las series con las repeticiones de la tabla y buena técnica, sube un poco el peso la próxima vez. Si al subir pierdes repeticiones, mantén ese peso hasta recuperarlas.',
+          'El hip thrust, la sentadilla y el peso muerto rumano son donde más peso vas a mover. Empieza con uno con el que te queden dos o tres repeticiones en reserva, es decir, sin llegar al límite, y sube de forma constante; la guía de [[how-much-to-lift|cuánto peso levantar]] explica cómo encontrarlo el primer día.',
+          'Cuando completes todas las series con las repeticiones de la tabla y buena técnica, sube un poco el peso la próxima vez: es la [[progressive-overload|sobrecarga progresiva]]. Si al subir pierdes repeticiones, mantén ese peso hasta recuperarlas.',
           'En los ejercicios de aislamiento (elevaciones laterales, abducción de cadera, curl femoral) los saltos de peso deben ser pequeños. Si no tienes pesos pequeños, añade una repetición antes de subir.',
         ],
       },
@@ -798,6 +802,7 @@ export const es = {
         description: 'Rutina de gimnasio para principiantes: dos entrenos que se alternan, tres días a la semana, con la tabla de ejercicios y cómo subir de peso.',
         headline: 'Rutina de gimnasio para principiantes',
         summary: 'Dos entrenos que se alternan, con máquinas para empezar.',
+        readTable: '«3 × 10-12» quiere decir 3 series de entre 10 y 12 repeticiones; «30-45s», de 30 a 45 segundos.',
         lead: [
           'Esta rutina para principiantes tiene dos entrenos, A y B, que se alternan tres días a la semana: A, B, A una semana; B, A, B la siguiente. Cada uno mezcla pierna, empuje y tirón, así que entrenas todo el cuerpo cada vez, con pocos ejercicios y tres series en todos.',
           'Empieza por ejercicios que se aprenden rápido, como la prensa y el jalón al pecho, y suma el press de banca, el peso muerto rumano y el press militar para ir ganando técnica. Casi todo va de 10 a 12 repeticiones, un rango en el que puedes centrarte en la técnica sin ir al límite.',
@@ -809,15 +814,15 @@ export const es = {
         },
         who: [
           'Para quien empieza, o vuelve al gimnasio después de mucho tiempo, y quiere un plan corto y claro sin tener que elegir ejercicios: son nueve entre los dos entrenos, cinco en el A y cuatro en el B.',
-          'Pide a alguien del gimnasio que te revise la técnica de la sentadilla goblet, el peso muerto rumano y los press, o grábate. Cuando la rutina se te quede corta, pasa a full body o a torso-pierna.',
+          'Pide a alguien del gimnasio que te revise la técnica de la sentadilla goblet, el peso muerto rumano y los press, o grábate: las guías de [[squat|sentadilla]], [[deadlift|peso muerto]] y [[bench-press|press de banca]] explican cada paso. Cuando la rutina se te quede corta, pasa a [[routine-full-body|full body]] o a [[routine-upper-lower|torso-pierna]].',
         ],
         week: [
           'Tres días no consecutivos, por ejemplo lunes, miércoles y viernes. Con dos días a la semana también sirve: haces A y B, y la semana siguiente sigues por el que toque.',
           'Como los entrenos rotan en gymdiary, no tienes que llevar la cuenta de si toca A o B: abres la app y el siguiente al último que hiciste ya está elegido.',
         ],
         progress: [
-          'Empieza ligero: un peso con el que acabes cada serie con dos o tres repeticiones en reserva. Las primeras semanas sirven más para aprender el movimiento que para subir peso.',
-          'Usa la doble progresión: cada serie lleva un rango, de 10 a 12 repeticiones. Cuando llegues a 12 en todas las series, sube un poco el peso la próxima vez y vuelve a empezar desde 10. En la plancha, intenta aguantar unos segundos más cada vez.',
+          'Empieza ligero: un peso con el que acabes cada serie con dos o tres repeticiones en reserva, es decir, sin llegar al límite; la guía de [[how-much-to-lift|cuánto peso levantar]] explica cómo encontrarlo el primer día. Las primeras semanas sirven más para aprender el movimiento que para subir peso.',
+          'Usa la doble progresión, que la guía de [[progressive-overload|sobrecarga progresiva]] explica con un ejemplo de seis semanas: cada serie lleva un rango, de 10 a 12 repeticiones. Cuando llegues a 12 en todas las series, sube un poco el peso la próxima vez y vuelve a empezar desde 10. En la plancha, intenta aguantar unos segundos más cada vez.',
           'gymdiary rellena cada serie con lo de la última vez: tu trabajo es superarlo con una repetición más o con algo más de peso.',
         ],
       },
@@ -827,6 +832,7 @@ export const es = {
         description: 'Rutina 5x5 con los entrenos A y B: cinco series de cinco en sentadilla, banca, remo y press militar, una en peso muerto, y cómo subir peso.',
         headline: 'Rutina 5x5: entrenos A y B',
         summary: 'Cinco series de cinco con pocos ejercicios básicos.',
+        readTable: '«5 × 5» quiere decir 5 series de 5 repeticiones; «1 × 5», una sola serie de 5.',
         lead: [
           'La rutina 5x5 se basa en cinco series de cinco repeticiones con pocos ejercicios básicos. Son dos entrenos que se alternan: el A, con sentadilla, press de banca y remo con barra, y el B, con sentadilla, press militar y peso muerto.',
           'La sentadilla está en los dos entrenos, así que entrenando tres días la haces las tres veces. El peso muerto es una sola serie de cinco, porque es el ejercicio que más cansa. El descanso entre series es de tres minutos.',
@@ -838,16 +844,16 @@ export const es = {
         },
         who: [
           'Para quien quiere centrarse en pocos ejercicios básicos y ver cómo sube el peso de la barra. Cada entreno tiene solo tres ejercicios.',
-          'Necesitas barra, discos, rack y banco, así que es una rutina de gimnasio. Si nunca has hecho sentadilla o peso muerto, aprende la técnica con poco peso antes de cargar.',
+          'Necesitas barra, discos, rack y banco, así que es una rutina de gimnasio. Si nunca has hecho sentadilla o peso muerto, aprende la técnica con poco peso antes de cargar: las guías de [[squat|sentadilla]], [[bench-press|press de banca]] y [[deadlift|peso muerto]] lo explican paso a paso. Si es tu primera vez en el gimnasio, empieza por la [[routine-beginner|rutina para principiantes]].',
         ],
         week: [
           'Tres días no consecutivos, alternando A y B: A, B, A una semana; B, A, B la siguiente. Lunes, miércoles y viernes es lo más habitual.',
           'Con tres minutos de descanso entre series, el entreno es largo. En gymdiary el descanso arranca solo al marcar cada serie y avisa a los tres minutos en esta rutina.',
         ],
         progress: [
-          'La regla es simple: cuando completes las cinco series de cinco con el mismo peso, la próxima vez sube el peso con el salto más pequeño que tengas, el de los discos más pequeños. Si no las completas, repite el mismo peso.',
-          'El primer día elige un peso con el que las cinco series te queden fáciles, con dos o tres repeticiones en reserva en la última, y sube desde ahí. Si te atascas varias sesiones seguidas, baja un poco el peso y vuelve a subir. En el peso muerto, con una sola serie, se aplica la misma regla.',
-          'Cada entreno recuerda lo que hiciste la última vez en ese ejercicio y rellena las series con ese peso. Cámbialo antes de empezar cuando toque subir.',
+          'La regla es simple: cuando completes las cinco series de cinco con el mismo peso, la próxima vez sube el peso con el salto más pequeño que tengas, el de los discos más pequeños. Si no las completas, repite el mismo peso. Es la [[progressive-overload|sobrecarga progresiva]] en su forma más sencilla.',
+          'El primer día elige un peso con el que las cinco series te queden fáciles, con dos o tres repeticiones en reserva en la última, es decir, sin llegar al límite, y sube desde ahí; la guía de [[how-much-to-lift|cuánto peso levantar]] explica cómo encontrar ese primer peso. Si te atascas varias sesiones seguidas, baja un poco el peso y vuelve a subir. En el peso muerto, con una sola serie, se aplica la misma regla.',
+          'En gymdiary, la sentadilla del entreno A y la del B se apuntan por separado: cada una sale rellena con lo que hiciste la última vez en ese mismo entreno. Como la sentadilla sube cada sesión, la de cada entreno te enseña el peso de hace dos entrenos: antes de empezar, ponle el de tu última sentadilla, la que hiciste en el otro entreno, con el salto si completaste las cinco series. El resto de ejercicios va en un solo entreno: sale con el peso de la última vez, y lo cambias antes de empezar cuando toque subir.',
         ],
       },
       'full-body': {
@@ -856,6 +862,7 @@ export const es = {
         description: 'Rutina full body de 3 días con la tabla de entrenos, ejercicios, series y repeticiones. Pierna y torso en cada entreno. Gratis en la app.',
         headline: 'Rutina full body de 3\u00a0días',
         summary: 'Tres días con pierna y torso en cada uno.',
+        readTable: '«3 × 8» quiere decir 3 series de 8 repeticiones; «30-45s», de 30 a 45 segundos.',
         lead: [
           'La rutina full body de tres días reparte el cuerpo entero en tres entrenos, y cada uno trabaja pierna y torso. Es el plan que gymdiary trae de serie.',
           'Los entrenos tienen entre cinco y seis ejercicios con tres series. El primero se centra en los básicos (sentadilla, press de banca, dominadas, remo y press militar); el segundo carga la parte trasera de la pierna y el glúteo; el tercero lleva accesorios y brazos.',
@@ -867,16 +874,16 @@ export const es = {
         },
         who: [
           'Para quien entrena dos o tres días a la semana y quiere trabajar el cuerpo entero en cada vuelta de la rutina. Es la que gymdiary recomienda cuando dices que entrenas dos o tres días.',
-          'Si más adelante quieres entrenar cuatro días, la de torso-pierna reparte mejor el trabajo; con cinco o seis días, mira push pull legs.',
+          'Si nunca has entrenado con pesas, la [[routine-beginner|rutina para principiantes]] tiene menos ejercicios y empieza con máquinas. Si más adelante quieres entrenar cuatro días, la [[routine-upper-lower|torso-pierna]] reparte mejor el trabajo; con cinco o seis días, mira [[routine-push-pull-legs|push pull legs]].',
         ],
         week: [
           'Tres días con descanso entre ellos, por ejemplo lunes, miércoles y viernes, en el orden de la tabla. Con dos días a la semana haces los entrenos de uno en uno y sigues por el siguiente: la vuelta completa tarda más, pero todo el cuerpo sigue entrando.',
           'Como los entrenos rotan en gymdiary, no hay semana fija: te toca el siguiente al último que hiciste, entrenes dos días o tres.',
         ],
         progress: [
-          'Empieza con un peso con el que acabes cada serie con dos o tres repeticiones en reserva. Cuando hagas todas las series con las repeticiones de la tabla y buena técnica, sube un poco el peso la próxima vez.',
+          'Empieza con un peso con el que acabes cada serie con dos o tres repeticiones en reserva, es decir, sin llegar al límite; la guía de [[how-much-to-lift|cuánto peso levantar]] explica cómo encontrarlo el primer día. Cuando hagas todas las series con las repeticiones de la tabla y buena técnica, sube un poco el peso la próxima vez.',
           'Los ejercicios con peso corporal, como las dominadas, los fondos, la plancha o las hiperextensiones, se pueden anotar con el peso del cuerpo y subir poco a poco con repeticiones o con lastre cuando se queden cortos.',
-          'En gymdiary cada serie sale con lo de la última vez, así que el objetivo de cada día está a la vista: una repetición más o algo más de peso.',
+          'En gymdiary cada serie sale con lo de la última vez, así que el objetivo de cada día está a la vista: una repetición más o algo más de peso. Es la [[progressive-overload|sobrecarga progresiva]].',
         ],
       },
       'push-pull-legs': {
@@ -885,6 +892,7 @@ export const es = {
         description: 'Rutina push pull legs (PPL): empuje, tirón y pierna en tres entrenos que rotan. La tabla de ejercicios, series y repeticiones. Gratis en la app.',
         headline: 'Rutina push pull legs (PPL)',
         summary: 'Empuje, tirón y pierna en tres entrenos que rotan.',
+        readTable: '«3 × 8» quiere decir 3 series de 8 repeticiones.',
         lead: [
           'Push pull legs (PPL) divide los entrenos por tipo de movimiento: empuje (pecho, hombros y tríceps), tirón (espalda y bíceps) y pierna. Son tres entrenos que se repiten en ese orden.',
           'Con tres días trabajas cada grupo una vez por semana; con seis, dos veces. Con cuatro o cinco días el orden sigue rotando, así que el reparto cambia de una semana a otra.',
@@ -896,16 +904,16 @@ export const es = {
         },
         who: [
           'Para quien puede entrenar cinco o seis días a la semana y prefiere que cada día tenga un foco claro. Es la que gymdiary recomienda para esos cinco o seis días.',
-          'Con menos días, la full body (dos o tres) o la torso-pierna (cuatro) se ajustan mejor a lo que puedes entrenar.',
+          'Con menos días, la [[routine-full-body|full body]] (dos o tres) o la [[routine-upper-lower|torso-pierna]] (cuatro) se ajustan mejor a lo que puedes entrenar. Si es tu primera vez en el gimnasio, empieza por la [[routine-beginner|rutina para principiantes]].',
         ],
         week: [
           'Con seis días: empuje, tirón, pierna y vuelta a empezar, con el día libre donde prefieras. Con cinco, el mismo orden con un día menos.',
           'En gymdiary el ciclo no depende del día de la semana: la app te propone el siguiente al último que hiciste, así que un día perdido no descoloca nada.',
         ],
         progress: [
-          'Empieza con un peso con el que acabes cada serie con dos o tres repeticiones en reserva. Cuando completes todas las series con las repeticiones de la tabla y buena técnica, sube un poco el peso la próxima vez.',
+          'Empieza con un peso con el que acabes cada serie con dos o tres repeticiones en reserva, es decir, sin llegar al límite; la guía de [[how-much-to-lift|cuánto peso levantar]] explica cómo encontrarlo el primer día. Cuando completes todas las series con las repeticiones de la tabla y buena técnica, sube un poco el peso la próxima vez.',
           'Las dominadas del día de tirón se pueden hacer con el peso del cuerpo. Cuando te sobren repeticiones, añade lastre o cambia al jalón con más peso.',
-          'Con cada ejercicio entrenándose una o dos veces por semana, la serie rellena con lo de la última vez te dice qué superar en cada entreno.',
+          'Con cada ejercicio entrenándose una o dos veces por semana, la serie rellena con lo de la última vez te dice qué superar en cada entreno, y superarlo poco a poco es la [[progressive-overload|sobrecarga progresiva]].',
         ],
       },
     },

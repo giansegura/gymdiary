@@ -12,7 +12,7 @@ Colócate con la barra sobre el centro del pie, agárrala justo por fuera de las
 
 ## Peso muerto rumano
 
-Es la variante de peso muerto que llevan hoy las rutinas listas de gymdiary. Empieza de pie con la barra en las manos, las rodillas algo flexionadas y los pies a la anchura de la cadera. Lleva la cadera hacia atrás, con la barra rozando las piernas, hasta que notes la parte trasera de los muslos tirante. Para ahí, aunque la barra no llegue al suelo, y sube empujando la cadera hacia delante. Entre repeticiones no hace falta apoyar la barra.
+Es la variante de peso muerto que llevan casi todas las rutinas de gymdiary. Empieza de pie con la barra en las manos, las rodillas algo flexionadas y los pies a la anchura de la cadera. Lleva la cadera hacia atrás, con la barra rozando las piernas, hasta que notes la parte trasera de los muslos tirante. Para ahí, aunque la barra no llegue al suelo, y sube empujando la cadera hacia delante. Entre repeticiones no hace falta apoyar la barra.
 
 ## Peso muerto sumo
 
@@ -32,7 +32,7 @@ El reglamento de la IPF pide que, al terminar, el levantador esté de pie con la
 
 ## Cuántas series y repeticiones
 
-Hoy, en las rutinas listas de gymdiary, el peso muerto rumano lleva 3 series de 8 repeticiones. Para elegir el peso de cada serie, mira [cuánto peso levantar](../cuanto-peso-levantar/) y, para saber cuándo subirlo, [sobrecarga progresiva](../sobrecarga-progresiva/). Los otros dos básicos son [cómo hacer sentadillas](../como-hacer-sentadillas/) y [cómo hacer press banca](../como-hacer-press-banca/).
+En las rutinas de gymdiary, el peso muerto rumano lleva 3 series de 8 repeticiones, y de 10 a 12 en la [rutina para principiantes](../rutina-gimnasio-principiantes/). La [rutina 5x5](../rutina-5x5/) lleva el convencional: una sola serie de 5, con tres minutos de descanso. Para elegir el peso de cada serie, mira [cuánto peso levantar](../cuanto-peso-levantar/) y, para saber cuándo subirlo, [sobrecarga progresiva](../sobrecarga-progresiva/). Los otros dos básicos son [cómo hacer sentadillas](../como-hacer-sentadillas/) y [cómo hacer press banca](../como-hacer-press-banca/).
 
 ## Fuentes
 

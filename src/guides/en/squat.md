@@ -39,14 +39,14 @@ A much-repeated recommendation is to keep your knees from moving past your toes.
 
 ## Variations
 
-- **Goblet squat.** With a dumbbell at your chest: good for learning and for higher-rep sets.
+- **Goblet squat.** With a dumbbell at your chest: good for learning and for higher-rep sets. It is the squat in the [beginner gym routine](../beginner-gym-routine/).
 - **Front squat.** The bar rests on the front of your shoulders.
 - **Bulgarian split squat.** With your back foot on a bench. In gymdiary it is grouped with the leg press as "Bulgarian split squat / Leg press".
 - **Leg press.** On a machine, with your back supported. In gymdiary you'll find it as "Leg press".
 
 ## How many sets and reps
 
-See [how much to lift](../how-much-to-lift/) to choose the weight for each set and [progressive overload](../progressive-overload/) to know when to add weight. The other two basics are [how to bench press](../how-to-bench-press/) and [how to deadlift](../how-to-deadlift/).
+In gymdiary's routines the squat has 3 sets of 8, and 5 sets of 5 in the [5x5 workout](../5x5-workout/), where it is in both workouts. The [beginner gym routine](../beginner-gym-routine/) uses the goblet squat, with 3 sets of 10 to 12. See [how much to lift](../how-much-to-lift/) to choose the weight for each set and [progressive overload](../progressive-overload/) to know when to add weight. The other two basics are [how to bench press](../how-to-bench-press/) and [how to deadlift](../how-to-deadlift/).
 
 ## Sources
 

@@ -129,7 +129,11 @@ site is built.
 
 The routine pages are generated from `src/data/routinePages.ts` (their
 addresses) and `src/data/routines.ts` (the same data the app uses, so the table
-on a page is the routine you get). The page's button opens
+on a page is the routine you get). Their paragraphs (`lead`, `who`, `week`, `progress` and the shared `appText` in
+`messages.*.routinePages`) can link to another page with `[[page-id|text]]`,
+drawn as a link inside the paragraph, and the exercises in the tables link to
+their step-by-step guide (`EXERCISE_GUIDES` in `src/guides/exercises.ts`, which
+the guides' app box also uses). The page's button opens
 `/app/<lang>/#routine=<id>`: the app adds that routine, or only makes it active
 if you already have it, and drops the fragment from the address. The ids of the
 routines, their days and their exercises are fixed once published, because

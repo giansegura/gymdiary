@@ -12,7 +12,7 @@ Stand with the bar over the middle of your foot, grip it just outside your legs,
 
 ## Romanian deadlift
 
-This is the deadlift version that gymdiary's ready-made routines use today. Start standing with the bar in your hands, your knees slightly bent and your feet hip-width apart. Push your hips back with the bar brushing your legs until you feel a stretch in the back of your thighs. Stop there, even if the bar doesn't reach the floor, and stand up by driving your hips forward. You don't need to rest the bar on the floor between reps.
+This is the deadlift version that almost every gymdiary routine uses. Start standing with the bar in your hands, your knees slightly bent and your feet hip-width apart. Push your hips back with the bar brushing your legs until you feel a stretch in the back of your thighs. Stop there, even if the bar doesn't reach the floor, and stand up by driving your hips forward. You don't need to rest the bar on the floor between reps.
 
 ## Sumo deadlift
 
@@ -32,7 +32,7 @@ The IPF rules require you to finish standing with your knees locked and your sho
 
 ## How many sets and reps
 
-Today, in gymdiary's ready-made routines, the Romanian deadlift has 3 sets of 8 reps. To choose the weight for each set, see [how much to lift](../how-much-to-lift/), and to know when to add weight, [progressive overload](../progressive-overload/). The other two basics are [how to squat](../how-to-squat/) and [how to bench press](../how-to-bench-press/).
+In gymdiary's routines, the Romanian deadlift has 3 sets of 8 reps, and 10 to 12 in the [beginner gym routine](../beginner-gym-routine/). The [5x5 workout](../5x5-workout/) uses the conventional deadlift: a single set of 5, with three minutes of rest. To choose the weight for each set, see [how much to lift](../how-much-to-lift/), and to know when to add weight, [progressive overload](../progressive-overload/). The other two basics are [how to squat](../how-to-squat/) and [how to bench press](../how-to-bench-press/).
 
 ## Sources
 

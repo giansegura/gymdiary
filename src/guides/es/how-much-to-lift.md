@@ -22,7 +22,7 @@ Depende de lo que busques:
 - Sobre el músculo: ambos trabajos encuentran un crecimiento similar con cargas muy distintas, en estudios en los que las series se llevaron hasta el fallo.
 - Sobre empezar: el [ACSM de 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/) recomendaba a los principiantes cargas con las que se pudieran hacer de 8 a 12 repeticiones como máximo.
 
-Por eso lo práctico es elegir un rango de repeticiones (por ejemplo, de 8 a 12) y trabajar dentro de él.
+Por eso lo práctico es elegir un rango de repeticiones (por ejemplo, de 8 a 12) y trabajar dentro de él. Si aún no tienes rutina, la [rutina para principiantes](../rutina-gimnasio-principiantes/) ya viene con un rango de 10 a 12 repeticiones en casi todo, y la [full body de 3 días](../rutina-full-body-3-dias/) es la que la app propone si entrenas dos o tres días.
 
 ## Cuándo subir peso: la doble progresión
 
