@@ -4,14 +4,14 @@ El plan para convertir gymdiary en una web pública seria, en español e inglés
 
 **Cómo se usa este archivo**
 
-- Cada tarea pendiente es una incidencia de GitHub en `giansegura/reps`, con qué hay que hacer, por qué y «Hecha cuando». Aquí solo se enlaza.
+- Cada tarea pendiente es una incidencia de GitHub en `giansegura/gymdiary`, con qué hay que hacer, por qué y «Hecha cuando». Aquí solo se enlaza.
 - Las fases van en orden, y dentro de cada fase las incidencias van en el orden de su lista. Los títulos no llevan número.
 - Etiquetas: una por fase (`fase-0` a `fase-7`); `decide-el-dueño` si necesita al dueño (aprobar, comprar, probar en su móvil); `bloqueada` si espera a otra incidencia, con el motivo en la descripción; `en-curso` si alguien la está haciendo, con la rama en la descripción. Cada fase tiene su hito.
 - La PR que hace una tarea cierra su incidencia («Closes #N») y no quita ni marca nada en las listas de este archivo; solo cambia el plan cuando su «Hecha cuando» lo pide. Al cerrarse una incidencia, se quita `bloqueada` a las que solo esperaban por ella.
 - Las incidencias cerradas se quedan en su lista hasta que se cierra su fase.
 - Una tarea nueva: se abre su incidencia, con su etiqueta y su hito, y se añade aquí en su sitio.
 - Cuando se cierra una fase entera, se borra su sección y se apunta en el historial de abajo.
-- El nombre es **gymdiary**, elegido el 30/11/2026. El repo se sigue llamando `reps` hasta [#92](https://github.com/giansegura/reps/issues/92).
+- El nombre es **gymdiary**, elegido el 30/11/2026. El repo se llama `giansegura/gymdiary` desde el 3/12/2026 ([#92](https://github.com/giansegura/gymdiary/issues/92)); los enlaces a `giansegura/reps` los redirige GitHub.
 
 ---
 
@@ -24,7 +24,7 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 - **En español y en inglés.**
 - **Que la encuentren en Google:** no compitiendo de frente con Hevy o Strong por «app de gimnasio», sino ganando búsquedas concretas donde una web sencilla y útil es mejor respuesta que una app que hay que instalar.
 
-## Cómo está hoy (3/12/2026)
+## Cómo está hoy (8/12/2026)
 
 - **gymdiary**, en `https://gymdiary.pages.dev` (Cloudflare Pages, con una vista previa por PR).
 - React 19 y Astro, en TypeScript. Es una app instalable (PWA) que funciona sin conexión.
@@ -39,7 +39,7 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
   - compartir e importar planes, y copia de seguridad en un archivo;
   - ofrece la instalación tras guardar un entreno en Android y Chrome de escritorio;
   - enlace «¿Echas algo en falta?» a las incidencias de GitHub.
-- **Páginas para Google:** calculadoras (1RM, porcentajes, RPE y RIR, discos), rutinas (cada una con un botón que la añade a la app), guías (peso y cuándo subirlo, sobrecarga progresiva, cómo apuntar los entrenos, plantilla de registro), guías de press de banca, sentadilla y peso muerto, y la alternativa a Hevy y Strong en inglés. Cada página tiene su título, imagen para compartir y datos para buscadores.
+- **Páginas para Google:** calculadoras (1RM, porcentajes, RPE y RIR, discos), rutinas (cada una con un botón que la añade a la app), guías (peso y cuándo subirlo, sobrecarga progresiva, cómo apuntar los entrenos, plantilla de registro), guías de press de banca, sentadilla y peso muerto, y la alternativa a Hevy y Strong en inglés. Cada página tiene su título, imagen para compartir y datos para buscadores. Las rutinas y las guías se enlazan entre sí, y los ejercicios de las rutinas que tienen guía, con ella (el resto, como el remo o el press militar, sale sin enlace).
 - Los datos están solo en el navegador (`localStorage`), con migraciones entre versiones de los datos. Una sola ventana de la app a la vez, para que ninguna pise a otra.
 - Calidad: tests unitarios (Vitest), de extremo a extremo (Playwright), lint, Lighthouse en el CI, CodeQL y PRs con títulos tipo Conventional Commits.
 
@@ -121,14 +121,31 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 - Al principio, solo Search Console, sin analítica de visitas. Decidido el 29/11/2026. Si más adelante interesa saber cuánta gente usa la app, Cloudflare Web Analytics es gratis y no usa cookies.
 - La promesa de «sin rastreo» se mantiene.
 
+### Sin organización de GitHub
+
+- **Qué:** el repo es `giansegura/gymdiary`, renombrado el 3/12/2026 ([#92](https://github.com/giansegura/gymdiary/issues/92)), sin organización. Lo decidió el dueño el 3/12/2026 ([#44](https://github.com/giansegura/gymdiary/issues/44)).
+- **Por qué:** una organización solo haría falta para publicar en `<org>.github.io`, y gymdiary se publica en Cloudflare Pages. Si algún día se quiere, se mueve el repo y GitHub redirige.
+
 ## Decisiones pendientes
 
-1. **¿Organización de GitHub con el nuevo nombre? (en la fase 1).**
-   - No hace falta: la marca la da el nombre, y la dirección de la web no depende de GitHub (va en Cloudflare Pages).
-   - A favor de crearla: es gratis y el repo quedaría con el nombre del producto (`gymdiary/gymdiary`), como `dojicharts/doji`.
-   - Al mover el repo hay que comprobar que los secretos y la publicación siguen funcionando.
-   - Recomendación: crearla ahora que hay nombre, por coherencia, pero mover el repo en la fase 6 (ver fase 1).
-   - Incidencia: [#44](https://github.com/giansegura/reps/issues/44).
+Ninguna por ahora.
+
+## Lo que espera al dueño
+
+Las incidencias con `decide-el-dueño` que siguen abiertas, en el orden de las fases:
+
+- [#37](https://github.com/giansegura/reps/issues/37) Pegar las búsquedas en el Planificador de palabras clave (fase 0; de ella espera [#40](https://github.com/giansegura/reps/issues/40)).
+- [#45](https://github.com/giansegura/reps/issues/45) Identidad: logo, icono, colores y tipografía (fase 1).
+- [#46](https://github.com/giansegura/reps/issues/46) Probar en un iPhone si la app instalada conserva lo guardado en Safari (fase 2; de ella espera [#47](https://github.com/giansegura/reps/issues/47)).
+- [#47](https://github.com/giansegura/reps/issues/47) Dibujar el aviso de instalar en iPhone tras el primer entreno (fase 2; de ella espera [#63](https://github.com/giansegura/reps/issues/63)).
+- [#49](https://github.com/giansegura/reps/issues/49) Probar en un móvil real la app instalada tras pasar a Astro (fase 3).
+- [#63](https://github.com/giansegura/reps/issues/63) Construir el aviso de instalar en iPhone (fase 3; de ella espera [#89](https://github.com/giansegura/reps/issues/89)).
+- [#66](https://github.com/giansegura/reps/issues/66) Proyecto de Google Cloud propio de la app (fase 4; de ella esperan [#67](https://github.com/giansegura/reps/issues/67) a [#70](https://github.com/giansegura/reps/issues/70)).
+- [#91](https://github.com/giansegura/reps/issues/91) Search Console y Bing Webmaster Tools con la dirección nueva (fase 6; de ella espera [#96](https://github.com/giansegura/reps/issues/96)).
+- [#94](https://github.com/giansegura/reps/issues/94) Conseguir enlaces desde otros sitios (fase 6).
+- [#95](https://github.com/giansegura/reps/issues/95) Proponer la app a los artículos de «mejores apps» (fase 6).
+
+El resto de lo abierto espera a una de estas, salvo [#50](https://github.com/giansegura/reps/issues/50), que espera a que typescript-eslint y @astrojs/check admitan TypeScript 7.
 
 ---
 
@@ -137,20 +154,17 @@ Una web que cualquiera abre desde el móvil o el ordenador para apuntar sus seri
 Objetivo: saber qué escribe en Google, en español y en inglés, la persona que debería acabar en la web. Todo lo demás (nombre, páginas, textos) sale de aquí.
 
 1. [#37](https://github.com/giansegura/reps/issues/37) Pegar las búsquedas en el Planificador de palabras clave
-2. [#38](https://github.com/giansegura/reps/issues/38) Mirar a mano Google Trends y «Otras preguntas de los usuarios»
-3. [#39](https://github.com/giansegura/reps/issues/39) Medir la dificultad de las búsquedas que no la tienen
-4. [#40](https://github.com/giansegura/reps/issues/40) Pasar al estudio las cifras del Planificador
+2. [#40](https://github.com/giansegura/reps/issues/40) Pasar al estudio las cifras del Planificador
+
+Hechas el 4/12/2026: la dificultad de las búsquedas que no la tenían, en `docs/seo/dificultad.md` ([#39](https://github.com/giansegura/gymdiary/issues/39)), y Google Trends y las preguntas, en `docs/seo/tendencias-y-preguntas.md` ([#38](https://github.com/giansegura/gymdiary/issues/38)): enero sube en los dos idiomas y septiembre no, y 233 búsquedas candidatas esperan al Planificador ([#37](https://github.com/giansegura/reps/issues/37)).
 
 **Hecha cuando:** está la tabla, y de ella sale la lista de páginas de la fase 5 y los criterios para el nombre.
 
 ## Fase 1: nombre y marca
 
-1. [#44](https://github.com/giansegura/reps/issues/44) Decidir si se crea una organización de GitHub con el nombre nuevo
-2. [#45](https://github.com/giansegura/reps/issues/45) Identidad: logo, icono, colores y tipografía
+1. [#45](https://github.com/giansegura/reps/issues/45) Identidad: logo, icono, colores y tipografía
 
-Elegido el 30/11/2026: **gymdiary**, en `gymdiary.pages.dev` ([#43](https://github.com/giansegura/reps/issues/43)). Queda de la marca: la identidad y cómo se escribe el nombre ([#45](https://github.com/giansegura/reps/issues/45)) y la organización de GitHub ([#44](https://github.com/giansegura/reps/issues/44)). Sigue abierta la de los criterios del nombre ([#41](https://github.com/giansegura/reps/issues/41)): cerrarla o no también lo decide el dueño.
-
-El repo se renombra a `gymdiary` en la fase 6 ([#92](https://github.com/giansegura/reps/issues/92)), cuando esté decidida la organización ([#44](https://github.com/giansegura/reps/issues/44)).
+Elegido el 30/11/2026: **gymdiary**, en `gymdiary.pages.dev` ([#43](https://github.com/giansegura/reps/issues/43)). Decidido el 3/12/2026: sin organización de GitHub ([#44](https://github.com/giansegura/gymdiary/issues/44)), y el repo ya es `giansegura/gymdiary` ([#92](https://github.com/giansegura/gymdiary/issues/92)). Queda de la marca la identidad y cómo se escribe el nombre ([#45](https://github.com/giansegura/reps/issues/45)).
 
 **Hecha cuando:** hay nombre (gymdiary) con su dirección reservada, y están decididas la identidad y la organización de GitHub.
 
@@ -192,16 +206,16 @@ Las páginas salen de la tabla de la fase 0, en el orden de «Páginas de la fas
 ## Fase 6: lanzamiento y que la gente llegue
 
 1. [#91](https://github.com/giansegura/reps/issues/91) Search Console y Bing Webmaster Tools con la dirección nueva
-2. [#92](https://github.com/giansegura/reps/issues/92) Renombrar el repo a gymdiary
-3. [#94](https://github.com/giansegura/reps/issues/94) Conseguir enlaces desde otros sitios
-4. [#95](https://github.com/giansegura/reps/issues/95) Proponer la app a los artículos de «mejores apps»
+2. [#94](https://github.com/giansegura/reps/issues/94) Conseguir enlaces desde otros sitios
+3. [#95](https://github.com/giansegura/reps/issues/95) Proponer la app a los artículos de «mejores apps»
 
 **Hecha cuando:** la web está en Google en los dos idiomas y hay al menos 10 enlaces de sitios reales.
 
 ## Fase 7: medir y crecer
 
 1. [#96](https://github.com/giansegura/reps/issues/96) Revisión mensual en Search Console
-2. [#97](https://github.com/giansegura/reps/issues/97) Preparar contenido antes de enero y septiembre
+
+Hecho el 5/12/2026: las rutinas y guías, revisadas antes de enero ([#97](https://github.com/giansegura/gymdiary/issues/97)).
 
 ---
 
@@ -219,3 +233,4 @@ Las páginas salen de la tabla de la fase 0, en el orden de «Páginas de la fas
 - **1–2/12/2026, fase 3 cerrada y fase 4 empezada (PRs #117, #120, #122, #123, #125, #127 y #128):** renombrada a gymdiary; publicada en Cloudflare Pages en `gymdiary.pages.dev`, con la PWA comprobada sin conexión; la app nueva se trae los datos de la dirección vieja; pantalla de primera vez con tres rutinas; Progreso abre en el peso máximo; política de privacidad en los dos idiomas. Decidido el 1/12/2026 que la app nueva vacía no ofrece traer datos de la web vieja.
 - **2–3/12/2026, fase 5 casi entera (PRs #124, #126, #129–#135):** Lighthouse en el CI; título, imagen y datos para buscadores en cada página; portadas por idioma y la alternativa a Hevy y Strong; calculadoras de 1RM, porcentajes, RPE y RIR y discos; una página por rutina con botón para añadirla a la app; guías de peso, sobrecarga, registro y plantilla; guías de press de banca, sentadilla y peso muerto; y el enlace «¿Echas algo en falta?» (fase 7). Queda la página de instalar en el móvil ([#89](https://github.com/giansegura/reps/issues/89)). El check de títulos de PR pasó a `pull_request`, porque GitHub dejó de arrancar `pull_request_target` en repos públicos.
 - **3/12/2026:** el dueño decide que gymdiary empieza de cero: la web anterior, `giansegura.github.io/reps/`, se cierra sin aviso de mudanza ni redirecciones, y se deja el nombre «reps». Se quitan su build y su publicación en GitHub Pages, el aviso de mudanza y la recepción de datos por enlace; las copias de la app anterior (`"app": "reps"`, versiones 1 a 3) se siguen importando, y los archivos que exporta la app pasan a llamarse `gymdiary-…`. [#93](https://github.com/giansegura/reps/issues/93) se cierra como no planeada y [#92](https://github.com/giansegura/reps/issues/92) queda solo en renombrar el repo a gymdiary.
+- **3–8/12/2026, fase 0 casi entera y fase 7 en parte (PRs #138–#140):** el dueño decide que no hay organización de GitHub ([#44](https://github.com/giansegura/gymdiary/issues/44)) y el repo pasa a llamarse `giansegura/gymdiary` ([#92](https://github.com/giansegura/gymdiary/issues/92)), el 3/12. Medida la dificultad de las 52 búsquedas que no la tenían, en `docs/seo/dificultad.md`: 9 con nivel, 3 inestables y el resto «Sin dato» con su motivo; en el orden de las páginas solo cambia R1 (rutina full body de 3 días), del 10.º al 2.º. Google Trends y las preguntas, en `docs/seo/tendencias-y-preguntas.md`: enero sube en los dos idiomas (con poca base en español) y septiembre queda descartado; las 233 búsquedas candidatas sacadas del autocompletado esperan al Planificador ([#37](https://github.com/giansegura/reps/issues/37)). Las rutinas y guías, revisadas para quien empieza en enero: se enlazan entre sí y con la guía de los ejercicios que la tienen, con una línea que explica «3 × 8» y otra para elegir rutina según los días; y corregidas la explicación del peso de la sentadilla en el 5x5 y las series del peso muerto ([#97](https://github.com/giansegura/gymdiary/issues/97)). No se cierra ninguna fase: lo que queda espera al dueño o a otra incidencia (ver «Lo que espera al dueño»).
